@@ -36,19 +36,6 @@ flutter build web --release --base-href / --dart-define=DEOKIVE_STATIC_SITE=true
 | `_local/` | **Git 제외.** 설정, 수집 원본, 내부 시안, 이전 파일과 로그 보관 |
 | `server/`, `build/` | 각각 로컬 카탈로그 검사 결과와 Flutter 빌드 산출물 |
 
-SDK가 지정한 `android/local.properties` 같은 파일은 해당 위치에서 Git 제외 처리합니다. `_local/` 안의 파일도 이미 Git 이력에 있다면 이력에는 남습니다. 개인 정보가 든 이전 커밋의 공개 여부는 첫 업로드 전에 따로 확인하세요.
-
-## 로그인과 계정 백업
-
-기본 웹 빌드는 별도 서버 없이 열 수 있습니다. 굿즈·기록과 정보글 반응은 기본적으로 브라우저에 저장됩니다. Supabase에 로그인하면 앱의 계정 백업 기능으로 기기 데이터를 저장하고 복원할 수 있습니다.
-
-자신의 Supabase 프로젝트를 연결하려면 `config.example.json`을 `_local/flutter.json`으로 복사한 뒤 프로젝트 URL과 **publishable 키**를 입력하세요.
-
-```powershell
-flutter run -d chrome --dart-define-from-file=_local/flutter.json
-```
-
-관리용 `service_role` 키, OAuth Client Secret, API 토큰은 브라우저 설정에 넣지 마세요. Supabase SQL, OAuth 제공자와 리디렉션 설정은 [백업 설정 안내](supabase/README.md)를 참고하세요.
 
 ## 공개 카탈로그와 정보글 업데이트
 
