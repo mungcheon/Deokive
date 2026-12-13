@@ -497,6 +497,490 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get authSignupNoticeBackup =>
       '普通注册信息保存在本地数据库。普通账号的云备份有限制,Google Drive备份计划用于Google登录账号。';
+
+  @override
+  String get raidTab => '巡游';
+
+  @override
+  String get mapTab => '地图';
+
+  @override
+  String get editAccountTag => '编辑账户标签';
+
+  @override
+  String get invalidAccountTag =>
+      '请输入 2–20 个英文字母、数字或下划线。admin 和带数字的 Deokive 标签为保留标签。';
+
+  @override
+  String get accountTagTaken => '该标签已被使用。';
+
+  @override
+  String get accountTagUnavailable => '无法获取账户标签。';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get confirm => '确定';
+
+  @override
+  String get continueAction => '继续';
+
+  @override
+  String get calendarCreate => '新建日程';
+
+  @override
+  String get calendarEdit => '编辑日程';
+
+  @override
+  String get calendarEventName => '日程名称';
+
+  @override
+  String get calendarStart => '开始';
+
+  @override
+  String get calendarEnd => '结束';
+
+  @override
+  String get chooseColor => '选择颜色';
+
+  @override
+  String get memo => '备注';
+
+  @override
+  String get calendarNameRequired => '请输入日程名称。';
+
+  @override
+  String get calendarEndAfterStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get calendarLoginRequired => '登录后才能添加日程。';
+
+  @override
+  String get calendarEmpty => '暂无日程。';
+
+  @override
+  String get calendarDelete => '删除日程';
+
+  @override
+  String get calendarDeletePrompt => '删除此日程吗？删除后无法恢复。';
+
+  @override
+  String get deleteAction => '删除';
+
+  @override
+  String get avatarTitle => '自定义头像';
+
+  @override
+  String get avatarBackground => '背景';
+
+  @override
+  String get avatarBody => '身体';
+
+  @override
+  String get avatarHair => '发型';
+
+  @override
+  String get avatarOutfit => '服装';
+
+  @override
+  String get avatarAccessory => '配饰';
+
+  @override
+  String get avatarSkinTone => '肤色';
+
+  @override
+  String get avatarHairColor => '发色';
+
+  @override
+  String get avatarUnset => '未设置';
+
+  @override
+  String get avatarMasculine => '男性';
+
+  @override
+  String get avatarFeminine => '女性';
+
+  @override
+  String get avatarBob => '蘑菇短发';
+
+  @override
+  String get avatarAntlers => '驯鹿发箍';
+
+  @override
+  String get avatarNose => '驯鹿鼻子';
+
+  @override
+  String get avatarBag => '包';
+
+  @override
+  String get avatarRibbon => '红丝带';
+
+  @override
+  String get colorBasic => '默认';
+
+  @override
+  String get colorLight => '浅色';
+
+  @override
+  String get colorPeach => '杏色';
+
+  @override
+  String get colorTan => '小麦色';
+
+  @override
+  String get colorBrown => '棕色';
+
+  @override
+  String get colorBlue => '蓝色';
+
+  @override
+  String get colorPurple => '紫色';
+
+  @override
+  String get colorPink => '粉色';
+
+  @override
+  String get colorBlack => '黑色';
+
+  @override
+  String get colorCamel => '驼色';
+
+  @override
+  String get colorMint => '薄荷色';
+
+  @override
+  String get cloudBackup => '账户备份';
+
+  @override
+  String get cloudKakao => '使用 Kakao 继续';
+
+  @override
+  String get cloudGoogle => '使用 Google 继续';
+
+  @override
+  String get cloudCreateProfile => '创建 Deokive 个人资料';
+
+  @override
+  String get cloudNickname => 'Deokive 昵称';
+
+  @override
+  String get cloudNicknameHelp => '请使用韩文、英文字母、数字或下划线。';
+
+  @override
+  String get cloudSaveProfile => '保存个人资料';
+
+  @override
+  String get cloudUpload => '将此设备的数据保存到云端';
+
+  @override
+  String get cloudDownload => '从云端恢复到此设备';
+
+  @override
+  String get cloudSignOut => '退出云端账户';
+
+  @override
+  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以使用账户备份。';
+
+  @override
+  String get cloudIntro => '备份周边、文件夹、个人日程与支出记录并在其他设备恢复。上传的照片原件保存在本设备。';
+
+  @override
+  String get cloudQuotaTitle => '已达到免费存储上限';
+
+  @override
+  String get cloudQuotaBody => '超过每个账户 256 KiB 的上限。设备数据和之前的备份保持不变。';
+
+  @override
+  String get cloudConflictTitle => '其他设备更新了备份';
+
+  @override
+  String get cloudConflictBody => '请确认最新备份后重试。';
+
+  @override
+  String get cloudConnectionError => '无法连接云端';
+
+  @override
+  String get cloudConnectionHelp => '请检查项目设置与网络连接。';
+
+  @override
+  String get cloudActionError => '无法完成操作';
+
+  @override
+  String get cloudActionHelp => '请检查登录状态与网络连接。';
+
+  @override
+  String get cloudGoogleUnavailable => '暂不支持';
+
+  @override
+  String get cloudGoogleAlternative => '可使用 Kakao 登录进行账户备份。';
+
+  @override
+  String get cloudSavePrompt => '保存到云端吗？';
+
+  @override
+  String get cloudFirstSave => '将此设备的周边、文件夹、个人日程与支出记录保存到账户。';
+
+  @override
+  String get cloudReplaceBackup => '使用此设备的数据替换账户之前的备份。';
+
+  @override
+  String get cloudSaved => '已保存到云端。';
+
+  @override
+  String get cloudNoBackup => '没有找到备份';
+
+  @override
+  String get cloudNoBackupHelp => '请先从其他设备保存到云端。';
+
+  @override
+  String get cloudRestorePrompt => '恢复云端备份吗？';
+
+  @override
+  String get cloudReplaceDevice => '用账户备份替换此设备的周边、文件夹、个人日程与支出记录。';
+
+  @override
+  String get cloudRestored => '已将备份恢复到此设备。';
+
+  @override
+  String get deletePostTitle => '删除帖子';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return '删除选中的 $count 篇帖子吗？此操作无法撤销。';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return '删除“$title”吗？此操作无法撤销。';
+  }
+
+  @override
+  String get deletePostPrompt => '删除这篇帖子吗？';
+
+  @override
+  String get deleteTradeTitle => '删除交易帖子';
+
+  @override
+  String get deleteTradePrompt => '删除这篇交易帖子吗？';
+
+  @override
+  String get catalogAddConfirm => '将此周边加入收藏吗？';
+
+  @override
+  String get moveToFolderPrompt => '要移动到哪个文件夹？';
+
+  @override
+  String get deleteGoodsTitle => '删除周边';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return '删除 $count 件周边吗？';
+  }
+
+  @override
+  String get unlinkDeviceTitle => '解除设备资料关联';
+
+  @override
+  String get unlinkDevicePrompt => '解除此设备的昵称关联吗？设备中的周边数据会保留。';
+
+  @override
+  String get newCommentNotice => '新评论';
+
+  @override
+  String get informationTab => '资讯';
+
+  @override
+  String get informationBoard => '资讯列表';
+
+  @override
+  String get informationArchive => '资讯收藏';
+
+  @override
+  String get informationAllGenres => '全部';
+
+  @override
+  String get informationChiikawa => '吉伊卡哇';
+
+  @override
+  String get informationPokemon => '宝可梦';
+
+  @override
+  String get informationFigures => '手办';
+
+  @override
+  String get informationLottery => '抽赏';
+
+  @override
+  String get informationOther => '其他';
+
+  @override
+  String get informationEmpty => '暂无资讯。';
+
+  @override
+  String get informationArchiveEmpty => '暂无收藏资讯。';
+
+  @override
+  String get informationLike => '点赞';
+
+  @override
+  String get informationUnlike => '取消点赞';
+
+  @override
+  String get informationViews => '浏览量';
+
+  @override
+  String get informationSave => '收藏资讯';
+
+  @override
+  String get informationUnsave => '取消收藏';
+
+  @override
+  String get informationSource => '来源';
+
+  @override
+  String get ledgerTab => '账本';
+
+  @override
+  String get ledgerMonthlyTotal => '本月支出';
+
+  @override
+  String get ledgerEmpty => '本月暂无支出记录。';
+
+  @override
+  String get ledgerAdd => '添加支出';
+
+  @override
+  String get ledgerEdit => '编辑支出';
+
+  @override
+  String get ledgerTitle => '支出项目';
+
+  @override
+  String get ledgerAmount => '金额';
+
+  @override
+  String get ledgerCurrency => '币种';
+
+  @override
+  String get ledgerDate => '支出日期';
+
+  @override
+  String get ledgerInvalidAmount => '请输入该币种的有效金额。';
+
+  @override
+  String get ledgerTitleRequired => '请输入支出项目。';
+
+  @override
+  String get ledgerGoods => '周边购买';
+
+  @override
+  String get ledgerManual => '手动记录';
+
+  @override
+  String get ledgerUndated => '未填写购买日期';
+
+  @override
+  String get ledgerDeletePrompt => '删除此支出吗？';
+
+  @override
+  String get homeBrand => 'Duckchive';
+
+  @override
+  String get homeCollected => '收藏周边总数';
+
+  @override
+  String get homeRecordCount => '记录总数';
+
+  @override
+  String get homeFavoriteGenre => '最爱类型';
+
+  @override
+  String get homeCollectorTitle => '新手收藏家';
+
+  @override
+  String get homeDisplayCase => '我的周边展示柜';
+
+  @override
+  String get homeDecorate => '布置展示柜';
+
+  @override
+  String get homeShowcaseDone => '完成';
+
+  @override
+  String get homeShowcaseHint => '点击更换，长按拖动可排序。';
+
+  @override
+  String get homeChooseGood => '选择周边';
+
+  @override
+  String get homeGoodSearch => '搜索我的周边';
+
+  @override
+  String get homeEmptySlot => '空展位';
+
+  @override
+  String get homeUnslot => '移出展示柜';
+
+  @override
+  String get homeNoGoods => '暂无可展示的周边。';
+
+  @override
+  String get homeCustomizeProfile => '装饰个人资料';
+
+  @override
+  String get homeProfileSkin => '个人资料背景';
+
+  @override
+  String get homeAvatarFrame => '头像边框';
+
+  @override
+  String get homeCosmeticDefault => '默认';
+
+  @override
+  String get homeCosmeticRipple => '涟漪';
+
+  @override
+  String get homeCosmeticAurora => '极光';
+
+  @override
+  String get homeCosmeticHalo => '光环';
+
+  @override
+  String get homeCosmeticDoubleRing => '双环';
+
+  @override
+  String get homeCosmeticApplied => '已应用';
+
+  @override
+  String get homeCosmeticOwned => '已解锁';
+
+  @override
+  String get homeUnlockConfirm => '使用积分解锁吗？';
+
+  @override
+  String get homeShareProfile => '分享个人资料卡';
+
+  @override
+  String get homeShareImage => '分享图片';
+
+  @override
+  String get homeShareError => '无法创建或分享个人资料图片。';
+
+  @override
+  String get homeAutoGenre => '自动选择';
+
+  @override
+  String get homeCatalog => '周边数据库';
+
+  @override
+  String get homeOpenCatalog => '打开数据库';
+
+  @override
+  String get homeCatalogHint => '搜索并添加到收藏或愿望清单';
+
+  @override
+  String get homeOpenStats => '查看收藏统计';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -851,6 +1335,631 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get badgeCountLabel => '徽章';
+
+  @override
+  String get inquiryCategoryGeneral => '一般咨询';
+
+  @override
+  String get inquiryCategoryBug => 'Bug反馈';
+
+  @override
+  String get inquiryCategoryAccount => '账号咨询';
+
+  @override
+  String get inquiryCategoryPayment => '支付咨询';
+
+  @override
+  String get inquiryCategoryFeature => '功能建议';
+
+  @override
+  String get inquiryCategoryLabel => '咨询分类';
+
+  @override
+  String get inquiryTitleLabel => '标题';
+
+  @override
+  String get inquiryTitleRequired => '请输入标题。';
+
+  @override
+  String get inquiryContentLabel => '咨询内容';
+
+  @override
+  String get inquiryContentRequired => '请输入咨询内容。';
+
+  @override
+  String get supportFormHeader => '撰写咨询邮件';
+
+  @override
+  String get supportFormDescription => '撰写内容后,会打开发送至deokivecs@gmail.com的邮件草稿。';
+
+  @override
+  String get openMailComposer => '打开邮件草稿';
+
+  @override
+  String get mailLaunchFailed => '无法打开邮件应用,请检查应用设置。';
+
+  @override
+  String get mailComposeOpened => '邮件草稿已打开,发送即可提交咨询。';
+
+  @override
+  String get myInquiries => '我的咨询';
+
+  @override
+  String get noInquiries => '暂无提交的咨询。';
+
+  @override
+  String get inquiryAnswered => '已回复';
+
+  @override
+  String get inquiryPending => '等待回复';
+
+  @override
+  String get inquiryDetailTitle => '咨询详情';
+
+  @override
+  String get adminAnswer => '管理员回复';
+
+  @override
+  String get noAnswerYet => '尚未收到回复。';
+
+  @override
+  String get newsDetailTitle => '动态详情';
+
+  @override
+  String get noNewsPosts => '暂无已发布的内容。';
+
+  @override
+  String get authLoginTab => '登录';
+
+  @override
+  String get authSignupTab => '注册';
+
+  @override
+  String get authNicknameLabel => '昵称';
+
+  @override
+  String get authPasswordLabel => '密码';
+
+  @override
+  String get authPasswordConfirmLabel => '确认密码';
+
+  @override
+  String get authKeepSignedIn => '保持登录';
+
+  @override
+  String get authForgotPassword => '忘记密码';
+
+  @override
+  String get authForgotPasswordEnterId => '已注册的账号ID';
+
+  @override
+  String get authCompleteSignup => '完成注册';
+
+  @override
+  String get authMsgIdPasswordRequired => '请输入账号ID和密码。';
+
+  @override
+  String get authMsgIdInvalidChars => '账号ID只能使用字母和数字。';
+
+  @override
+  String get authMsgNicknameRequired => '请输入昵称。';
+
+  @override
+  String get authMsgPasswordMismatch => '确认密码不一致。';
+
+  @override
+  String get authMsgPasswordTooShort => '密码必须至少6个字符。';
+
+  @override
+  String get authMsgIdTaken => '该账号ID已被使用。';
+
+  @override
+  String get authMsgLoginFailed => '账号信息不正确。';
+
+  @override
+  String get authMsgIdEmptyOnReset => '请输入账号ID。';
+
+  @override
+  String authMsgResetSent(String id) {
+    return '$id 账号的密码找回功能稍后开放。';
+  }
+
+  @override
+  String authSignupNoticeTagPrefix(String tag) {
+    return '首个标签为 $tag。';
+  }
+
+  @override
+  String get authSignupNoticeTagBody =>
+      '注册顺序会在 @deokive 后追加编号,稍后可在设置中修改。标签只能使用字母和数字。';
+
+  @override
+  String get authSignupNoticeBackup =>
+      '普通注册信息保存在本地数据库。普通账号的云备份有限制,Google Drive备份计划用于Google登录账号。';
+
+  @override
+  String get raidTab => '巡游';
+
+  @override
+  String get mapTab => '地图';
+
+  @override
+  String get editAccountTag => '编辑账户标签';
+
+  @override
+  String get invalidAccountTag =>
+      '请输入 2–20 个英文字母、数字或下划线。admin 和带数字的 Deokive 标签为保留标签。';
+
+  @override
+  String get accountTagTaken => '该标签已被使用。';
+
+  @override
+  String get accountTagUnavailable => '无法获取账户标签。';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get confirm => '确定';
+
+  @override
+  String get continueAction => '继续';
+
+  @override
+  String get calendarCreate => '新建日程';
+
+  @override
+  String get calendarEdit => '编辑日程';
+
+  @override
+  String get calendarEventName => '日程名称';
+
+  @override
+  String get calendarStart => '开始';
+
+  @override
+  String get calendarEnd => '结束';
+
+  @override
+  String get chooseColor => '选择颜色';
+
+  @override
+  String get memo => '备注';
+
+  @override
+  String get calendarNameRequired => '请输入日程名称。';
+
+  @override
+  String get calendarEndAfterStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get calendarLoginRequired => '登录后才能添加日程。';
+
+  @override
+  String get calendarEmpty => '暂无日程。';
+
+  @override
+  String get calendarDelete => '删除日程';
+
+  @override
+  String get calendarDeletePrompt => '删除此日程吗？删除后无法恢复。';
+
+  @override
+  String get deleteAction => '删除';
+
+  @override
+  String get avatarTitle => '自定义头像';
+
+  @override
+  String get avatarBackground => '背景';
+
+  @override
+  String get avatarBody => '身体';
+
+  @override
+  String get avatarHair => '发型';
+
+  @override
+  String get avatarOutfit => '服装';
+
+  @override
+  String get avatarAccessory => '配饰';
+
+  @override
+  String get avatarSkinTone => '肤色';
+
+  @override
+  String get avatarHairColor => '发色';
+
+  @override
+  String get avatarUnset => '未设置';
+
+  @override
+  String get avatarMasculine => '男性';
+
+  @override
+  String get avatarFeminine => '女性';
+
+  @override
+  String get avatarBob => '蘑菇短发';
+
+  @override
+  String get avatarAntlers => '驯鹿发箍';
+
+  @override
+  String get avatarNose => '驯鹿鼻子';
+
+  @override
+  String get avatarBag => '包';
+
+  @override
+  String get avatarRibbon => '红丝带';
+
+  @override
+  String get colorBasic => '默认';
+
+  @override
+  String get colorLight => '浅色';
+
+  @override
+  String get colorPeach => '杏色';
+
+  @override
+  String get colorTan => '小麦色';
+
+  @override
+  String get colorBrown => '棕色';
+
+  @override
+  String get colorBlue => '蓝色';
+
+  @override
+  String get colorPurple => '紫色';
+
+  @override
+  String get colorPink => '粉色';
+
+  @override
+  String get colorBlack => '黑色';
+
+  @override
+  String get colorCamel => '驼色';
+
+  @override
+  String get colorMint => '薄荷色';
+
+  @override
+  String get cloudBackup => '账户备份';
+
+  @override
+  String get cloudKakao => '使用 Kakao 继续';
+
+  @override
+  String get cloudGoogle => '使用 Google 继续';
+
+  @override
+  String get cloudCreateProfile => '创建 Deokive 个人资料';
+
+  @override
+  String get cloudNickname => 'Deokive 昵称';
+
+  @override
+  String get cloudNicknameHelp => '请使用韩文、英文字母、数字或下划线。';
+
+  @override
+  String get cloudSaveProfile => '保存个人资料';
+
+  @override
+  String get cloudUpload => '将此设备的数据保存到云端';
+
+  @override
+  String get cloudDownload => '从云端恢复到此设备';
+
+  @override
+  String get cloudSignOut => '退出云端账户';
+
+  @override
+  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以使用账户备份。';
+
+  @override
+  String get cloudIntro => '备份周边、文件夹、个人日程与支出记录并在其他设备恢复。上传的照片原件保存在本设备。';
+
+  @override
+  String get cloudQuotaTitle => '已达到免费存储上限';
+
+  @override
+  String get cloudQuotaBody => '超过每个账户 256 KiB 的上限。设备数据和之前的备份保持不变。';
+
+  @override
+  String get cloudConflictTitle => '其他设备更新了备份';
+
+  @override
+  String get cloudConflictBody => '请确认最新备份后重试。';
+
+  @override
+  String get cloudConnectionError => '无法连接云端';
+
+  @override
+  String get cloudConnectionHelp => '请检查项目设置与网络连接。';
+
+  @override
+  String get cloudActionError => '无法完成操作';
+
+  @override
+  String get cloudActionHelp => '请检查登录状态与网络连接。';
+
+  @override
+  String get cloudGoogleUnavailable => '暂不支持';
+
+  @override
+  String get cloudGoogleAlternative => '可使用 Kakao 登录进行账户备份。';
+
+  @override
+  String get cloudSavePrompt => '保存到云端吗？';
+
+  @override
+  String get cloudFirstSave => '将此设备的周边、文件夹、个人日程与支出记录保存到账户。';
+
+  @override
+  String get cloudReplaceBackup => '使用此设备的数据替换账户之前的备份。';
+
+  @override
+  String get cloudSaved => '已保存到云端。';
+
+  @override
+  String get cloudNoBackup => '没有找到备份';
+
+  @override
+  String get cloudNoBackupHelp => '请先从其他设备保存到云端。';
+
+  @override
+  String get cloudRestorePrompt => '恢复云端备份吗？';
+
+  @override
+  String get cloudReplaceDevice => '用账户备份替换此设备的周边、文件夹、个人日程与支出记录。';
+
+  @override
+  String get cloudRestored => '已将备份恢复到此设备。';
+
+  @override
+  String get deletePostTitle => '删除帖子';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return '删除选中的 $count 篇帖子吗？此操作无法撤销。';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return '删除“$title”吗？此操作无法撤销。';
+  }
+
+  @override
+  String get deletePostPrompt => '删除这篇帖子吗？';
+
+  @override
+  String get deleteTradeTitle => '删除交易帖子';
+
+  @override
+  String get deleteTradePrompt => '删除这篇交易帖子吗？';
+
+  @override
+  String get catalogAddConfirm => '将此周边加入收藏吗？';
+
+  @override
+  String get moveToFolderPrompt => '要移动到哪个文件夹？';
+
+  @override
+  String get deleteGoodsTitle => '删除周边';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return '删除 $count 件周边吗？';
+  }
+
+  @override
+  String get unlinkDeviceTitle => '解除设备资料关联';
+
+  @override
+  String get unlinkDevicePrompt => '解除此设备的昵称关联吗？设备中的周边数据会保留。';
+
+  @override
+  String get newCommentNotice => '新评论';
+
+  @override
+  String get informationTab => '资讯';
+
+  @override
+  String get informationBoard => '资讯列表';
+
+  @override
+  String get informationArchive => '资讯收藏';
+
+  @override
+  String get informationAllGenres => '全部';
+
+  @override
+  String get informationChiikawa => '吉伊卡哇';
+
+  @override
+  String get informationPokemon => '宝可梦';
+
+  @override
+  String get informationFigures => '手办';
+
+  @override
+  String get informationLottery => '抽赏';
+
+  @override
+  String get informationOther => '其他';
+
+  @override
+  String get informationEmpty => '暂无资讯。';
+
+  @override
+  String get informationArchiveEmpty => '暂无收藏资讯。';
+
+  @override
+  String get informationLike => '点赞';
+
+  @override
+  String get informationUnlike => '取消点赞';
+
+  @override
+  String get informationViews => '浏览量';
+
+  @override
+  String get informationSave => '收藏资讯';
+
+  @override
+  String get informationUnsave => '取消收藏';
+
+  @override
+  String get informationSource => '来源';
+
+  @override
+  String get ledgerTab => '账本';
+
+  @override
+  String get ledgerMonthlyTotal => '本月支出';
+
+  @override
+  String get ledgerEmpty => '本月暂无支出记录。';
+
+  @override
+  String get ledgerAdd => '添加支出';
+
+  @override
+  String get ledgerEdit => '编辑支出';
+
+  @override
+  String get ledgerTitle => '支出项目';
+
+  @override
+  String get ledgerAmount => '金额';
+
+  @override
+  String get ledgerCurrency => '币种';
+
+  @override
+  String get ledgerDate => '支出日期';
+
+  @override
+  String get ledgerInvalidAmount => '请输入该币种的有效金额。';
+
+  @override
+  String get ledgerTitleRequired => '请输入支出项目。';
+
+  @override
+  String get ledgerGoods => '周边购买';
+
+  @override
+  String get ledgerManual => '手动记录';
+
+  @override
+  String get ledgerUndated => '未填写购买日期';
+
+  @override
+  String get ledgerDeletePrompt => '删除此支出吗？';
+
+  @override
+  String get homeBrand => 'Duckchive';
+
+  @override
+  String get homeCollected => '收藏周边总数';
+
+  @override
+  String get homeRecordCount => '记录总数';
+
+  @override
+  String get homeFavoriteGenre => '最爱类型';
+
+  @override
+  String get homeCollectorTitle => '新手收藏家';
+
+  @override
+  String get homeDisplayCase => '我的周边展示柜';
+
+  @override
+  String get homeDecorate => '布置展示柜';
+
+  @override
+  String get homeShowcaseDone => '完成';
+
+  @override
+  String get homeShowcaseHint => '点击更换，长按拖动可排序。';
+
+  @override
+  String get homeChooseGood => '选择周边';
+
+  @override
+  String get homeGoodSearch => '搜索我的周边';
+
+  @override
+  String get homeEmptySlot => '空展位';
+
+  @override
+  String get homeUnslot => '移出展示柜';
+
+  @override
+  String get homeNoGoods => '暂无可展示的周边。';
+
+  @override
+  String get homeCustomizeProfile => '装饰个人资料';
+
+  @override
+  String get homeProfileSkin => '个人资料背景';
+
+  @override
+  String get homeAvatarFrame => '头像边框';
+
+  @override
+  String get homeCosmeticDefault => '默认';
+
+  @override
+  String get homeCosmeticRipple => '涟漪';
+
+  @override
+  String get homeCosmeticAurora => '极光';
+
+  @override
+  String get homeCosmeticHalo => '光环';
+
+  @override
+  String get homeCosmeticDoubleRing => '双环';
+
+  @override
+  String get homeCosmeticApplied => '已应用';
+
+  @override
+  String get homeCosmeticOwned => '已解锁';
+
+  @override
+  String get homeUnlockConfirm => '使用积分解锁吗？';
+
+  @override
+  String get homeShareProfile => '分享个人资料卡';
+
+  @override
+  String get homeShareImage => '分享图片';
+
+  @override
+  String get homeShareError => '无法创建或分享个人资料图片。';
+
+  @override
+  String get homeAutoGenre => '自动选择';
+
+  @override
+  String get homeCatalog => '周边数据库';
+
+  @override
+  String get homeOpenCatalog => '打开数据库';
+
+  @override
+  String get homeCatalogHint => '搜索并添加到收藏或愿望清单';
+
+  @override
+  String get homeOpenStats => '查看收藏统计';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1346,4 +2455,488 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get authSignupNoticeBackup =>
       '一般註冊資訊儲存於本機資料庫。一般帳號的雲端備份有限制,Google Drive備份預計提供給Google登入帳號使用。';
+
+  @override
+  String get raidTab => '巡遊';
+
+  @override
+  String get mapTab => '地圖';
+
+  @override
+  String get editAccountTag => '編輯帳戶標籤';
+
+  @override
+  String get invalidAccountTag =>
+      '請輸入 2–20 個英文字母、數字或底線。admin 和帶數字的 Deokive 標籤為保留標籤。';
+
+  @override
+  String get accountTagTaken => '該標籤已被使用。';
+
+  @override
+  String get accountTagUnavailable => '無法取得帳戶標籤。';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get confirm => '確定';
+
+  @override
+  String get continueAction => '繼續';
+
+  @override
+  String get calendarCreate => '新增行程';
+
+  @override
+  String get calendarEdit => '編輯行程';
+
+  @override
+  String get calendarEventName => '行程名稱';
+
+  @override
+  String get calendarStart => '開始';
+
+  @override
+  String get calendarEnd => '結束';
+
+  @override
+  String get chooseColor => '選擇顏色';
+
+  @override
+  String get memo => '備註';
+
+  @override
+  String get calendarNameRequired => '請輸入行程名稱。';
+
+  @override
+  String get calendarEndAfterStart => '結束時間必須晚於開始時間。';
+
+  @override
+  String get calendarLoginRequired => '登入後才能新增行程。';
+
+  @override
+  String get calendarEmpty => '暫無行程。';
+
+  @override
+  String get calendarDelete => '刪除行程';
+
+  @override
+  String get calendarDeletePrompt => '刪除此行程嗎？刪除後無法復原。';
+
+  @override
+  String get deleteAction => '刪除';
+
+  @override
+  String get avatarTitle => '自訂頭像';
+
+  @override
+  String get avatarBackground => '背景';
+
+  @override
+  String get avatarBody => '身體';
+
+  @override
+  String get avatarHair => '髮型';
+
+  @override
+  String get avatarOutfit => '服裝';
+
+  @override
+  String get avatarAccessory => '配飾';
+
+  @override
+  String get avatarSkinTone => '膚色';
+
+  @override
+  String get avatarHairColor => '髮色';
+
+  @override
+  String get avatarUnset => '未設定';
+
+  @override
+  String get avatarMasculine => '男性';
+
+  @override
+  String get avatarFeminine => '女性';
+
+  @override
+  String get avatarBob => '蘑菇短髮';
+
+  @override
+  String get avatarAntlers => '馴鹿髮箍';
+
+  @override
+  String get avatarNose => '馴鹿鼻子';
+
+  @override
+  String get avatarBag => '包包';
+
+  @override
+  String get avatarRibbon => '紅絲帶';
+
+  @override
+  String get colorBasic => '預設';
+
+  @override
+  String get colorLight => '淺色';
+
+  @override
+  String get colorPeach => '杏色';
+
+  @override
+  String get colorTan => '小麥色';
+
+  @override
+  String get colorBrown => '棕色';
+
+  @override
+  String get colorBlue => '藍色';
+
+  @override
+  String get colorPurple => '紫色';
+
+  @override
+  String get colorPink => '粉色';
+
+  @override
+  String get colorBlack => '黑色';
+
+  @override
+  String get colorCamel => '駝色';
+
+  @override
+  String get colorMint => '薄荷色';
+
+  @override
+  String get cloudBackup => '帳戶備份';
+
+  @override
+  String get cloudKakao => '使用 Kakao 繼續';
+
+  @override
+  String get cloudGoogle => '使用 Google 繼續';
+
+  @override
+  String get cloudCreateProfile => '建立 Deokive 個人資料';
+
+  @override
+  String get cloudNickname => 'Deokive 暱稱';
+
+  @override
+  String get cloudNicknameHelp => '請使用韓文、英文字母、數字或底線。';
+
+  @override
+  String get cloudSaveProfile => '儲存個人資料';
+
+  @override
+  String get cloudUpload => '將此裝置的資料儲存到雲端';
+
+  @override
+  String get cloudDownload => '從雲端還原到此裝置';
+
+  @override
+  String get cloudSignOut => '登出雲端帳戶';
+
+  @override
+  String get cloudNeedsHttps => '請透過 HTTPS 開啟網頁應用程式以使用帳戶備份。';
+
+  @override
+  String get cloudIntro => '備份周邊、資料夾、個人行程與支出紀錄並在其他裝置還原。上傳的相片原始檔保存在此裝置。';
+
+  @override
+  String get cloudQuotaTitle => '已達免費儲存上限';
+
+  @override
+  String get cloudQuotaBody => '超過每個帳戶 256 KiB 的上限。裝置資料與先前的備份維持原樣。';
+
+  @override
+  String get cloudConflictTitle => '其他裝置已更新備份';
+
+  @override
+  String get cloudConflictBody => '請確認最新備份後重試。';
+
+  @override
+  String get cloudConnectionError => '無法連接雲端';
+
+  @override
+  String get cloudConnectionHelp => '請檢查專案設定與網路連線。';
+
+  @override
+  String get cloudActionError => '無法完成操作';
+
+  @override
+  String get cloudActionHelp => '請檢查登入狀態與網路連線。';
+
+  @override
+  String get cloudGoogleUnavailable => '目前不支援';
+
+  @override
+  String get cloudGoogleAlternative => '可使用 Kakao 登入進行帳戶備份。';
+
+  @override
+  String get cloudSavePrompt => '儲存到雲端嗎？';
+
+  @override
+  String get cloudFirstSave => '將此裝置的周邊、資料夾、個人行程與支出紀錄儲存到帳戶。';
+
+  @override
+  String get cloudReplaceBackup => '使用此裝置的資料取代帳戶先前的備份。';
+
+  @override
+  String get cloudSaved => '已儲存到雲端。';
+
+  @override
+  String get cloudNoBackup => '找不到備份';
+
+  @override
+  String get cloudNoBackupHelp => '請先從其他裝置儲存到雲端。';
+
+  @override
+  String get cloudRestorePrompt => '還原雲端備份嗎？';
+
+  @override
+  String get cloudReplaceDevice => '使用帳戶備份取代此裝置的周邊、資料夾、個人行程與支出紀錄。';
+
+  @override
+  String get cloudRestored => '已將備份還原到此裝置。';
+
+  @override
+  String get deletePostTitle => '刪除貼文';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return '刪除選取的 $count 篇貼文嗎？此操作無法復原。';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return '刪除「$title」嗎？此操作無法復原。';
+  }
+
+  @override
+  String get deletePostPrompt => '刪除這篇貼文嗎？';
+
+  @override
+  String get deleteTradeTitle => '刪除交易貼文';
+
+  @override
+  String get deleteTradePrompt => '刪除這篇交易貼文嗎？';
+
+  @override
+  String get catalogAddConfirm => '將此周邊加入收藏嗎？';
+
+  @override
+  String get moveToFolderPrompt => '要移到哪個資料夾？';
+
+  @override
+  String get deleteGoodsTitle => '刪除周邊';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return '刪除 $count 件周邊嗎？';
+  }
+
+  @override
+  String get unlinkDeviceTitle => '解除裝置資料連結';
+
+  @override
+  String get unlinkDevicePrompt => '解除此裝置的暱稱連結嗎？裝置中的周邊資料會保留。';
+
+  @override
+  String get newCommentNotice => '新留言';
+
+  @override
+  String get informationTab => '資訊';
+
+  @override
+  String get informationBoard => '資訊列表';
+
+  @override
+  String get informationArchive => '資訊收藏';
+
+  @override
+  String get informationAllGenres => '全部';
+
+  @override
+  String get informationChiikawa => '吉伊卡哇';
+
+  @override
+  String get informationPokemon => '寶可夢';
+
+  @override
+  String get informationFigures => '模型公仔';
+
+  @override
+  String get informationLottery => '抽賞';
+
+  @override
+  String get informationOther => '其他';
+
+  @override
+  String get informationEmpty => '暫無資訊。';
+
+  @override
+  String get informationArchiveEmpty => '暫無收藏資訊。';
+
+  @override
+  String get informationLike => '按讚';
+
+  @override
+  String get informationUnlike => '取消按讚';
+
+  @override
+  String get informationViews => '瀏覽次數';
+
+  @override
+  String get informationSave => '收藏資訊';
+
+  @override
+  String get informationUnsave => '取消收藏';
+
+  @override
+  String get informationSource => '來源';
+
+  @override
+  String get ledgerTab => '帳本';
+
+  @override
+  String get ledgerMonthlyTotal => '本月支出';
+
+  @override
+  String get ledgerEmpty => '本月暫無支出紀錄。';
+
+  @override
+  String get ledgerAdd => '新增支出';
+
+  @override
+  String get ledgerEdit => '編輯支出';
+
+  @override
+  String get ledgerTitle => '支出項目';
+
+  @override
+  String get ledgerAmount => '金額';
+
+  @override
+  String get ledgerCurrency => '幣別';
+
+  @override
+  String get ledgerDate => '支出日期';
+
+  @override
+  String get ledgerInvalidAmount => '請輸入該幣別的有效金額。';
+
+  @override
+  String get ledgerTitleRequired => '請輸入支出項目。';
+
+  @override
+  String get ledgerGoods => '周邊購買';
+
+  @override
+  String get ledgerManual => '手動紀錄';
+
+  @override
+  String get ledgerUndated => '未填寫購買日期';
+
+  @override
+  String get ledgerDeletePrompt => '刪除此支出嗎？';
+
+  @override
+  String get homeBrand => 'Duckchive';
+
+  @override
+  String get homeCollected => '收藏周邊總數';
+
+  @override
+  String get homeRecordCount => '紀錄總數';
+
+  @override
+  String get homeFavoriteGenre => '最愛類型';
+
+  @override
+  String get homeCollectorTitle => '新手收藏家';
+
+  @override
+  String get homeDisplayCase => '我的周邊展示櫃';
+
+  @override
+  String get homeDecorate => '布置展示櫃';
+
+  @override
+  String get homeShowcaseDone => '完成';
+
+  @override
+  String get homeShowcaseHint => '點擊更換，長按拖曳可排序。';
+
+  @override
+  String get homeChooseGood => '選擇周邊';
+
+  @override
+  String get homeGoodSearch => '搜尋我的周邊';
+
+  @override
+  String get homeEmptySlot => '空展位';
+
+  @override
+  String get homeUnslot => '移出展示櫃';
+
+  @override
+  String get homeNoGoods => '暫無可展示的周邊。';
+
+  @override
+  String get homeCustomizeProfile => '裝飾個人資料';
+
+  @override
+  String get homeProfileSkin => '個人資料背景';
+
+  @override
+  String get homeAvatarFrame => '頭像邊框';
+
+  @override
+  String get homeCosmeticDefault => '預設';
+
+  @override
+  String get homeCosmeticRipple => '漣漪';
+
+  @override
+  String get homeCosmeticAurora => '極光';
+
+  @override
+  String get homeCosmeticHalo => '光環';
+
+  @override
+  String get homeCosmeticDoubleRing => '雙環';
+
+  @override
+  String get homeCosmeticApplied => '已套用';
+
+  @override
+  String get homeCosmeticOwned => '已解鎖';
+
+  @override
+  String get homeUnlockConfirm => '使用點數解鎖嗎？';
+
+  @override
+  String get homeShareProfile => '分享個人資料卡';
+
+  @override
+  String get homeShareImage => '分享圖片';
+
+  @override
+  String get homeShareError => '無法建立或分享個人資料圖片。';
+
+  @override
+  String get homeAutoGenre => '自動選擇';
+
+  @override
+  String get homeCatalog => '周邊資料庫';
+
+  @override
+  String get homeOpenCatalog => '開啟資料庫';
+
+  @override
+  String get homeCatalogHint => '搜尋並加入收藏或願望清單';
+
+  @override
+  String get homeOpenStats => '查看收藏統計';
 }

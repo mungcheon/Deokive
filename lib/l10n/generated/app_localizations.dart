@@ -1069,6 +1069,960 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'일반 회원가입 정보는 로컬 DB에 저장됩니다. 일반 계정은 주기적인 클라우드 백업이 제한될 수 있으며 Google Drive 백업은 구글 로그인 계정에서 사용될 예정입니다.'**
   String get authSignupNoticeBackup;
+
+  /// No description provided for @raidTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'토벌'**
+  String get raidTab;
+
+  /// No description provided for @mapTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'지도'**
+  String get mapTab;
+
+  /// No description provided for @editAccountTag.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 태그 수정'**
+  String get editAccountTag;
+
+  /// No description provided for @invalidAccountTag.
+  ///
+  /// In ko, this message translates to:
+  /// **'영문·숫자·밑줄 2~20자를 입력해 주세요. admin과 deokive 숫자 태그는 예약되어 있어요.'**
+  String get invalidAccountTag;
+
+  /// No description provided for @accountTagTaken.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 사용 중인 태그예요.'**
+  String get accountTagTaken;
+
+  /// No description provided for @accountTagUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 태그를 불러올 수 없어요.'**
+  String get accountTagUnavailable;
+
+  /// No description provided for @retry.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get retry;
+
+  /// No description provided for @confirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인'**
+  String get confirm;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'계속'**
+  String get continueAction;
+
+  /// No description provided for @calendarCreate.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 생성'**
+  String get calendarCreate;
+
+  /// No description provided for @calendarEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 수정'**
+  String get calendarEdit;
+
+  /// No description provided for @calendarEventName.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정명'**
+  String get calendarEventName;
+
+  /// No description provided for @calendarStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'시작'**
+  String get calendarStart;
+
+  /// No description provided for @calendarEnd.
+  ///
+  /// In ko, this message translates to:
+  /// **'종료'**
+  String get calendarEnd;
+
+  /// No description provided for @chooseColor.
+  ///
+  /// In ko, this message translates to:
+  /// **'색상 선택'**
+  String get chooseColor;
+
+  /// No description provided for @memo.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get memo;
+
+  /// No description provided for @calendarNameRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정명을 입력해 주세요.'**
+  String get calendarNameRequired;
+
+  /// No description provided for @calendarEndAfterStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'종료 시간은 시작 시간보다 늦어야 해요.'**
+  String get calendarEndAfterStart;
+
+  /// No description provided for @calendarLoginRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인 후에만 일정을 추가할 수 있습니다.'**
+  String get calendarLoginRequired;
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록된 일정이 없습니다.'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정 삭제'**
+  String get calendarDelete;
+
+  /// No description provided for @calendarDeletePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 일정을 삭제할까요? 삭제한 일정은 복구할 수 없어요.'**
+  String get calendarDeletePrompt;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get deleteAction;
+
+  /// No description provided for @avatarTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아바타 꾸미기'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarBackground.
+  ///
+  /// In ko, this message translates to:
+  /// **'배경'**
+  String get avatarBackground;
+
+  /// No description provided for @avatarBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'몸'**
+  String get avatarBody;
+
+  /// No description provided for @avatarHair.
+  ///
+  /// In ko, this message translates to:
+  /// **'머리'**
+  String get avatarHair;
+
+  /// No description provided for @avatarOutfit.
+  ///
+  /// In ko, this message translates to:
+  /// **'의상'**
+  String get avatarOutfit;
+
+  /// No description provided for @avatarAccessory.
+  ///
+  /// In ko, this message translates to:
+  /// **'소품'**
+  String get avatarAccessory;
+
+  /// No description provided for @avatarSkinTone.
+  ///
+  /// In ko, this message translates to:
+  /// **'피부색'**
+  String get avatarSkinTone;
+
+  /// No description provided for @avatarHairColor.
+  ///
+  /// In ko, this message translates to:
+  /// **'머리색'**
+  String get avatarHairColor;
+
+  /// No description provided for @avatarUnset.
+  ///
+  /// In ko, this message translates to:
+  /// **'미설정'**
+  String get avatarUnset;
+
+  /// No description provided for @avatarMasculine.
+  ///
+  /// In ko, this message translates to:
+  /// **'남자 몸'**
+  String get avatarMasculine;
+
+  /// No description provided for @avatarFeminine.
+  ///
+  /// In ko, this message translates to:
+  /// **'여자 몸'**
+  String get avatarFeminine;
+
+  /// No description provided for @avatarBob.
+  ///
+  /// In ko, this message translates to:
+  /// **'초코송이 단발'**
+  String get avatarBob;
+
+  /// No description provided for @avatarAntlers.
+  ///
+  /// In ko, this message translates to:
+  /// **'루돌프 머리띠'**
+  String get avatarAntlers;
+
+  /// No description provided for @avatarNose.
+  ///
+  /// In ko, this message translates to:
+  /// **'루돌프 사슴코'**
+  String get avatarNose;
+
+  /// No description provided for @avatarBag.
+  ///
+  /// In ko, this message translates to:
+  /// **'가방'**
+  String get avatarBag;
+
+  /// No description provided for @avatarRibbon.
+  ///
+  /// In ko, this message translates to:
+  /// **'빨간 리본'**
+  String get avatarRibbon;
+
+  /// No description provided for @colorBasic.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본'**
+  String get colorBasic;
+
+  /// No description provided for @colorLight.
+  ///
+  /// In ko, this message translates to:
+  /// **'밝은 톤'**
+  String get colorLight;
+
+  /// No description provided for @colorPeach.
+  ///
+  /// In ko, this message translates to:
+  /// **'살구 톤'**
+  String get colorPeach;
+
+  /// No description provided for @colorTan.
+  ///
+  /// In ko, this message translates to:
+  /// **'태닝'**
+  String get colorTan;
+
+  /// No description provided for @colorBrown.
+  ///
+  /// In ko, this message translates to:
+  /// **'브라운'**
+  String get colorBrown;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In ko, this message translates to:
+  /// **'블루'**
+  String get colorBlue;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In ko, this message translates to:
+  /// **'퍼플'**
+  String get colorPurple;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In ko, this message translates to:
+  /// **'핑크'**
+  String get colorPink;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In ko, this message translates to:
+  /// **'블랙'**
+  String get colorBlack;
+
+  /// No description provided for @colorCamel.
+  ///
+  /// In ko, this message translates to:
+  /// **'카멜'**
+  String get colorCamel;
+
+  /// No description provided for @colorMint.
+  ///
+  /// In ko, this message translates to:
+  /// **'민트'**
+  String get colorMint;
+
+  /// No description provided for @cloudBackup.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 백업'**
+  String get cloudBackup;
+
+  /// No description provided for @cloudKakao.
+  ///
+  /// In ko, this message translates to:
+  /// **'카카오로 계속하기'**
+  String get cloudKakao;
+
+  /// No description provided for @cloudGoogle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Google로 계속하기'**
+  String get cloudGoogle;
+
+  /// No description provided for @cloudCreateProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'덕이브 프로필 만들기'**
+  String get cloudCreateProfile;
+
+  /// No description provided for @cloudNickname.
+  ///
+  /// In ko, this message translates to:
+  /// **'덕이브 닉네임'**
+  String get cloudNickname;
+
+  /// No description provided for @cloudNicknameHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'한글, 영문, 숫자, 밑줄로 닉네임을 입력해 주세요.'**
+  String get cloudNicknameHelp;
+
+  /// No description provided for @cloudSaveProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 저장'**
+  String get cloudSaveProfile;
+
+  /// No description provided for @cloudUpload.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기의 데이터를 클라우드에 저장'**
+  String get cloudUpload;
+
+  /// No description provided for @cloudDownload.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드에서 이 기기로 불러오기'**
+  String get cloudDownload;
+
+  /// No description provided for @cloudSignOut.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드 계정 로그아웃'**
+  String get cloudSignOut;
+
+  /// No description provided for @cloudNeedsHttps.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 백업은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.'**
+  String get cloudNeedsHttps;
+
+  /// No description provided for @cloudIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈, 폴더, 개인 일정, 가계부 기록을 계정에 저장하고 다른 기기에서 불러올 수 있어요. 직접 올린 사진 원본은 기기에 저장돼요.'**
+  String get cloudIntro;
+
+  /// No description provided for @cloudQuotaTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'무료 저장 한도를 모두 사용했어요'**
+  String get cloudQuotaTitle;
+
+  /// No description provided for @cloudQuotaBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정당 256 KiB를 초과해 클라우드에 더 저장할 수 없어요. 기기의 데이터와 이전 클라우드 백업은 그대로예요.'**
+  String get cloudQuotaBody;
+
+  /// No description provided for @cloudConflictTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 기기에서 백업이 바뀌었어요'**
+  String get cloudConflictTitle;
+
+  /// No description provided for @cloudConflictBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 기기의 최신 백업을 확인한 뒤 다시 시도해 주세요.'**
+  String get cloudConflictBody;
+
+  /// No description provided for @cloudConnectionError.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드에 연결할 수 없어요'**
+  String get cloudConnectionError;
+
+  /// No description provided for @cloudConnectionHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트 설정과 인터넷 연결을 확인해 주세요.'**
+  String get cloudConnectionHelp;
+
+  /// No description provided for @cloudActionError.
+  ///
+  /// In ko, this message translates to:
+  /// **'작업을 완료할 수 없어요'**
+  String get cloudActionError;
+
+  /// No description provided for @cloudActionHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인 상태와 인터넷 연결을 확인해 주세요.'**
+  String get cloudActionHelp;
+
+  /// No description provided for @cloudGoogleUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금은 지원이 안됩니다'**
+  String get cloudGoogleUnavailable;
+
+  /// No description provided for @cloudGoogleAlternative.
+  ///
+  /// In ko, this message translates to:
+  /// **'카카오 로그인으로 계정 백업을 이용할 수 있어요.'**
+  String get cloudGoogleAlternative;
+
+  /// No description provided for @cloudSavePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드에 저장할까요?'**
+  String get cloudSavePrompt;
+
+  /// No description provided for @cloudFirstSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록을 로그인한 계정에 저장해요.'**
+  String get cloudFirstSave;
+
+  /// No description provided for @cloudReplaceBackup.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록으로 이 계정의 이전 백업을 교체해요.'**
+  String get cloudReplaceBackup;
+
+  /// No description provided for @cloudSaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드에 저장했어요.'**
+  String get cloudSaved;
+
+  /// No description provided for @cloudNoBackup.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장된 백업이 없어요'**
+  String get cloudNoBackup;
+
+  /// No description provided for @cloudNoBackupHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 기기에서 먼저 클라우드에 저장해 주세요.'**
+  String get cloudNoBackupHelp;
+
+  /// No description provided for @cloudRestorePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'클라우드 백업을 불러올까요?'**
+  String get cloudRestorePrompt;
+
+  /// No description provided for @cloudReplaceDevice.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록을 선택한 계정의 백업으로 교체해요.'**
+  String get cloudReplaceDevice;
+
+  /// No description provided for @cloudRestored.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에 백업을 불러왔어요.'**
+  String get cloudRestored;
+
+  /// No description provided for @deletePostTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'게시글 삭제'**
+  String get deletePostTitle;
+
+  /// No description provided for @deleteSelectedPosts.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 게시글 {count}개를 삭제할까요? 이 작업은 되돌릴 수 없어요.'**
+  String deleteSelectedPosts(int count);
+
+  /// No description provided for @deletePostNamed.
+  ///
+  /// In ko, this message translates to:
+  /// **'“{title}” 글을 삭제할까요? 삭제한 글은 복구할 수 없어요.'**
+  String deletePostNamed(String title);
+
+  /// No description provided for @deletePostPrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 게시글을 삭제할까요?'**
+  String get deletePostPrompt;
+
+  /// No description provided for @deleteTradeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'거래 글 삭제'**
+  String get deleteTradeTitle;
+
+  /// No description provided for @deleteTradePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 거래 글을 삭제할까요?'**
+  String get deleteTradePrompt;
+
+  /// No description provided for @catalogAddConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 굿즈를 내 굿즈함에 추가하겠습니까?'**
+  String get catalogAddConfirm;
+
+  /// No description provided for @moveToFolderPrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'어느 폴더로 옮길까요?'**
+  String get moveToFolderPrompt;
+
+  /// No description provided for @deleteGoodsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 삭제'**
+  String get deleteGoodsTitle;
+
+  /// No description provided for @deleteGoodsPrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 {count}개를 삭제할까요?'**
+  String deleteGoodsPrompt(int count);
+
+  /// No description provided for @unlinkDeviceTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하기'**
+  String get unlinkDeviceTitle;
+
+  /// No description provided for @unlinkDevicePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기의 닉네임 연결을 해제할까요? 기기에 저장된 굿즈 데이터는 유지돼요.'**
+  String get unlinkDevicePrompt;
+
+  /// No description provided for @newCommentNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 댓글 알림'**
+  String get newCommentNotice;
+
+  /// No description provided for @informationTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'정보'**
+  String get informationTab;
+
+  /// No description provided for @informationBoard.
+  ///
+  /// In ko, this message translates to:
+  /// **'정보게시판'**
+  String get informationBoard;
+
+  /// No description provided for @informationArchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'정보 저장소'**
+  String get informationArchive;
+
+  /// No description provided for @informationAllGenres.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get informationAllGenres;
+
+  /// No description provided for @informationChiikawa.
+  ///
+  /// In ko, this message translates to:
+  /// **'치이카와'**
+  String get informationChiikawa;
+
+  /// No description provided for @informationPokemon.
+  ///
+  /// In ko, this message translates to:
+  /// **'포켓몬'**
+  String get informationPokemon;
+
+  /// No description provided for @informationFigures.
+  ///
+  /// In ko, this message translates to:
+  /// **'피규어'**
+  String get informationFigures;
+
+  /// No description provided for @informationLottery.
+  ///
+  /// In ko, this message translates to:
+  /// **'쿠지'**
+  String get informationLottery;
+
+  /// No description provided for @informationOther.
+  ///
+  /// In ko, this message translates to:
+  /// **'기타'**
+  String get informationOther;
+
+  /// No description provided for @informationEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록된 정보글이 없어요.'**
+  String get informationEmpty;
+
+  /// No description provided for @informationArchiveEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장한 정보글이 없어요.'**
+  String get informationArchiveEmpty;
+
+  /// No description provided for @informationLike.
+  ///
+  /// In ko, this message translates to:
+  /// **'하트'**
+  String get informationLike;
+
+  /// No description provided for @informationUnlike.
+  ///
+  /// In ko, this message translates to:
+  /// **'하트 취소'**
+  String get informationUnlike;
+
+  /// No description provided for @informationViews.
+  ///
+  /// In ko, this message translates to:
+  /// **'조회수'**
+  String get informationViews;
+
+  /// No description provided for @informationSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'글 저장'**
+  String get informationSave;
+
+  /// No description provided for @informationUnsave.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 해제'**
+  String get informationUnsave;
+
+  /// No description provided for @informationSource.
+  ///
+  /// In ko, this message translates to:
+  /// **'출처'**
+  String get informationSource;
+
+  /// No description provided for @ledgerTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'가계부'**
+  String get ledgerTab;
+
+  /// No description provided for @ledgerMonthlyTotal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이달 지출'**
+  String get ledgerMonthlyTotal;
+
+  /// No description provided for @ledgerEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이달에 기록된 지출이 없어요.'**
+  String get ledgerEmpty;
+
+  /// No description provided for @ledgerAdd.
+  ///
+  /// In ko, this message translates to:
+  /// **'지출 추가'**
+  String get ledgerAdd;
+
+  /// No description provided for @ledgerEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'지출 수정'**
+  String get ledgerEdit;
+
+  /// No description provided for @ledgerTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'지출 항목'**
+  String get ledgerTitle;
+
+  /// No description provided for @ledgerAmount.
+  ///
+  /// In ko, this message translates to:
+  /// **'금액'**
+  String get ledgerAmount;
+
+  /// No description provided for @ledgerCurrency.
+  ///
+  /// In ko, this message translates to:
+  /// **'통화'**
+  String get ledgerCurrency;
+
+  /// No description provided for @ledgerDate.
+  ///
+  /// In ko, this message translates to:
+  /// **'지출 날짜'**
+  String get ledgerDate;
+
+  /// No description provided for @ledgerInvalidAmount.
+  ///
+  /// In ko, this message translates to:
+  /// **'통화에 맞는 금액을 입력해 주세요.'**
+  String get ledgerInvalidAmount;
+
+  /// No description provided for @ledgerTitleRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'지출 항목을 입력해 주세요.'**
+  String get ledgerTitleRequired;
+
+  /// No description provided for @ledgerGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 구매'**
+  String get ledgerGoods;
+
+  /// No description provided for @ledgerManual.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 기록'**
+  String get ledgerManual;
+
+  /// No description provided for @ledgerUndated.
+  ///
+  /// In ko, this message translates to:
+  /// **'구매일 미입력'**
+  String get ledgerUndated;
+
+  /// No description provided for @ledgerDeletePrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 지출 기록을 삭제할까요?'**
+  String get ledgerDeletePrompt;
+
+  /// No description provided for @homeBrand.
+  ///
+  /// In ko, this message translates to:
+  /// **'덕카이브'**
+  String get homeBrand;
+
+  /// No description provided for @homeCollected.
+  ///
+  /// In ko, this message translates to:
+  /// **'총 수집 굿즈 수'**
+  String get homeCollected;
+
+  /// No description provided for @homeRecordCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'총 기록 수'**
+  String get homeRecordCount;
+
+  /// No description provided for @homeFavoriteGenre.
+  ///
+  /// In ko, this message translates to:
+  /// **'최애 장르'**
+  String get homeFavoriteGenre;
+
+  /// No description provided for @homeCollectorTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새내기 수집가'**
+  String get homeCollectorTitle;
+
+  /// No description provided for @homeDisplayCase.
+  ///
+  /// In ko, this message translates to:
+  /// **'나만의 굿즈 전시대'**
+  String get homeDisplayCase;
+
+  /// No description provided for @homeDecorate.
+  ///
+  /// In ko, this message translates to:
+  /// **'장식장 꾸미기'**
+  String get homeDecorate;
+
+  /// No description provided for @homeShowcaseDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get homeShowcaseDone;
+
+  /// No description provided for @homeShowcaseHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'슬롯을 눌러 교체하고, 길게 눌러 끌면 순서를 바꿀 수 있어요.'**
+  String get homeShowcaseHint;
+
+  /// No description provided for @homeChooseGood.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 고르기'**
+  String get homeChooseGood;
+
+  /// No description provided for @homeGoodSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 굿즈 검색'**
+  String get homeGoodSearch;
+
+  /// No description provided for @homeEmptySlot.
+  ///
+  /// In ko, this message translates to:
+  /// **'빈 슬롯'**
+  String get homeEmptySlot;
+
+  /// No description provided for @homeUnslot.
+  ///
+  /// In ko, this message translates to:
+  /// **'전시에서 빼기'**
+  String get homeUnslot;
+
+  /// No description provided for @homeNoGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'전시할 굿즈가 없어요.'**
+  String get homeNoGoods;
+
+  /// No description provided for @homeCustomizeProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 꾸미기'**
+  String get homeCustomizeProfile;
+
+  /// No description provided for @homeProfileSkin.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 배경'**
+  String get homeProfileSkin;
+
+  /// No description provided for @homeAvatarFrame.
+  ///
+  /// In ko, this message translates to:
+  /// **'아바타 프레임'**
+  String get homeAvatarFrame;
+
+  /// No description provided for @homeCosmeticDefault.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본'**
+  String get homeCosmeticDefault;
+
+  /// No description provided for @homeCosmeticRipple.
+  ///
+  /// In ko, this message translates to:
+  /// **'잔물결'**
+  String get homeCosmeticRipple;
+
+  /// No description provided for @homeCosmeticAurora.
+  ///
+  /// In ko, this message translates to:
+  /// **'오로라'**
+  String get homeCosmeticAurora;
+
+  /// No description provided for @homeCosmeticHalo.
+  ///
+  /// In ko, this message translates to:
+  /// **'헤일로'**
+  String get homeCosmeticHalo;
+
+  /// No description provided for @homeCosmeticDoubleRing.
+  ///
+  /// In ko, this message translates to:
+  /// **'더블 링'**
+  String get homeCosmeticDoubleRing;
+
+  /// No description provided for @homeCosmeticApplied.
+  ///
+  /// In ko, this message translates to:
+  /// **'적용 중'**
+  String get homeCosmeticApplied;
+
+  /// No description provided for @homeCosmeticOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'보유 중'**
+  String get homeCosmeticOwned;
+
+  /// No description provided for @homeUnlockConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'포인트를 사용해 해금할까요?'**
+  String get homeUnlockConfirm;
+
+  /// No description provided for @homeShareProfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 카드 공유'**
+  String get homeShareProfile;
+
+  /// No description provided for @homeShareImage.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미지 공유'**
+  String get homeShareImage;
+
+  /// No description provided for @homeShareError.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 카드 이미지를 만들거나 공유할 수 없어요.'**
+  String get homeShareError;
+
+  /// No description provided for @homeAutoGenre.
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 선택'**
+  String get homeAutoGenre;
+
+  /// No description provided for @homeCatalog.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 DB'**
+  String get homeCatalog;
+
+  /// No description provided for @homeOpenCatalog.
+  ///
+  /// In ko, this message translates to:
+  /// **'DB 보기'**
+  String get homeOpenCatalog;
+
+  /// No description provided for @homeCatalogHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색해서 내 굿즈함이나 위시리스트에 바로 담기'**
+  String get homeCatalogHint;
+
+  /// No description provided for @homeOpenStats.
+  ///
+  /// In ko, this message translates to:
+  /// **'수집 통계 보기'**
+  String get homeOpenStats;
 }
 
 class _AppLocalizationsDelegate

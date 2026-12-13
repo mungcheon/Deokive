@@ -499,4 +499,492 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get authSignupNoticeBackup =>
       '일반 회원가입 정보는 로컬 DB에 저장됩니다. 일반 계정은 주기적인 클라우드 백업이 제한될 수 있으며 Google Drive 백업은 구글 로그인 계정에서 사용될 예정입니다.';
+
+  @override
+  String get raidTab => '토벌';
+
+  @override
+  String get mapTab => '지도';
+
+  @override
+  String get editAccountTag => '계정 태그 수정';
+
+  @override
+  String get invalidAccountTag =>
+      '영문·숫자·밑줄 2~20자를 입력해 주세요. admin과 deokive 숫자 태그는 예약되어 있어요.';
+
+  @override
+  String get accountTagTaken => '이미 사용 중인 태그예요.';
+
+  @override
+  String get accountTagUnavailable => '계정 태그를 불러올 수 없어요.';
+
+  @override
+  String get retry => '다시 시도';
+
+  @override
+  String get confirm => '확인';
+
+  @override
+  String get continueAction => '계속';
+
+  @override
+  String get calendarCreate => '일정 생성';
+
+  @override
+  String get calendarEdit => '일정 수정';
+
+  @override
+  String get calendarEventName => '일정명';
+
+  @override
+  String get calendarStart => '시작';
+
+  @override
+  String get calendarEnd => '종료';
+
+  @override
+  String get chooseColor => '색상 선택';
+
+  @override
+  String get memo => '메모';
+
+  @override
+  String get calendarNameRequired => '일정명을 입력해 주세요.';
+
+  @override
+  String get calendarEndAfterStart => '종료 시간은 시작 시간보다 늦어야 해요.';
+
+  @override
+  String get calendarLoginRequired => '로그인 후에만 일정을 추가할 수 있습니다.';
+
+  @override
+  String get calendarEmpty => '등록된 일정이 없습니다.';
+
+  @override
+  String get calendarDelete => '일정 삭제';
+
+  @override
+  String get calendarDeletePrompt => '이 일정을 삭제할까요? 삭제한 일정은 복구할 수 없어요.';
+
+  @override
+  String get deleteAction => '삭제';
+
+  @override
+  String get avatarTitle => '아바타 꾸미기';
+
+  @override
+  String get avatarBackground => '배경';
+
+  @override
+  String get avatarBody => '몸';
+
+  @override
+  String get avatarHair => '머리';
+
+  @override
+  String get avatarOutfit => '의상';
+
+  @override
+  String get avatarAccessory => '소품';
+
+  @override
+  String get avatarSkinTone => '피부색';
+
+  @override
+  String get avatarHairColor => '머리색';
+
+  @override
+  String get avatarUnset => '미설정';
+
+  @override
+  String get avatarMasculine => '남자 몸';
+
+  @override
+  String get avatarFeminine => '여자 몸';
+
+  @override
+  String get avatarBob => '초코송이 단발';
+
+  @override
+  String get avatarAntlers => '루돌프 머리띠';
+
+  @override
+  String get avatarNose => '루돌프 사슴코';
+
+  @override
+  String get avatarBag => '가방';
+
+  @override
+  String get avatarRibbon => '빨간 리본';
+
+  @override
+  String get colorBasic => '기본';
+
+  @override
+  String get colorLight => '밝은 톤';
+
+  @override
+  String get colorPeach => '살구 톤';
+
+  @override
+  String get colorTan => '태닝';
+
+  @override
+  String get colorBrown => '브라운';
+
+  @override
+  String get colorBlue => '블루';
+
+  @override
+  String get colorPurple => '퍼플';
+
+  @override
+  String get colorPink => '핑크';
+
+  @override
+  String get colorBlack => '블랙';
+
+  @override
+  String get colorCamel => '카멜';
+
+  @override
+  String get colorMint => '민트';
+
+  @override
+  String get cloudBackup => '계정 백업';
+
+  @override
+  String get cloudKakao => '카카오로 계속하기';
+
+  @override
+  String get cloudGoogle => 'Google로 계속하기';
+
+  @override
+  String get cloudCreateProfile => '덕이브 프로필 만들기';
+
+  @override
+  String get cloudNickname => '덕이브 닉네임';
+
+  @override
+  String get cloudNicknameHelp => '한글, 영문, 숫자, 밑줄로 닉네임을 입력해 주세요.';
+
+  @override
+  String get cloudSaveProfile => '프로필 저장';
+
+  @override
+  String get cloudUpload => '이 기기의 데이터를 클라우드에 저장';
+
+  @override
+  String get cloudDownload => '클라우드에서 이 기기로 불러오기';
+
+  @override
+  String get cloudSignOut => '클라우드 계정 로그아웃';
+
+  @override
+  String get cloudNeedsHttps => '계정 백업은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.';
+
+  @override
+  String get cloudIntro =>
+      '굿즈, 폴더, 개인 일정, 가계부 기록을 계정에 저장하고 다른 기기에서 불러올 수 있어요. 직접 올린 사진 원본은 기기에 저장돼요.';
+
+  @override
+  String get cloudQuotaTitle => '무료 저장 한도를 모두 사용했어요';
+
+  @override
+  String get cloudQuotaBody =>
+      '계정당 256 KiB를 초과해 클라우드에 더 저장할 수 없어요. 기기의 데이터와 이전 클라우드 백업은 그대로예요.';
+
+  @override
+  String get cloudConflictTitle => '다른 기기에서 백업이 바뀌었어요';
+
+  @override
+  String get cloudConflictBody => '다른 기기의 최신 백업을 확인한 뒤 다시 시도해 주세요.';
+
+  @override
+  String get cloudConnectionError => '클라우드에 연결할 수 없어요';
+
+  @override
+  String get cloudConnectionHelp => '프로젝트 설정과 인터넷 연결을 확인해 주세요.';
+
+  @override
+  String get cloudActionError => '작업을 완료할 수 없어요';
+
+  @override
+  String get cloudActionHelp => '로그인 상태와 인터넷 연결을 확인해 주세요.';
+
+  @override
+  String get cloudGoogleUnavailable => '지금은 지원이 안됩니다';
+
+  @override
+  String get cloudGoogleAlternative => '카카오 로그인으로 계정 백업을 이용할 수 있어요.';
+
+  @override
+  String get cloudSavePrompt => '클라우드에 저장할까요?';
+
+  @override
+  String get cloudFirstSave => '이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록을 로그인한 계정에 저장해요.';
+
+  @override
+  String get cloudReplaceBackup =>
+      '이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록으로 이 계정의 이전 백업을 교체해요.';
+
+  @override
+  String get cloudSaved => '클라우드에 저장했어요.';
+
+  @override
+  String get cloudNoBackup => '저장된 백업이 없어요';
+
+  @override
+  String get cloudNoBackupHelp => '다른 기기에서 먼저 클라우드에 저장해 주세요.';
+
+  @override
+  String get cloudRestorePrompt => '클라우드 백업을 불러올까요?';
+
+  @override
+  String get cloudReplaceDevice =>
+      '이 기기의 굿즈, 폴더, 개인 일정, 가계부 기록을 선택한 계정의 백업으로 교체해요.';
+
+  @override
+  String get cloudRestored => '이 기기에 백업을 불러왔어요.';
+
+  @override
+  String get deletePostTitle => '게시글 삭제';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return '선택한 게시글 $count개를 삭제할까요? 이 작업은 되돌릴 수 없어요.';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return '“$title” 글을 삭제할까요? 삭제한 글은 복구할 수 없어요.';
+  }
+
+  @override
+  String get deletePostPrompt => '이 게시글을 삭제할까요?';
+
+  @override
+  String get deleteTradeTitle => '거래 글 삭제';
+
+  @override
+  String get deleteTradePrompt => '이 거래 글을 삭제할까요?';
+
+  @override
+  String get catalogAddConfirm => '이 굿즈를 내 굿즈함에 추가하겠습니까?';
+
+  @override
+  String get moveToFolderPrompt => '어느 폴더로 옮길까요?';
+
+  @override
+  String get deleteGoodsTitle => '굿즈 삭제';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return '굿즈 $count개를 삭제할까요?';
+  }
+
+  @override
+  String get unlinkDeviceTitle => '탈퇴하기';
+
+  @override
+  String get unlinkDevicePrompt => '이 기기의 닉네임 연결을 해제할까요? 기기에 저장된 굿즈 데이터는 유지돼요.';
+
+  @override
+  String get newCommentNotice => '새 댓글 알림';
+
+  @override
+  String get informationTab => '정보';
+
+  @override
+  String get informationBoard => '정보게시판';
+
+  @override
+  String get informationArchive => '정보 저장소';
+
+  @override
+  String get informationAllGenres => '전체';
+
+  @override
+  String get informationChiikawa => '치이카와';
+
+  @override
+  String get informationPokemon => '포켓몬';
+
+  @override
+  String get informationFigures => '피규어';
+
+  @override
+  String get informationLottery => '쿠지';
+
+  @override
+  String get informationOther => '기타';
+
+  @override
+  String get informationEmpty => '등록된 정보글이 없어요.';
+
+  @override
+  String get informationArchiveEmpty => '저장한 정보글이 없어요.';
+
+  @override
+  String get informationLike => '하트';
+
+  @override
+  String get informationUnlike => '하트 취소';
+
+  @override
+  String get informationViews => '조회수';
+
+  @override
+  String get informationSave => '글 저장';
+
+  @override
+  String get informationUnsave => '저장 해제';
+
+  @override
+  String get informationSource => '출처';
+
+  @override
+  String get ledgerTab => '가계부';
+
+  @override
+  String get ledgerMonthlyTotal => '이달 지출';
+
+  @override
+  String get ledgerEmpty => '이달에 기록된 지출이 없어요.';
+
+  @override
+  String get ledgerAdd => '지출 추가';
+
+  @override
+  String get ledgerEdit => '지출 수정';
+
+  @override
+  String get ledgerTitle => '지출 항목';
+
+  @override
+  String get ledgerAmount => '금액';
+
+  @override
+  String get ledgerCurrency => '통화';
+
+  @override
+  String get ledgerDate => '지출 날짜';
+
+  @override
+  String get ledgerInvalidAmount => '통화에 맞는 금액을 입력해 주세요.';
+
+  @override
+  String get ledgerTitleRequired => '지출 항목을 입력해 주세요.';
+
+  @override
+  String get ledgerGoods => '굿즈 구매';
+
+  @override
+  String get ledgerManual => '직접 기록';
+
+  @override
+  String get ledgerUndated => '구매일 미입력';
+
+  @override
+  String get ledgerDeletePrompt => '이 지출 기록을 삭제할까요?';
+
+  @override
+  String get homeBrand => '덕카이브';
+
+  @override
+  String get homeCollected => '총 수집 굿즈 수';
+
+  @override
+  String get homeRecordCount => '총 기록 수';
+
+  @override
+  String get homeFavoriteGenre => '최애 장르';
+
+  @override
+  String get homeCollectorTitle => '새내기 수집가';
+
+  @override
+  String get homeDisplayCase => '나만의 굿즈 전시대';
+
+  @override
+  String get homeDecorate => '장식장 꾸미기';
+
+  @override
+  String get homeShowcaseDone => '완료';
+
+  @override
+  String get homeShowcaseHint => '슬롯을 눌러 교체하고, 길게 눌러 끌면 순서를 바꿀 수 있어요.';
+
+  @override
+  String get homeChooseGood => '굿즈 고르기';
+
+  @override
+  String get homeGoodSearch => '내 굿즈 검색';
+
+  @override
+  String get homeEmptySlot => '빈 슬롯';
+
+  @override
+  String get homeUnslot => '전시에서 빼기';
+
+  @override
+  String get homeNoGoods => '전시할 굿즈가 없어요.';
+
+  @override
+  String get homeCustomizeProfile => '프로필 꾸미기';
+
+  @override
+  String get homeProfileSkin => '프로필 배경';
+
+  @override
+  String get homeAvatarFrame => '아바타 프레임';
+
+  @override
+  String get homeCosmeticDefault => '기본';
+
+  @override
+  String get homeCosmeticRipple => '잔물결';
+
+  @override
+  String get homeCosmeticAurora => '오로라';
+
+  @override
+  String get homeCosmeticHalo => '헤일로';
+
+  @override
+  String get homeCosmeticDoubleRing => '더블 링';
+
+  @override
+  String get homeCosmeticApplied => '적용 중';
+
+  @override
+  String get homeCosmeticOwned => '보유 중';
+
+  @override
+  String get homeUnlockConfirm => '포인트를 사용해 해금할까요?';
+
+  @override
+  String get homeShareProfile => '프로필 카드 공유';
+
+  @override
+  String get homeShareImage => '이미지 공유';
+
+  @override
+  String get homeShareError => '프로필 카드 이미지를 만들거나 공유할 수 없어요.';
+
+  @override
+  String get homeAutoGenre => '자동 선택';
+
+  @override
+  String get homeCatalog => '굿즈 DB';
+
+  @override
+  String get homeOpenCatalog => 'DB 보기';
+
+  @override
+  String get homeCatalogHint => '검색해서 내 굿즈함이나 위시리스트에 바로 담기';
+
+  @override
+  String get homeOpenStats => '수집 통계 보기';
 }

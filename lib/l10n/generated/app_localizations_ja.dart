@@ -499,4 +499,491 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get authSignupNoticeBackup =>
       '一般登録の情報は端末ローカルに保存されます。一般アカウントのクラウドバックアップには制限があり、Google DriveバックアップはGoogleログインアカウントで利用予定です。';
+
+  @override
+  String get raidTab => '遠征';
+
+  @override
+  String get mapTab => '地図';
+
+  @override
+  String get editAccountTag => 'アカウントタグを編集';
+
+  @override
+  String get invalidAccountTag =>
+      '半角英数字とアンダースコアを2〜20文字で入力してください。adminと番号付きDeokiveタグは予約済みです。';
+
+  @override
+  String get accountTagTaken => 'そのタグは既に使われています。';
+
+  @override
+  String get accountTagUnavailable => 'アカウントタグを取得できません。';
+
+  @override
+  String get retry => '再試行';
+
+  @override
+  String get confirm => '確認';
+
+  @override
+  String get continueAction => '続ける';
+
+  @override
+  String get calendarCreate => '予定を作成';
+
+  @override
+  String get calendarEdit => '予定を編集';
+
+  @override
+  String get calendarEventName => '予定名';
+
+  @override
+  String get calendarStart => '開始';
+
+  @override
+  String get calendarEnd => '終了';
+
+  @override
+  String get chooseColor => '色を選択';
+
+  @override
+  String get memo => 'メモ';
+
+  @override
+  String get calendarNameRequired => '予定名を入力してください。';
+
+  @override
+  String get calendarEndAfterStart => '終了時刻は開始時刻より後にしてください。';
+
+  @override
+  String get calendarLoginRequired => '予定を追加するにはログインしてください。';
+
+  @override
+  String get calendarEmpty => '予定はありません。';
+
+  @override
+  String get calendarDelete => '予定を削除';
+
+  @override
+  String get calendarDeletePrompt => 'この予定を削除しますか？元に戻すことはできません。';
+
+  @override
+  String get deleteAction => '削除';
+
+  @override
+  String get avatarTitle => 'アバターをカスタマイズ';
+
+  @override
+  String get avatarBackground => '背景';
+
+  @override
+  String get avatarBody => 'からだ';
+
+  @override
+  String get avatarHair => '髪';
+
+  @override
+  String get avatarOutfit => '衣装';
+
+  @override
+  String get avatarAccessory => '小物';
+
+  @override
+  String get avatarSkinTone => '肌の色';
+
+  @override
+  String get avatarHairColor => '髪色';
+
+  @override
+  String get avatarUnset => '未設定';
+
+  @override
+  String get avatarMasculine => '男性';
+
+  @override
+  String get avatarFeminine => '女性';
+
+  @override
+  String get avatarBob => '丸みのあるボブ';
+
+  @override
+  String get avatarAntlers => 'トナカイの角';
+
+  @override
+  String get avatarNose => 'トナカイの鼻';
+
+  @override
+  String get avatarBag => 'バッグ';
+
+  @override
+  String get avatarRibbon => '赤いリボン';
+
+  @override
+  String get colorBasic => '標準';
+
+  @override
+  String get colorLight => '明るい色';
+
+  @override
+  String get colorPeach => 'ピーチ';
+
+  @override
+  String get colorTan => '日焼け色';
+
+  @override
+  String get colorBrown => 'ブラウン';
+
+  @override
+  String get colorBlue => 'ブルー';
+
+  @override
+  String get colorPurple => 'パープル';
+
+  @override
+  String get colorPink => 'ピンク';
+
+  @override
+  String get colorBlack => 'ブラック';
+
+  @override
+  String get colorCamel => 'キャメル';
+
+  @override
+  String get colorMint => 'ミント';
+
+  @override
+  String get cloudBackup => 'アカウントバックアップ';
+
+  @override
+  String get cloudKakao => 'Kakaoで続行';
+
+  @override
+  String get cloudGoogle => 'Googleで続行';
+
+  @override
+  String get cloudCreateProfile => 'Deokiveプロフィールを作成';
+
+  @override
+  String get cloudNickname => 'Deokiveニックネーム';
+
+  @override
+  String get cloudNicknameHelp => 'ハングル・英数字・アンダースコアを使ってください。';
+
+  @override
+  String get cloudSaveProfile => 'プロフィールを保存';
+
+  @override
+  String get cloudUpload => 'この端末のデータをクラウドに保存';
+
+  @override
+  String get cloudDownload => 'クラウドからこの端末に復元';
+
+  @override
+  String get cloudSignOut => 'クラウドアカウントからログアウト';
+
+  @override
+  String get cloudNeedsHttps => 'アカウントバックアップはHTTPSのWebアプリで利用できます。';
+
+  @override
+  String get cloudIntro =>
+      'グッズ、フォルダ、個人予定、支出記録をバックアップして別の端末で復元できます。アップロードした写真の原本は端末に保存されます。';
+
+  @override
+  String get cloudQuotaTitle => '無料ストレージの上限に達しました';
+
+  @override
+  String get cloudQuotaBody =>
+      '1アカウント256 KiBの上限を超えています。端末のデータと前回のバックアップは保持されます。';
+
+  @override
+  String get cloudConflictTitle => '別の端末でバックアップが変更されました';
+
+  @override
+  String get cloudConflictBody => '最新のバックアップを確認して再試行してください。';
+
+  @override
+  String get cloudConnectionError => 'クラウドに接続できません';
+
+  @override
+  String get cloudConnectionHelp => 'プロジェクト設定とインターネット接続を確認してください。';
+
+  @override
+  String get cloudActionError => '操作を完了できません';
+
+  @override
+  String get cloudActionHelp => 'ログイン状態とインターネット接続を確認してください。';
+
+  @override
+  String get cloudGoogleUnavailable => '現在はご利用いただけません';
+
+  @override
+  String get cloudGoogleAlternative => 'Kakaoログインでアカウントバックアップを利用できます。';
+
+  @override
+  String get cloudSavePrompt => 'クラウドに保存しますか？';
+
+  @override
+  String get cloudFirstSave => 'この端末のグッズ、フォルダ、個人予定、支出記録をアカウントに保存します。';
+
+  @override
+  String get cloudReplaceBackup => 'この端末のデータでアカウントのバックアップを置き換えます。';
+
+  @override
+  String get cloudSaved => 'クラウドに保存しました。';
+
+  @override
+  String get cloudNoBackup => 'バックアップがありません';
+
+  @override
+  String get cloudNoBackupHelp => '先に別の端末でクラウドに保存してください。';
+
+  @override
+  String get cloudRestorePrompt => 'クラウドバックアップを復元しますか？';
+
+  @override
+  String get cloudReplaceDevice =>
+      'この端末のグッズ、フォルダ、個人予定、支出記録をアカウントのバックアップで置き換えます。';
+
+  @override
+  String get cloudRestored => 'この端末にバックアップを復元しました。';
+
+  @override
+  String get deletePostTitle => '投稿を削除';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return '選択した$count件の投稿を削除しますか？元には戻せません。';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return '「$title」を削除しますか？元には戻せません。';
+  }
+
+  @override
+  String get deletePostPrompt => 'この投稿を削除しますか？';
+
+  @override
+  String get deleteTradeTitle => '取引投稿を削除';
+
+  @override
+  String get deleteTradePrompt => 'この取引投稿を削除しますか？';
+
+  @override
+  String get catalogAddConfirm => 'このグッズをコレクションに追加しますか？';
+
+  @override
+  String get moveToFolderPrompt => 'どのフォルダに移動しますか？';
+
+  @override
+  String get deleteGoodsTitle => 'グッズを削除';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return 'グッズを$count件削除しますか？';
+  }
+
+  @override
+  String get unlinkDeviceTitle => '端末プロフィールの連携を解除';
+
+  @override
+  String get unlinkDevicePrompt => 'この端末のニックネーム連携を解除しますか？端末のグッズデータは保持されます。';
+
+  @override
+  String get newCommentNotice => '新着コメント';
+
+  @override
+  String get informationTab => '情報';
+
+  @override
+  String get informationBoard => '情報一覧';
+
+  @override
+  String get informationArchive => '保存した情報';
+
+  @override
+  String get informationAllGenres => 'すべて';
+
+  @override
+  String get informationChiikawa => 'ちいかわ';
+
+  @override
+  String get informationPokemon => 'ポケモン';
+
+  @override
+  String get informationFigures => 'フィギュア';
+
+  @override
+  String get informationLottery => 'くじ';
+
+  @override
+  String get informationOther => 'その他';
+
+  @override
+  String get informationEmpty => '情報はまだありません。';
+
+  @override
+  String get informationArchiveEmpty => '保存した情報はありません。';
+
+  @override
+  String get informationLike => 'いいね';
+
+  @override
+  String get informationUnlike => 'いいねを取り消す';
+
+  @override
+  String get informationViews => '閲覧数';
+
+  @override
+  String get informationSave => '記事を保存';
+
+  @override
+  String get informationUnsave => '保存を解除';
+
+  @override
+  String get informationSource => '出典';
+
+  @override
+  String get ledgerTab => '家計簿';
+
+  @override
+  String get ledgerMonthlyTotal => '今月の支出';
+
+  @override
+  String get ledgerEmpty => '今月の支出記録はありません。';
+
+  @override
+  String get ledgerAdd => '支出を追加';
+
+  @override
+  String get ledgerEdit => '支出を編集';
+
+  @override
+  String get ledgerTitle => '支出項目';
+
+  @override
+  String get ledgerAmount => '金額';
+
+  @override
+  String get ledgerCurrency => '通貨';
+
+  @override
+  String get ledgerDate => '支出日';
+
+  @override
+  String get ledgerInvalidAmount => '通貨に合った金額を入力してください。';
+
+  @override
+  String get ledgerTitleRequired => '支出項目を入力してください。';
+
+  @override
+  String get ledgerGoods => 'グッズ購入';
+
+  @override
+  String get ledgerManual => '手動記録';
+
+  @override
+  String get ledgerUndated => '購入日未入力';
+
+  @override
+  String get ledgerDeletePrompt => 'この支出を削除しますか？';
+
+  @override
+  String get homeBrand => 'ダックカイブ';
+
+  @override
+  String get homeCollected => '収集グッズ総数';
+
+  @override
+  String get homeRecordCount => '記録総数';
+
+  @override
+  String get homeFavoriteGenre => 'お気に入りジャンル';
+
+  @override
+  String get homeCollectorTitle => '新人コレクター';
+
+  @override
+  String get homeDisplayCase => 'マイグッズショーケース';
+
+  @override
+  String get homeDecorate => 'ショーケースを編集';
+
+  @override
+  String get homeShowcaseDone => '完了';
+
+  @override
+  String get homeShowcaseHint => 'タップで入れ替え、長押ししてドラッグで並べ替えます。';
+
+  @override
+  String get homeChooseGood => 'グッズを選ぶ';
+
+  @override
+  String get homeGoodSearch => '手持ちグッズを検索';
+
+  @override
+  String get homeEmptySlot => '空きスロット';
+
+  @override
+  String get homeUnslot => '展示から外す';
+
+  @override
+  String get homeNoGoods => '展示できるグッズがありません。';
+
+  @override
+  String get homeCustomizeProfile => 'プロフィールを飾る';
+
+  @override
+  String get homeProfileSkin => 'プロフィール背景';
+
+  @override
+  String get homeAvatarFrame => 'アバターフレーム';
+
+  @override
+  String get homeCosmeticDefault => '標準';
+
+  @override
+  String get homeCosmeticRipple => '波紋';
+
+  @override
+  String get homeCosmeticAurora => 'オーロラ';
+
+  @override
+  String get homeCosmeticHalo => 'ハロー';
+
+  @override
+  String get homeCosmeticDoubleRing => 'ダブルリング';
+
+  @override
+  String get homeCosmeticApplied => '適用中';
+
+  @override
+  String get homeCosmeticOwned => '解放済み';
+
+  @override
+  String get homeUnlockConfirm => 'ポイントで解放しますか？';
+
+  @override
+  String get homeShareProfile => 'プロフィールカードを共有';
+
+  @override
+  String get homeShareImage => '画像を共有';
+
+  @override
+  String get homeShareError => 'プロフィール画像を作成または共有できませんでした。';
+
+  @override
+  String get homeAutoGenre => '自動選択';
+
+  @override
+  String get homeCatalog => 'グッズDB';
+
+  @override
+  String get homeOpenCatalog => 'DBを開く';
+
+  @override
+  String get homeCatalogHint => '検索してコレクションやウィッシュリストに追加';
+
+  @override
+  String get homeOpenStats => '収集統計を見る';
 }

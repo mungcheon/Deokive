@@ -507,4 +507,504 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authSignupNoticeBackup =>
       'Local sign-up data is stored on the device. Cloud backup is limited for local accounts; Google Drive backup is reserved for Google sign-in accounts.';
+
+  @override
+  String get raidTab => 'Raids';
+
+  @override
+  String get mapTab => 'Map';
+
+  @override
+  String get editAccountTag => 'Edit account tag';
+
+  @override
+  String get invalidAccountTag =>
+      'Use 2–20 letters, digits, or underscores. Admin and numbered Deokive tags are reserved.';
+
+  @override
+  String get accountTagTaken => 'That tag is already in use.';
+
+  @override
+  String get accountTagUnavailable => 'The account tag is unavailable.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get confirm => 'OK';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get calendarCreate => 'Create event';
+
+  @override
+  String get calendarEdit => 'Edit event';
+
+  @override
+  String get calendarEventName => 'Event name';
+
+  @override
+  String get calendarStart => 'Start';
+
+  @override
+  String get calendarEnd => 'End';
+
+  @override
+  String get chooseColor => 'Choose a color';
+
+  @override
+  String get memo => 'Note';
+
+  @override
+  String get calendarNameRequired => 'Enter an event name.';
+
+  @override
+  String get calendarEndAfterStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String get calendarLoginRequired => 'Sign in to add an event.';
+
+  @override
+  String get calendarEmpty => 'No events scheduled.';
+
+  @override
+  String get calendarDelete => 'Delete event';
+
+  @override
+  String get calendarDeletePrompt =>
+      'Delete this event? This action cannot be undone.';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get avatarTitle => 'Customize avatar';
+
+  @override
+  String get avatarBackground => 'Background';
+
+  @override
+  String get avatarBody => 'Body';
+
+  @override
+  String get avatarHair => 'Hair';
+
+  @override
+  String get avatarOutfit => 'Outfit';
+
+  @override
+  String get avatarAccessory => 'Accessories';
+
+  @override
+  String get avatarSkinTone => 'Skin tone';
+
+  @override
+  String get avatarHairColor => 'Hair color';
+
+  @override
+  String get avatarUnset => 'None';
+
+  @override
+  String get avatarMasculine => 'Masculine';
+
+  @override
+  String get avatarFeminine => 'Feminine';
+
+  @override
+  String get avatarBob => 'Rounded bob';
+
+  @override
+  String get avatarAntlers => 'Reindeer antlers';
+
+  @override
+  String get avatarNose => 'Reindeer nose';
+
+  @override
+  String get avatarBag => 'Bag';
+
+  @override
+  String get avatarRibbon => 'Red ribbon';
+
+  @override
+  String get colorBasic => 'Default';
+
+  @override
+  String get colorLight => 'Light';
+
+  @override
+  String get colorPeach => 'Peach';
+
+  @override
+  String get colorTan => 'Tan';
+
+  @override
+  String get colorBrown => 'Brown';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCamel => 'Camel';
+
+  @override
+  String get colorMint => 'Mint';
+
+  @override
+  String get cloudBackup => 'Account backup';
+
+  @override
+  String get cloudKakao => 'Continue with Kakao';
+
+  @override
+  String get cloudGoogle => 'Continue with Google';
+
+  @override
+  String get cloudCreateProfile => 'Create your Deokive profile';
+
+  @override
+  String get cloudNickname => 'Deokive nickname';
+
+  @override
+  String get cloudNicknameHelp =>
+      'Use Korean or English letters, digits, and underscores.';
+
+  @override
+  String get cloudSaveProfile => 'Save profile';
+
+  @override
+  String get cloudUpload => 'Save this device’s data to the cloud';
+
+  @override
+  String get cloudDownload => 'Restore cloud backup to this device';
+
+  @override
+  String get cloudSignOut => 'Sign out of cloud account';
+
+  @override
+  String get cloudNeedsHttps =>
+      'Account backup is available in the web app over HTTPS.';
+
+  @override
+  String get cloudIntro =>
+      'Back up merch, folders, personal events, and expenses across devices. Uploaded photo originals stay on this device.';
+
+  @override
+  String get cloudQuotaTitle => 'Free storage limit reached';
+
+  @override
+  String get cloudQuotaBody =>
+      'The 256 KiB limit per account prevents saving. Your device data and previous backup are unchanged.';
+
+  @override
+  String get cloudConflictTitle => 'Your backup changed on another device';
+
+  @override
+  String get cloudConflictBody => 'Check the latest backup and try again.';
+
+  @override
+  String get cloudConnectionError => 'Could not connect to the cloud';
+
+  @override
+  String get cloudConnectionHelp =>
+      'Check the project settings and network connection.';
+
+  @override
+  String get cloudActionError => 'Could not complete the operation';
+
+  @override
+  String get cloudActionHelp =>
+      'Check your sign-in status and network connection.';
+
+  @override
+  String get cloudGoogleUnavailable => 'Currently unavailable';
+
+  @override
+  String get cloudGoogleAlternative =>
+      'You can use account backup with Kakao sign-in.';
+
+  @override
+  String get cloudSavePrompt => 'Save to the cloud?';
+
+  @override
+  String get cloudFirstSave =>
+      'Save this device’s merch, folders, personal events, and expenses to your account.';
+
+  @override
+  String get cloudReplaceBackup =>
+      'Replace the account’s previous backup with data from this device.';
+
+  @override
+  String get cloudSaved => 'Saved to the cloud.';
+
+  @override
+  String get cloudNoBackup => 'No backup found';
+
+  @override
+  String get cloudNoBackupHelp =>
+      'Save to the cloud from your other device first.';
+
+  @override
+  String get cloudRestorePrompt => 'Restore the cloud backup?';
+
+  @override
+  String get cloudReplaceDevice =>
+      'Replace this device’s merch, folders, personal events, and expenses with the account backup.';
+
+  @override
+  String get cloudRestored => 'Backup restored to this device.';
+
+  @override
+  String get deletePostTitle => 'Delete post';
+
+  @override
+  String deleteSelectedPosts(int count) {
+    return 'Delete the $count selected posts? This cannot be undone.';
+  }
+
+  @override
+  String deletePostNamed(String title) {
+    return 'Delete “$title”? This cannot be undone.';
+  }
+
+  @override
+  String get deletePostPrompt => 'Delete this post?';
+
+  @override
+  String get deleteTradeTitle => 'Delete trade post';
+
+  @override
+  String get deleteTradePrompt => 'Delete this trade post?';
+
+  @override
+  String get catalogAddConfirm => 'Add this item to your collection?';
+
+  @override
+  String get moveToFolderPrompt => 'Which folder should this item move to?';
+
+  @override
+  String get deleteGoodsTitle => 'Delete merch';
+
+  @override
+  String deleteGoodsPrompt(int count) {
+    return 'Delete $count items?';
+  }
+
+  @override
+  String get unlinkDeviceTitle => 'Unlink device profile';
+
+  @override
+  String get unlinkDevicePrompt =>
+      'Unlink the nickname on this device? Merch stored on this device will be kept.';
+
+  @override
+  String get newCommentNotice => 'New comment';
+
+  @override
+  String get informationTab => 'Info';
+
+  @override
+  String get informationBoard => 'Information feed';
+
+  @override
+  String get informationArchive => 'Saved information';
+
+  @override
+  String get informationAllGenres => 'All genres';
+
+  @override
+  String get informationChiikawa => 'Chiikawa';
+
+  @override
+  String get informationPokemon => 'Pokémon';
+
+  @override
+  String get informationFigures => 'Figures';
+
+  @override
+  String get informationLottery => 'Prize lotteries';
+
+  @override
+  String get informationOther => 'Other';
+
+  @override
+  String get informationEmpty => 'No information posts yet.';
+
+  @override
+  String get informationArchiveEmpty => 'No saved posts yet.';
+
+  @override
+  String get informationLike => 'Like';
+
+  @override
+  String get informationUnlike => 'Remove like';
+
+  @override
+  String get informationViews => 'Views';
+
+  @override
+  String get informationSave => 'Save post';
+
+  @override
+  String get informationUnsave => 'Unsave post';
+
+  @override
+  String get informationSource => 'Source';
+
+  @override
+  String get ledgerTab => 'Ledger';
+
+  @override
+  String get ledgerMonthlyTotal => 'Monthly spending';
+
+  @override
+  String get ledgerEmpty => 'No spending recorded this month.';
+
+  @override
+  String get ledgerAdd => 'Add expense';
+
+  @override
+  String get ledgerEdit => 'Edit expense';
+
+  @override
+  String get ledgerTitle => 'Expense name';
+
+  @override
+  String get ledgerAmount => 'Amount';
+
+  @override
+  String get ledgerCurrency => 'Currency';
+
+  @override
+  String get ledgerDate => 'Expense date';
+
+  @override
+  String get ledgerInvalidAmount => 'Enter a valid amount for the currency.';
+
+  @override
+  String get ledgerTitleRequired => 'Enter an expense name.';
+
+  @override
+  String get ledgerGoods => 'Merch purchase';
+
+  @override
+  String get ledgerManual => 'Manual entry';
+
+  @override
+  String get ledgerUndated => 'Purchases without a date';
+
+  @override
+  String get ledgerDeletePrompt => 'Delete this expense?';
+
+  @override
+  String get homeBrand => 'Duckchive';
+
+  @override
+  String get homeCollected => 'Collected items';
+
+  @override
+  String get homeRecordCount => 'Total records';
+
+  @override
+  String get homeFavoriteGenre => 'Favorite genre';
+
+  @override
+  String get homeCollectorTitle => 'New collector';
+
+  @override
+  String get homeDisplayCase => 'My merch showcase';
+
+  @override
+  String get homeDecorate => 'Edit showcase';
+
+  @override
+  String get homeShowcaseDone => 'Done';
+
+  @override
+  String get homeShowcaseHint =>
+      'Tap to replace an item. Hold and drag to move it.';
+
+  @override
+  String get homeChooseGood => 'Choose an item';
+
+  @override
+  String get homeGoodSearch => 'Find my merch';
+
+  @override
+  String get homeEmptySlot => 'Empty slot';
+
+  @override
+  String get homeUnslot => 'Remove from showcase';
+
+  @override
+  String get homeNoGoods => 'No items to display.';
+
+  @override
+  String get homeCustomizeProfile => 'Customize profile';
+
+  @override
+  String get homeProfileSkin => 'Profile background';
+
+  @override
+  String get homeAvatarFrame => 'Avatar frame';
+
+  @override
+  String get homeCosmeticDefault => 'Default';
+
+  @override
+  String get homeCosmeticRipple => 'Ripple';
+
+  @override
+  String get homeCosmeticAurora => 'Aurora';
+
+  @override
+  String get homeCosmeticHalo => 'Halo';
+
+  @override
+  String get homeCosmeticDoubleRing => 'Double ring';
+
+  @override
+  String get homeCosmeticApplied => 'Applied';
+
+  @override
+  String get homeCosmeticOwned => 'Unlocked';
+
+  @override
+  String get homeUnlockConfirm => 'Unlock with points?';
+
+  @override
+  String get homeShareProfile => 'Share profile card';
+
+  @override
+  String get homeShareImage => 'Share image';
+
+  @override
+  String get homeShareError => 'Could not create or share the profile image.';
+
+  @override
+  String get homeAutoGenre => 'Automatic';
+
+  @override
+  String get homeCatalog => 'Merch catalog';
+
+  @override
+  String get homeOpenCatalog => 'Open catalog';
+
+  @override
+  String get homeCatalogHint =>
+      'Find items to add to your collection or wishlist';
+
+  @override
+  String get homeOpenStats => 'Collection stats';
 }
