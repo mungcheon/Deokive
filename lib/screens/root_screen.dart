@@ -5,9 +5,10 @@ import '../l10n/app_strings.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import 'board_screen.dart';
-import 'calendar_screen.dart';
 import 'folders_screen.dart';
 import 'home_screen.dart';
+import 'ledger_screen.dart';
+import 'raid_screen.dart';
 import 'settings_screen.dart';
 
 class RootScreen extends StatefulWidget {
@@ -19,60 +20,6 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   final List<int> _tabHistory = [];
-  bool _showingBoardAlert = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _showPendingBoardAlerts();
-    });
-  }
-
-  Future<void> _showPendingBoardAlerts() async {
-    if (_showingBoardAlert || !mounted) return;
-    final appState = context.read<AppState>();
-    final alerts = appState.takePendingBoardCommentAlerts();
-    if (alerts.isEmpty) return;
-    _showingBoardAlert = true;
-    try {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: const Text('새 댓글 알림'),
-            content: SizedBox(
-              width: 360,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: alerts
-                      .map(
-                        (alert) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Text(alert),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('확인'),
-              ),
-            ],
-          );
-        },
-      );
-    } finally {
-      _showingBoardAlert = false;
-    }
-  }
-
   Future<void> _onDestinationSelected(AppState appState, int index) async {
     final previousIndex = appState.currentTabIndex;
     if (previousIndex == index) return;
@@ -101,16 +48,65 @@ class _RootScreenState extends State<RootScreen> {
     return _tabHistory.isEmpty && appState.currentTabIndex == 0;
   }
 
+  Widget _buildDestination(
+    BuildContext context,
+    AppState appState,
+    _BottomTabItem item,
+    int index,
+  ) {
+    final theme = Theme.of(context);
+    final palette = theme.extension<DeokivePalette>()!;
+    final selected = appState.currentTabIndex == index;
+    final foreground = selected
+        ? theme.colorScheme.onSurface
+        : theme.colorScheme.onSurfaceVariant;
+    return Expanded(
+      child: Semantics(
+        selected: selected,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _onDestinationSelected(appState, index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? palette.primary.withValues(alpha: 0.18) : null,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(selected ? item.selectedIcon : item.icon,
+                    color: foreground, size: 21),
+                const SizedBox(height: 3),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: foreground,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AppState>(
       builder: (context, appState, _) {
         final pages = [
           const HomeScreen(),
-          const BoardScreen(),
+          const InformationScreen(),
           const FoldersScreen(),
-          const CalendarScreen(),
+          const RaidScreen(),
           const SettingsScreen(),
+          const LedgerScreen(),
         ];
         final theme = Theme.of(context);
         final palette = theme.extension<DeokivePalette>()!;
@@ -122,9 +118,9 @@ class _RootScreenState extends State<RootScreen> {
             label: strings.home,
           ),
           _BottomTabItem(
-            icon: Icons.forum_outlined,
-            selectedIcon: Icons.forum,
-            label: strings.board,
+            icon: Icons.info_outline_rounded,
+            selectedIcon: Icons.info_rounded,
+            label: AppStrings.translations(context).informationTab,
           ),
           _BottomTabItem(
             icon: Icons.folder_outlined,
@@ -134,12 +130,17 @@ class _RootScreenState extends State<RootScreen> {
           _BottomTabItem(
             icon: Icons.calendar_month_outlined,
             selectedIcon: Icons.calendar_month,
-            label: strings.calendar,
+            label: strings.raidTab,
           ),
           _BottomTabItem(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings,
             label: strings.settings,
+          ),
+          _BottomTabItem(
+            icon: Icons.receipt_long_outlined,
+            selectedIcon: Icons.receipt_long_rounded,
+            label: AppStrings.translations(context).ledgerTab,
           ),
         ];
 
@@ -153,12 +154,18 @@ class _RootScreenState extends State<RootScreen> {
           child: Scaffold(
             body: IndexedStack(
               index: appState.currentTabIndex,
-              children: pages,
+              children: [
+                for (var index = 0; index < pages.length; index++)
+                  TickerMode(
+                    enabled: appState.currentTabIndex == index,
+                    child: pages[index],
+                  ),
+              ],
             ),
             bottomNavigationBar: SafeArea(
               top: false,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surface,
                   border: Border(
@@ -175,63 +182,46 @@ class _RootScreenState extends State<RootScreen> {
                   ],
                 ),
                 child: Row(
-                  children: List.generate(items.length, (index) {
-                    final item = items[index];
-                    final selected = index == appState.currentTabIndex;
-
-                    return Expanded(
+                  children: [
+                    Expanded(
+                      child: Row(children: [
+                        for (final index in [5, 1, 2])
+                          _buildDestination(
+                              context, appState, items[index], index),
+                      ]),
+                    ),
+                    Semantics(
+                      selected: appState.currentTabIndex == 0,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () => _onDestinationSelected(appState, index),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? palette.primary.withValues(alpha: 0.16)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: selected
-                                    ? palette.primary.withValues(alpha: 0.28)
-                                    : Colors.transparent,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  selected ? item.selectedIcon : item.icon,
-                                  color: selected
-                                      ? palette.primary
-                                      : theme.colorScheme.onSurface.withValues(
-                                          alpha: 0.72,
-                                        ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  item.label,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: selected
-                                        ? palette.primary
-                                        : theme.colorScheme.onSurface
-                                            .withValues(
-                                            alpha: 0.72,
-                                          ),
-                                    fontWeight: selected
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: IconButton.filled(
+                          tooltip: strings.home,
+                          style: IconButton.styleFrom(
+                            fixedSize: const Size.square(48),
+                            shape: const CircleBorder(),
+                            backgroundColor: palette.primary,
+                            foregroundColor:
+                                ThemeData.estimateBrightnessForColor(
+                                            palette.primary) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black87,
                           ),
+                          icon: Icon(appState.currentTabIndex == 0
+                              ? Icons.home_rounded
+                              : Icons.home_outlined),
+                          onPressed: () => _onDestinationSelected(appState, 0),
                         ),
                       ),
-                    );
-                  }),
+                    ),
+                    Expanded(
+                      child: Row(children: [
+                        for (final index in [3, 4])
+                          _buildDestination(
+                              context, appState, items[index], index),
+                      ]),
+                    ),
+                  ],
                 ),
               ),
             ),

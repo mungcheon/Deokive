@@ -45,6 +45,16 @@ const List<String> deokiveAvatarBodyAssets = [
   'assets/avatar/body/여자 몸.png',
 ];
 
+const _bodyLayers = [
+  'assets/avatar/layers/masculine_body.png',
+  'assets/avatar/layers/feminine_body.png',
+];
+
+const _outfitLayers = [
+  'assets/avatar/layers/masculine_outfit.png',
+  'assets/avatar/layers/feminine_outfit.png',
+];
+
 const List<String> deokiveAvatarBodyLabels = [
   '남자 몸',
   '여자 몸',
@@ -133,9 +143,8 @@ class DeokiveAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bodyAsset = bodyType >= 0 && bodyType < deokiveAvatarBodyAssets.length
-        ? deokiveAvatarBodyAssets[bodyType]
-        : deokiveAvatarUnsetAsset;
+    final hasBody = bodyType >= 0 && bodyType < _bodyLayers.length;
+    final bodyAsset = hasBody ? _bodyLayers[bodyType] : deokiveAvatarUnsetAsset;
     final hairAsset =
         hairStyle >= 0 && hairStyle < deokiveAvatarHairAssets.length
             ? deokiveAvatarHairAssets[hairStyle]
@@ -143,7 +152,7 @@ class DeokiveAvatar extends StatelessWidget {
     final skinColor =
         skinToneIndex >= 0 && skinToneIndex < deokiveAvatarSkinColors.length
             ? deokiveAvatarSkinColors[skinToneIndex]
-            : deokiveAvatarSkinColors[1];
+            : null;
     final hairColor =
         hairColorIndex >= 0 && hairColorIndex < deokiveAvatarHairColors.length
             ? deokiveAvatarHairColors[hairColorIndex]
@@ -151,12 +160,12 @@ class DeokiveAvatar extends StatelessWidget {
     final accentColor = accentColorIndex >= 0 &&
             accentColorIndex < deokiveAvatarAccentColors.length
         ? deokiveAvatarAccentColors[accentColorIndex]
-        : palette.accent;
+        : null;
     final outfitColors = deokiveAvatarOutfitColors(palette);
     final outfitColor =
         outfitColorIndex >= 0 && outfitColorIndex < outfitColors.length
             ? outfitColors[outfitColorIndex]
-            : palette.primary;
+            : null;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(18),
@@ -164,36 +173,41 @@ class DeokiveAvatar extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           _AvatarBackground(backgroundType: backgroundType),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.4),
-                  radius: 1.1,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.14),
-                    Colors.transparent,
-                  ],
+          if (backgroundType >= 0)
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -0.4),
+                    radius: 1.1,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.14),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           Positioned.fill(
             child: Padding(
               padding: padding,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _BodyLayer(
-                    assetPath: bodyAsset,
-                    skinColor: bodyType >= 0 ? skinColor : null,
-                    outfitColor: bodyType >= 0 ? outfitColor : null,
-                  ),
+                  _AssetLayer(
+                      assetPath: bodyAsset,
+                      tintColor: hasBody ? skinColor : null),
+                  if (hasBody)
+                    _AssetLayer(
+                        assetPath: _outfitLayers[bodyType],
+                        tintColor: outfitColor),
                   if (hairAsset != null)
                     _AssetLayer(
                       assetPath: hairAsset,
                       tintColor: hairColor,
                     ),
+                  if (hasBackRibbon)
+                    _AssetLayer(assetPath: deokiveAvatarAccessoryAssets[3]),
                   if (hasHat)
                     _AssetLayer(
                       assetPath: deokiveAvatarAccessoryAssets[0],
@@ -209,11 +223,6 @@ class DeokiveAvatar extends StatelessWidget {
                       assetPath: deokiveAvatarAccessoryAssets[2],
                       tintColor: accentColor,
                     ),
-                  if (hasBackRibbon)
-                    _AssetLayer(
-                      assetPath: deokiveAvatarAccessoryAssets[3],
-                      tintColor: accentColor,
-                    ),
                 ],
               ),
             ),
@@ -224,89 +233,29 @@ class DeokiveAvatar extends StatelessWidget {
   }
 }
 
-class _BodyLayer extends StatelessWidget {
-  final String assetPath;
-  final Color? skinColor;
-  final Color? outfitColor;
-
-  const _BodyLayer({
-    required this.assetPath,
-    required this.skinColor,
-    required this.outfitColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          assetPath,
-          fit: BoxFit.contain,
-          alignment: Alignment.bottomCenter,
-          errorBuilder: (context, error, stackTrace) {
-            return const SizedBox.shrink();
-          },
-        ),
-        if (outfitColor != null)
-          ColorFiltered(
-            colorFilter: ColorFilter.mode(
-              outfitColor!.withValues(alpha: 0.18),
-              BlendMode.modulate,
-            ),
-            child: Image.asset(
-              assetPath,
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
-              errorBuilder: (context, error, stackTrace) {
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        if (skinColor != null)
-          ColorFiltered(
-            colorFilter: ColorFilter.mode(
-              skinColor!.withValues(alpha: 0.36),
-              BlendMode.softLight,
-            ),
-            child: Image.asset(
-              assetPath,
-              fit: BoxFit.contain,
-              alignment: Alignment.bottomCenter,
-              errorBuilder: (context, error, stackTrace) {
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _AssetLayer extends StatelessWidget {
+  const _AssetLayer({required this.assetPath, this.tintColor});
+
   final String assetPath;
   final Color? tintColor;
 
-  const _AssetLayer({
-    required this.assetPath,
-    this.tintColor,
-  });
-
   @override
   Widget build(BuildContext context) {
+    final image = Image.asset(
+      assetPath,
+      fit: BoxFit.contain,
+      alignment: Alignment.bottomCenter,
+      errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+    );
+    final tint = tintColor;
+    if (tint == null) return image;
+
     return ColorFiltered(
       colorFilter: ColorFilter.mode(
-        tintColor?.withValues(alpha: 0.22) ?? Colors.transparent,
+        Color.lerp(Colors.white, tint, 0.8)!,
         BlendMode.modulate,
       ),
-      child: Image.asset(
-        assetPath,
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomCenter,
-        errorBuilder: (context, error, stackTrace) {
-          return const SizedBox.shrink();
-        },
-      ),
+      child: image,
     );
   }
 }

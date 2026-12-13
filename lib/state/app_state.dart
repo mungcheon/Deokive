@@ -3,12 +3,14 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 
 import '../data/badge_definitions.dart';
 import '../data/board_posts.dart';
+import '../data/information_feed.dart';
 import '../data/catalog/all.dart';
 import '../config/google_auth_config.dart';
 import '../models/badge_item.dart';
@@ -16,6 +18,8 @@ import '../models/calendar_event_item.dart';
 import '../models/folder_item.dart';
 import '../models/goods_catalog_entry.dart';
 import '../models/goods_item.dart';
+import '../models/home_profile.dart';
+import '../models/ledger_expense.dart';
 import '../models/support_inquiry_item.dart';
 import '../models/trade_post.dart';
 import '../config/server_config.dart';
@@ -187,6 +191,10 @@ class AppState extends ChangeNotifier {
 
   final List<FolderItem> folders = [];
   final List<GoodsItem> goodsItems = [];
+  HomeProfile _homeProfile = const HomeProfile();
+  HomeProfile get homeProfile => _homeProfile;
+  final List<LedgerExpense> _ledgerExpenses = [];
+  Iterable<LedgerExpense> get ledgerExpenses => List.unmodifiable(_ledgerExpenses);
   final List<CalendarEventItem> calendarEvents = [];
   final List<SupportInquiryItem> inquiries = [];
   final List<String> equippedBadgeIds = [];
@@ -388,6 +396,7 @@ class AppState extends ChangeNotifier {
       _storageBox = null;
       _ensureDefaultFolder();
     } finally {
+      await _loadPublishedInformation();
       startupResolved = true;
       notifyListeners();
     }
@@ -780,7 +789,9 @@ class AppState extends ChangeNotifier {
         'calendarEvents': calendarEvents.map((item) => item.toJson()).toList(),
         'inquiries': inquiries.map((item) => item.toJson()).toList(),
         'equippedBadgeIds': [...equippedBadgeIds],
+        'homeProfile': _homeProfile.toJson(),
         'purchaseRecords': <Map<String, dynamic>>[],
+        'ledgerExpenses': _ledgerExpenses.map((item) => item.toJson()).toList(),
         'permissionFlags': <String, dynamic>{
           'canEditProfile': canEditProfile,
           'pushEnabled': pushEnabled,
@@ -791,12 +802,111 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> saveLedgerExpense(LedgerExpense expense) async {
+    final index = _ledgerExpenses.indexWhere((entry) => entry.id == expense.id);
+    if (index == -1) {
+      _ledgerExpenses.add(expense);
+    } else {
+      _ledgerExpenses[index] = expense;
+    }
+    notifyListeners();
+    await _saveAccountData();
+  }
+
+  Future<void> deleteLedgerExpense(String id) async {
+    _ledgerExpenses.removeWhere((entry) => entry.id == id);
+    notifyListeners();
+    await _saveAccountData();
+  }
+
+  Map<String, dynamic> exportCloudArchive() => {
+        'version': 1,
+        'homeProfile': _homeProfile.toJson(),
+        'ledgerExpenses': _ledgerExpenses.map((entry) => entry.toJson()).toList(),
+        'folders': folders.map((folder) => folder.toJson()).toList(),
+        'goodsItems': goodsItems
+            .map((item) => item.toJson(includeImageBytes: false))
+            .toList(),
+        'calendarEvents': calendarEvents
+            .where((event) => !event.isShared)
+            .map((event) => event.toJson())
+            .toList(),
+      };
+
+  Future<void> restoreCloudArchive(Map<String, dynamic> archive) async {
+    if (archive['version'] != 1) {
+      throw const FormatException('Unsupported cloud archive version');
+    }
+    await _ensureStorageReady();
+    final box = _storageBox;
+    if (box == null) throw StateError('Local storage unavailable');
+
+    List<Map<String, dynamic>> records(String key) =>
+        (archive[key] as List).map((value) => Map<String, dynamic>.from(value as Map)).toList();
+
+    final restoredHome = archive['homeProfile'] == null
+        ? _homeProfile
+        : HomeProfile.fromJson(archive['homeProfile']);
+    final restoredExpenses = archive['ledgerExpenses'] == null
+        ? [..._ledgerExpenses]
+        : LedgerExpense.readList(archive['ledgerExpenses']);
+    final restoredFolders = records('folders').map(FolderItem.fromJson).toList();
+    final localGoods = {for (final item in goodsItems) item.id: item};
+    final restoredGoods = records('goodsItems').map((record) {
+      final item = GoodsItem.fromJson(record);
+      final local = localGoods[item.id];
+      return local == null ? item : item.copyWith(imageBytesList: local.imageBytesList);
+    }).toList();
+    final restoredEvents = records('calendarEvents')
+        .map(CalendarEventItem.fromJson)
+        .where((event) => !event.isShared)
+        .toList();
+
+    final accountKey = _currentStorageAccountKey;
+    final existing = await _readStoredAccountPayload(accountKey);
+    final events = [
+      ...calendarEvents.where((event) => event.isShared),
+      ...restoredEvents,
+    ];
+    final snapshot = {
+      ...?existing,
+      'folders': restoredFolders.map((item) => item.toJson()).toList(),
+      'goodsItems': restoredGoods.map((item) => item.toJson()).toList(),
+      'calendarEvents': events.map((item) => item.toJson()).toList(),
+      'ledgerExpenses': restoredExpenses.map((item) => item.toJson()).toList(),
+      'homeProfile': restoredHome.toJson(),
+    };
+    if (existing != null) {
+      await box.put('cloud_restore_previous_$accountKey', jsonEncode(existing));
+    }
+    await _writeStoredAccountPayload(snapshot, accountKey: accountKey);
+    if (_currentStorageAccountKey != accountKey) return;
+
+    _homeProfile = restoredHome;
+    _ledgerExpenses
+      ..clear()
+      ..addAll(restoredExpenses);
+    folders
+      ..clear()
+      ..addAll(restoredFolders);
+    goodsItems
+      ..clear()
+      ..addAll(restoredGoods);
+    calendarEvents
+      ..clear()
+      ..addAll(events);
+    _ensureDefaultFolder();
+    notifyListeners();
+  }
+
   Future<void> _loadAccountData() async {
     try {
       final json = await _readStoredAccountPayload();
       if (json == null) {
         folders.clear();
         goodsItems.clear();
+        _ledgerExpenses.clear();
+        _homeProfile = const HomeProfile();
         calendarEvents.clear();
         inquiries.clear();
         equippedBadgeIds.clear();
@@ -804,6 +914,8 @@ class AppState extends ChangeNotifier {
         return;
       }
 
+      final loadedExpenses = LedgerExpense.readList(json['ledgerExpenses']);
+      _homeProfile = HomeProfile.fromJson(json['homeProfile']);
       final loadedFolders = ((json['folders'] as List<dynamic>?) ?? const [])
           .map((item) =>
               FolderItem.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -835,6 +947,9 @@ class AppState extends ChangeNotifier {
       final preferServerProfile = authProvider == AuthProviderType.local &&
           (serverAccessToken?.trim().isNotEmpty ?? false);
 
+      _ledgerExpenses
+        ..clear()
+        ..addAll(loadedExpenses);
       folders
         ..clear()
         ..addAll(loadedFolders);
@@ -898,6 +1013,8 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       folders.clear();
       goodsItems.clear();
+      _ledgerExpenses.clear();
+      _homeProfile = const HomeProfile();
       calendarEvents.clear();
       inquiries.clear();
       equippedBadgeIds.clear();
@@ -997,6 +1114,9 @@ class AppState extends ChangeNotifier {
       (folder) => !folder.isSystemWishlist && folder.id != 'default-folder',
     );
     return goodsItems.isNotEmpty ||
+        _ledgerExpenses.isNotEmpty ||
+        _homeProfile.unlocked.isNotEmpty ||
+        _homeProfile.favoriteGenre != null ||
         calendarEvents.isNotEmpty ||
         inquiries.isNotEmpty ||
         equippedBadgeIds.isNotEmpty ||
@@ -1164,7 +1284,11 @@ class AppState extends ChangeNotifier {
   bool isValidNickname(String value, {bool allowReservedAdmin = false}) {
     final trimmed = value.trim();
     if (trimmed.isEmpty || trimmed.length > 20) return false;
-    if (!allowReservedAdmin && containsReservedNicknameTerm(trimmed)) {
+    final normalized = trimmed.toLowerCase();
+    if (!allowReservedAdmin &&
+        (containsReservedNicknameTerm(trimmed) ||
+            normalized == 'admin' ||
+            RegExp(r'^deokive[0-9]+$').hasMatch(normalized))) {
       return false;
     }
     return RegExp(r'^[A-Za-z0-9가-힣_]+$').hasMatch(trimmed);
@@ -1292,6 +1416,8 @@ class AppState extends ChangeNotifier {
   void _resetDeviceScopedDataInMemory() {
     folders.clear();
     goodsItems.clear();
+    _ledgerExpenses.clear();
+    _homeProfile = const HomeProfile();
     calendarEvents.clear();
     inquiries.clear();
     equippedBadgeIds.clear();
@@ -1739,6 +1865,22 @@ class AppState extends ChangeNotifier {
     _runViewCountResetMigration();
   }
 
+  Future<void> _loadPublishedInformation() async {
+    try {
+      final raw = await rootBundle.loadString('assets/info_posts.json')
+          .timeout(const Duration(seconds: 4));
+      final published = parsePublishedInformation(raw);
+      final previous = {for (final post in boardPosts) post.id: post};
+      boardPosts.removeWhere((post) => isPublishedInformationId(post.id));
+      boardPosts.addAll(published.map((post) {
+        return post.copyWith(viewCount: previous[post.id]?.viewCount ?? 0);
+      }));
+      await _persistBoardPosts();
+    } catch (error) {
+      if (kDebugMode) debugPrint('Could not load the information feed: $error');
+    }
+  }
+
   void _pruneLegacySeedNotices() {
     const legacyIds = {'notice_001', 'notice_002', 'notice_003'};
     final before = boardPosts.length;
@@ -1974,27 +2116,18 @@ class AppState extends ChangeNotifier {
           // Public posts stay visible even if pending-admin fetch fails.
         }
       }
-      final existingComments =
-          Map<String, List<BoardComment>>.from(postComments);
+      final publicIds = mergedPosts.map((post) => post.id).toSet();
+      final retained = boardPosts.where((post) =>
+          informationGenreFor(post) != null && !publicIds.contains(post.id)).toList();
       boardPosts
         ..clear()
-        ..addAll(mergedPosts);
-      postLikeCounts
-        ..clear()
-        ..addEntries(
-          mergedPosts.map((post) => MapEntry(post.id, post.likeCount)),
-        );
-      postComments
-        ..clear()
-        ..addEntries(
-          mergedPosts
-              .where((post) => existingComments.containsKey(post.id))
-              .map((post) => MapEntry(post.id, existingComments[post.id]!)),
-        );
-      await _refreshOwnedPostCommentsFromServer(api, mergedPosts);
+        ..addAll(mergedPosts)
+        ..addAll(retained);
+      postLikeCounts.addEntries(
+        mergedPosts.map((post) => MapEntry(post.id, post.likeCount)),
+      );
       _lastBoardUpdatedAt = meta.latestUpdatedAt;
       await _persistBoardPosts();
-      await _persistComments();
       notifyListeners();
       // Translate the freshly-synced posts into the current language.
       unawaited(_backfillBoardTranslations());
@@ -2060,9 +2193,20 @@ class AppState extends ChangeNotifier {
     unawaited(_deleteBoardPostFromServer(id));
   }
 
+  Iterable<BoardPost> get informationPosts =>
+      boardPosts.where((post) => informationGenreFor(post) != null);
+
   void incrementBoardPostView(String id) {
-    if (readOnlyPublicSite) return;
-    unawaited(_syncBoardPostViewToServer(id));
+    final index = boardPosts.indexWhere((post) => post.id == id);
+    if (index < 0) return;
+    final post = boardPosts[index];
+    if (informationGenreFor(post) == null) return;
+    boardPosts[index] = post.copyWith(viewCount: post.viewCount + 1);
+    unawaited(_persistBoardPosts());
+    notifyListeners();
+    if (!readOnlyPublicSite) {
+      unawaited(_syncBoardPostViewToServer(id));
+    }
   }
 
   /// Posts visible to everyone (approved). Info-bot posts pending admin
@@ -2129,8 +2273,8 @@ class AppState extends ChangeNotifier {
   int likeCountFor(String postId) => postLikeCounts[postId] ?? 0;
 
   Future<void> togglePostLike(String postId) async {
-    if (readOnlyPublicSite) return;
-    if (ServerConfig.personalDataLocalOnly) {
+    if (!informationPosts.any((post) => post.id == postId)) return;
+    if (readOnlyPublicSite || ServerConfig.personalDataLocalOnly) {
       _togglePostLikeLocally(postId);
       return;
     }
@@ -2268,34 +2412,6 @@ class AppState extends ChangeNotifier {
   int? _serverNumericId(String postId) {
     if (!postId.startsWith('srv_')) return null;
     return int.tryParse(postId.substring(4));
-  }
-
-  Future<void> _refreshOwnedPostCommentsFromServer(
-    BoardApiService api,
-    List<BoardPost> posts,
-  ) async {
-    final ownPostIds = posts
-        .where((post) => post.authorId == stableAuthorId)
-        .map((post) => post.id)
-        .toSet();
-    for (final post in posts) {
-      if (!ownPostIds.contains(post.id)) continue;
-      final serverId = _serverNumericId(post.id);
-      if (serverId == null) continue;
-      try {
-        final comments = await api.fetchComments('$serverId');
-        postComments[post.id] = comments;
-        final idx = boardPosts.indexWhere((item) => item.id == post.id);
-        if (idx >= 0) {
-          boardPosts[idx] = boardPosts[idx].copyWith(
-            commentCount: comments.length,
-          );
-        }
-      } catch (_) {
-        // Keep cached comments for own posts when refresh fails.
-      }
-    }
-    _collectBoardCommentAlerts(posts);
   }
 
   Future<void> refreshBoardPostComments(String postId) async {
@@ -3089,11 +3205,11 @@ class AppState extends ChangeNotifier {
     if (isAdminSession && nicknameChanged) {
       return false;
     }
-    if (!isValidNickname(nickname)) {
+    if (nicknameChanged && !isValidNickname(nickname)) {
       return false;
     }
 
-    if (nickname != displayName) {
+    if (nicknameChanged) {
       final claimed = await claimDeviceNickname(nickname);
       if (!claimed) return false;
     } else {
@@ -3612,9 +3728,65 @@ class AppState extends ChangeNotifier {
 
   int get totalUnlockedBadgeCount => badgeProgress.unlockedBadgeIds.length;
 
-  int get totalUnlockedBadgeLevel => allBadges
-      .where((badge) => badgeProgress.unlockedBadgeIds.contains(badge.id))
-      .fold(0, (sum, badge) => sum + badge.level);
+  int get totalUnlockedBadgeLevel {
+    final unlocked = badgeProgress.unlockedBadgeIds;
+    return allBadges
+        .where((badge) => unlocked.contains(badge.id))
+        .fold(0, (sum, badge) => sum + badge.level);
+  }
+
+  Iterable<GoodsItem> get showcaseGoods {
+    final wishlistIds =
+        folders.where((folder) => folder.isSystemWishlist).map((folder) => folder.id).toSet();
+    return goodsItems.where((item) => !item.isWishlistItem && !wishlistIds.contains(item.folderId));
+  }
+
+  int get collectionPoints =>
+      (showcaseGoods.length * 100 + totalUnlockedBadgeLevel * 100 - _homeProfile.spent)
+          .clamp(0, 1 << 30);
+
+  bool applyHomeCosmetic(HomeCosmetic? cosmetic, {required bool skinSlot}) {
+    if (cosmetic != null) {
+      if (cosmetic.isSkin != skinSlot) return false;
+      if (!_homeProfile.unlocked.contains(cosmetic) && collectionPoints < cosmetic.cost) {
+        return false;
+      }
+    }
+    _updateHomeProfile(_homeProfile.apply(cosmetic, skinSlot: skinSlot));
+    return true;
+  }
+
+  void setFavoriteGenre(String? value) {
+    _updateHomeProfile(_homeProfile.withFavoriteGenre(value));
+  }
+
+  void assignShowcaseSlot(int index, String? goodsId) {
+    final slots = [..._homeProfile.slots];
+    if (index < 0 || index >= slots.length) return;
+    if (goodsId != null && !showcaseGoods.any((item) => item.id == goodsId)) return;
+    if (goodsId != null) {
+      final previous = slots.indexOf(goodsId);
+      if (previous != -1 && previous != index) slots[previous] = slots[index];
+    }
+    slots[index] = goodsId;
+    _updateHomeProfile(_homeProfile.withSlots(slots));
+  }
+
+  void swapShowcaseSlots(int first, int second) {
+    final slots = [..._homeProfile.slots];
+    if (first < 0 || second < 0 || first >= slots.length || second >= slots.length ||
+        first == second) return;
+    final original = slots[first];
+    slots[first] = slots[second];
+    slots[second] = original;
+    _updateHomeProfile(_homeProfile.withSlots(slots));
+  }
+
+  void _updateHomeProfile(HomeProfile profile) {
+    _homeProfile = profile;
+    unawaited(_saveAccountData());
+    notifyListeners();
+  }
 
   int get maxBadgeSlots => 3;
 

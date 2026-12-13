@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:provider/provider.dart';
 
 import '../models/folder_item.dart';
@@ -1632,8 +1633,9 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dctx) => AlertDialog(
-        title: const Text('굿즈 삭제'),
-        content: Text('선택한 ${_selectedIds.length}개 굿즈를 삭제할까요?'),
+        title: Text(AppStrings.translations(context).deleteGoodsTitle),
+        content: Text(AppStrings.translations(context)
+            .deleteGoodsPrompt(_selectedIds.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dctx, false),

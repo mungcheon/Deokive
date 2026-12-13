@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:provider/provider.dart';
 
 import '../models/folder_item.dart';
@@ -250,7 +251,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    '이 굿즈를 내 굿즈함에 추가하겠습니까?',
+                    AppStrings.translations(context).catalogAddConfirm,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w900,
                     ),
@@ -585,7 +586,7 @@ class _CatalogAddButton extends StatelessWidget {
         : colorScheme.primary;
     return SizedBox(
       height: expanded ? 40 : 34,
-      width: expanded ? 156 : 82,
+      width: expanded ? 156 : 84,
       child: FilledButton.icon(
         onPressed: disabled || onPressed == null ? null : () => onPressed!(),
         icon: Icon(icon, size: expanded ? 16 : 14),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:provider/provider.dart';
 
 import '../models/goods_item.dart';
@@ -113,7 +114,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('어느 폴더로 옮길까요?'),
+                  Text(AppStrings.translations(context).moveToFolderPrompt),
                   const SizedBox(height: 12),
                   DropdownButton<String>(
                     value: selectedFolderId,

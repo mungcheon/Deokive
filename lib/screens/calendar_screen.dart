@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../models/calendar_event_item.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
@@ -17,7 +18,9 @@ const List<Color> _calendarEventColors = [
 ];
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  const CalendarScreen({super.key, this.showHeader = true});
+
+  final bool showHeader;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -32,13 +35,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
   );
   bool _fabExpanded = false;
 
+  AppLocalizations get _strings => AppLocalizations.of(context);
+
   Future<void> _openEditor(
     BuildContext context,
     AppState appState, {
     CalendarEventItem? existingEvent,
   }) async {
-    final titleController = TextEditingController(text: existingEvent?.title ?? '');
-    final memoController = TextEditingController(text: existingEvent?.memo ?? '');
+    final titleController =
+        TextEditingController(text: existingEvent?.title ?? '');
+    final memoController =
+        TextEditingController(text: existingEvent?.memo ?? '');
 
     DateTime startDate = existingEvent?.normalizedStartDate ?? _selectedDate;
     DateTime endDate = existingEvent?.normalizedEndDate ?? _selectedDate;
@@ -97,7 +104,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             }
 
             return AlertDialog(
-              title: Text(existingEvent == null ? '일정 생성' : '일정 수정'),
+              title: Text(existingEvent == null
+                  ? _strings.calendarCreate
+                  : _strings.calendarEdit),
               content: SizedBox(
                 width: 460,
                 child: SingleChildScrollView(
@@ -107,11 +116,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     children: [
                       TextField(
                         controller: titleController,
-                        decoration: const InputDecoration(labelText: '일정명'),
+                        decoration: InputDecoration(
+                            labelText: _strings.calendarEventName),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        '시작',
+                        _strings.calendarStart,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -136,7 +146,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        '종료',
+                        _strings.calendarEnd,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -161,7 +171,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        '색상 선택',
+                        _strings.chooseColor,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -185,7 +195,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       TextField(
                         controller: memoController,
                         maxLines: 4,
-                        decoration: const InputDecoration(labelText: '메모'),
+                        decoration: InputDecoration(labelText: _strings.memo),
                       ),
                     ],
                   ),
@@ -194,14 +204,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('취소'),
+                  child: Text(_strings.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
                     final title = titleController.text.trim();
                     if (title.isEmpty) {
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
-                        const SnackBar(content: Text('일정명을 입력해 주세요.')),
+                        SnackBar(content: Text(_strings.calendarNameRequired)),
                       );
                       return;
                     }
@@ -210,8 +220,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     final endAt = _mergeDateAndTime(endDate, endTime);
                     if (endAt.isBefore(startAt)) {
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
-                        const SnackBar(
-                          content: Text('종료 시간은 시작 시간보다 늦어야 해요.'),
+                        SnackBar(
+                          content: Text(_strings.calendarEndAfterStart),
                         ),
                       );
                       return;
@@ -229,7 +239,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           : memoController.text.trim(),
                       type: existingEvent?.type ?? CalendarEventType.personal,
                       tags: const [],
-                      colorValue: _calendarEventColors[selectedColorIndex].toARGB32(),
+                      colorValue:
+                          _calendarEventColors[selectedColorIndex].toARGB32(),
                       startAt: startAt,
                       endAt: endAt,
                     );
@@ -241,7 +252,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     }
                     Navigator.pop(context);
                   },
-                  child: const Text('저장'),
+                  child: Text(_strings.save),
                 ),
               ],
             );
@@ -266,10 +277,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final days = _buildDays(_visibleMonth);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const DeokiveHeaderTitle(),
-            centerTitle: true,
-          ),
+          appBar: widget.showHeader
+              ? AppBar(title: const DeokiveHeaderTitle(), centerTitle: true)
+              : null,
           floatingActionButton: !appState.isLoggedIn
               ? null
               : Column(
@@ -292,7 +302,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                '일정 생성',
+                                _strings.calendarCreate,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -301,7 +311,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             const SizedBox(width: 8),
                             FloatingActionButton.small(
                               heroTag: 'calendar-create-action',
-                              backgroundColor: palette.primary.withValues(alpha: 0.5),
+                              backgroundColor:
+                                  palette.primary.withValues(alpha: 0.5),
                               foregroundColor: palette.text,
                               onPressed: () {
                                 setState(() => _fabExpanded = false);
@@ -319,8 +330,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       onPressed: () {
                         if (!appState.isLoggedIn) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('로그인 후에만 일정을 추가할 수 있습니다.'),
+                            SnackBar(
+                              content: Text(_strings.calendarLoginRequired),
                             ),
                           );
                           return;
@@ -354,7 +365,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                           Expanded(
                             child: Text(
-                              '${_visibleMonth.year}년 ${_visibleMonth.month}월',
+                              MaterialLocalizations.of(context)
+                                  .formatMonthYear(_visibleMonth),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
@@ -375,15 +387,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      const Row(
+                      Row(
                         children: [
-                          _WeekLabel('일'),
-                          _WeekLabel('월'),
-                          _WeekLabel('화'),
-                          _WeekLabel('수'),
-                          _WeekLabel('목'),
-                          _WeekLabel('금'),
-                          _WeekLabel('토'),
+                          for (final label in MaterialLocalizations.of(context)
+                              .narrowWeekdays)
+                            _WeekLabel(label),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -406,7 +414,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               .where((event) => event.occursOn(day))
                               .toList();
                           final markerColor = matchingEvents.isNotEmpty
-                              ? _eventColor(matchingEvents.first, palette.primary)
+                              ? _eventColor(
+                                  matchingEvents.first, palette.primary)
                               : palette.primary;
 
                           return InkWell(
@@ -438,7 +447,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       fontWeight: FontWeight.w700,
                                       color: inMonth
                                           ? theme.colorScheme.onSurface
-                                          : theme.colorScheme.onSurface.withValues(
+                                          : theme.colorScheme.onSurface
+                                              .withValues(
                                               alpha: 0.35,
                                             ),
                                     ),
@@ -447,8 +457,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   if (matchingEvents.isNotEmpty)
                                     _EventMarkerRow(
                                       colors: matchingEvents
-                                          .map((event) =>
-                                              _eventColor(event, palette.primary))
+                                          .map((event) => _eventColor(
+                                              event, palette.primary))
                                           .toList(),
                                     ),
                                 ],
@@ -463,19 +473,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                _selectedDate.year == DateTime.now().year
-                    ? '${_selectedDate.month}월 ${_selectedDate.day}일'
-                    : '${_selectedDate.year}년 ${_selectedDate.month}월 ${_selectedDate.day}일',
+                MaterialLocalizations.of(context).formatFullDate(_selectedDate),
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 12),
               if (selectedEvents.isEmpty)
-                const Card(
+                Card(
                   child: Padding(
-                    padding: EdgeInsets.all(18),
-                    child: Center(child: Text('등록된 일정이 없습니다.')),
+                    padding: const EdgeInsets.all(18),
+                    child: Center(child: Text(_strings.calendarEmpty)),
                   ),
                 )
               else
@@ -509,22 +517,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               final confirmed = await showDialog<bool>(
                                 context: context,
                                 builder: (dctx) => AlertDialog(
-                                  title: const Text('일정 삭제'),
+                                  title: Text(_strings.calendarDelete),
                                   content: Text(
-                                    '"${event.title}" 일정을 삭제할까요?\n삭제한 일정은 복구할 수 없어요.',
+                                    '${event.title}\n${_strings.calendarDeletePrompt}',
                                   ),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.pop(dctx, false),
-                                      child: const Text('취소'),
+                                      onPressed: () =>
+                                          Navigator.pop(dctx, false),
+                                      child: Text(_strings.cancel),
                                     ),
                                     FilledButton(
                                       style: FilledButton.styleFrom(
                                         backgroundColor:
                                             Theme.of(dctx).colorScheme.error,
                                       ),
-                                      onPressed: () => Navigator.pop(dctx, true),
-                                      child: const Text('삭제'),
+                                      onPressed: () =>
+                                          Navigator.pop(dctx, true),
+                                      child: Text(_strings.deleteAction),
                                     ),
                                   ],
                                 ),
@@ -558,13 +568,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   String _dateText(DateTime date) {
-    return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}';
+    return MaterialLocalizations.of(context).formatCompactDate(date);
   }
 
   String _timeOfDayText(TimeOfDay time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+    return MaterialLocalizations.of(context).formatTimeOfDay(time);
   }
 
   TimeOfDay? _timeOfDayFor(DateTime? value) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ class _BoardPostEditorScreenState extends State<BoardPostEditorScreen> {
   late final TextEditingController contentController;
   late final TextEditingController sourceUrlController;
   late BoardPostTag tag;
+
   /// Bot id (matching `kInfoBots[].id`) for info tag. Null = 관리자 byline
   /// (notice posts only).
   String? selectedBotId;
@@ -170,8 +172,8 @@ class _BoardPostEditorScreenState extends State<BoardPostEditorScreen> {
     showDialog<void>(
       context: context,
       builder: (dctx) => AlertDialog(
-        title: const Text('게시글 삭제'),
-        content: const Text('이 게시글을 삭제할까요?'),
+        title: Text(AppStrings.translations(context).deletePostTitle),
+        content: Text(AppStrings.translations(context).deletePostPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dctx),
@@ -199,9 +201,8 @@ class _BoardPostEditorScreenState extends State<BoardPostEditorScreen> {
     if (!isAdmin && tag != BoardPostTag.general) {
       tag = BoardPostTag.general;
     }
-    final visibleTags = isAdmin
-        ? BoardPostTag.values
-        : const [BoardPostTag.general];
+    final visibleTags =
+        isAdmin ? BoardPostTag.values : const [BoardPostTag.general];
     return Scaffold(
       appBar: AppBar(
         title: Text(isEditing ? '게시글 수정' : '새 게시글'),
@@ -234,9 +235,7 @@ class _BoardPostEditorScreenState extends State<BoardPostEditorScreen> {
                   color: selected ? t.color : null,
                   fontWeight: FontWeight.w700,
                 ),
-                onSelected: isAdmin
-                    ? (_) => setState(() => tag = t)
-                    : null,
+                onSelected: isAdmin ? (_) => setState(() => tag = t) : null,
               );
             }).toList(),
           ),
@@ -324,48 +323,48 @@ class _BoardPostEditorScreenState extends State<BoardPostEditorScreen> {
             ),
           ),
           if (isAdmin) ...[
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.link_rounded, size: 18),
-                    const SizedBox(width: 6),
-                    const Text('X 출처 URL (선택)',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
-                    const Spacer(),
-                    TextButton.icon(
-                      onPressed: _pasteFromClipboard,
-                      icon: const Icon(Icons.content_paste_rounded, size: 16),
-                      label: const Text('붙여넣기'),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.link_rounded, size: 18),
+                      const SizedBox(width: 6),
+                      const Text('X 출처 URL (선택)',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: _pasteFromClipboard,
+                        icon: const Icon(Icons.content_paste_rounded, size: 16),
+                        label: const Text('붙여넣기'),
+                      ),
+                    ],
+                  ),
+                  TextField(
+                    controller: sourceUrlController,
+                    decoration: const InputDecoration(
+                      hintText: 'https://x.com/...',
+                      isDense: true,
                     ),
-                  ],
-                ),
-                TextField(
-                  controller: sourceUrlController,
-                  decoration: const InputDecoration(
-                    hintText: 'https://x.com/...',
-                    isDense: true,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '공식 X 게시물을 옮길 때 URL을 붙여넣으면 제목/요약이 자동 채워져요. 발행 전 직접 수정 가능.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color:
-                        theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                  const SizedBox(height: 6),
+                  Text(
+                    '공식 X 게시물을 옮길 때 URL을 붙여넣으면 제목/요약이 자동 채워져요. 발행 전 직접 수정 가능.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ],
         ],
       ),

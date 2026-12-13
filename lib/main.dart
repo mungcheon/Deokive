@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
+import 'config/cloud_archive_config.dart';
 import 'l10n/app_language.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'screens/cloud_archive_screen.dart';
 import 'screens/offline_archive_screen.dart';
 import 'screens/root_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -17,46 +20,49 @@ import 'widgets/mobile_ratio_frame.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  await CloudArchiveConfig.initialize();
   await ExchangeRateService.instance.init();
   // Show the actual error + stack on screen instead of just a red rectangle
   // so we can diagnose runtime exceptions quickly during development.
-  ErrorWidget.builder = (details) => Container(
-        color: const Color(0xFF1B0B0B),
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Runtime error',
-                style: TextStyle(
-                  color: Color(0xFFFFB7B7),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
+  if (kDebugMode) {
+    ErrorWidget.builder = (details) => Container(
+          color: const Color(0xFF1B0B0B),
+          padding: const EdgeInsets.all(16),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Runtime error',
+                  style: TextStyle(
+                    color: Color(0xFFFFB7B7),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                details.exceptionAsString(),
-                style: const TextStyle(
-                  color: Color(0xFFFFD580),
-                  fontSize: 12,
+                const SizedBox(height: 8),
+                Text(
+                  details.exceptionAsString(),
+                  style: const TextStyle(
+                    color: Color(0xFFFFD580),
+                    fontSize: 12,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                details.stack?.toString() ?? '',
-                style: const TextStyle(
-                  color: Color(0xFFEEEEEE),
-                  fontSize: 10,
-                  fontFamily: 'monospace',
+                const SizedBox(height: 8),
+                Text(
+                  details.stack?.toString() ?? '',
+                  style: const TextStyle(
+                    color: Color(0xFFEEEEEE),
+                    fontSize: 10,
+                    fontFamily: 'monospace',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
+        );
+  }
   runApp(const DeokiveApp());
 }
 
@@ -394,13 +400,15 @@ class DeokiveApp extends StatelessWidget {
                             child: CircularProgressIndicator(),
                           ),
                         )
-                      : (appState.isLoggedIn ||
-                              appState.inGuestSession ||
-                              appState.adminMode)
-                          ? const RootScreen()
-                          : appState.canOpenOfflineArchive
-                              ? const OfflineArchiveScreen()
-                              : const WelcomeScreen(),
+                      : CloudArchiveProfileGate(
+                          child: (appState.isLoggedIn ||
+                                  appState.inGuestSession ||
+                                  appState.adminMode)
+                              ? const RootScreen()
+                              : appState.canOpenOfflineArchive
+                                  ? const OfflineArchiveScreen()
+                                  : const WelcomeScreen(),
+                        ),
                 ),
               );
             },

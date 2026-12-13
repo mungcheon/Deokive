@@ -1,20 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-import '../data/board_posts.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../l10n/app_strings.dart';
-import '../models/badge_item.dart';
-import '../models/goods_catalog_entry.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../models/goods_item.dart';
+import '../models/home_profile.dart';
 import '../state/app_state.dart';
-import '../theme/deokive_palette.dart';
-import '../widgets/deokive_avatar.dart';
-import '../widgets/deokive_header_title.dart';
-import '../widgets/showcase_background.dart';
+import '../widgets/home_collection.dart';
 import 'avatar_editor_screen.dart';
 import 'badge_screen.dart';
 import 'catalog_database_screen.dart';
-import 'news_detail_screen.dart';
-import 'stats_screen.dart' show StatsContent;
+import 'goods_detail_screen.dart';
+import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,837 +26,413 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final PageController _pageController = PageController(viewportFraction: 0.94);
-  int _currentPage = 0;
+  bool _editing = false;
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  void _open(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
-  void _goToPreviousPage() {
-    if (_currentPage > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOut,
-      );
-    }
-  }
-
-  void _goToNextPage(int itemCount) {
-    if (_currentPage < itemCount - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOut,
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AppState>(
-      builder: (context, appState, _) {
-        final theme = Theme.of(context);
-        final palette = theme.extension<DeokivePalette>()!;
-        final equippedBadges = appState.equippedBadges;
-
-        final boardPosts = appState.boardPosts;
-        // Marquee: latest notice-tagged posts only, max 5, newest first.
-        // Keeps the scrolling strip short and focused on real announcements
-        // instead of every info-bot post.
-        final noticeSorted = boardPosts
-            .where((p) => p.tag == BoardPostTag.notice)
-            .toList()
-          ..sort((a, b) => b.date.compareTo(a.date));
-        final marqueeTitles = noticeSorted.take(5).map((p) => p.title).toList();
-
-        // Tutorial slides — replaces the news/notice banner until live content
-        // is in place. Each slide doubles as a feature walkthrough.
-        final promoSlides = <Map<String, dynamic>>[
-          {
-            'title': '굿즈를 폴더에 정리해 보세요',
-            'subtitle': '컬렉션을 캐릭터·IP별 폴더로 나눠 한눈에 관리할 수 있어요.',
-            'icon': Icons.folder_special_rounded,
-            'detailTitle': '굿즈를 폴더에 정리해 보세요',
-            'detailDate': '사용 가이드',
-            'detailContent': '1. 하단 탭 [폴더]로 이동\n'
-                '2. 우측 상단 + 버튼으로 새 폴더 생성 (캐릭터·IP 단위 추천)\n'
-                '3. 폴더 안에서 + 버튼으로 굿즈 추가\n\n'
-                '👉 사고 싶은 아이템은 위시리스트 폴더에 따로 모아두면 결제 추적과 분리돼서 편해요.',
-          },
-          {
-            'title': '위시리스트도 같이 관리',
-            'subtitle': '아직 안 산 굿즈는 구매가 0원 상태로 따로 담아둘 수 있어요.',
-            'icon': Icons.favorite_border_rounded,
-            'detailTitle': '위시리스트도 같이 관리',
-            'detailDate': '사용 가이드',
-            'detailContent': 'DB에서 항목을 고를 때 내 굿즈함 대신 위시리스트를 선택할 수 있어요.\n\n'
-                '위시리스트에 넣은 굿즈는 구매가 0원, 상태는 위시로 저장해서 실제 보유 굿즈 통계와 섞이지 않게 관리합니다.\n\n'
-                '👉 사고 싶은 목록과 이미 가진 목록을 분리해두면 정리가 훨씬 편해요.',
-          },
-          {
-            'title': '뱃지를 모아 등급을 올려보세요',
-            'subtitle': '컬렉션 활동을 하면 자동으로 뱃지가 잠금 해제됩니다.',
-            'icon': Icons.workspace_premium_rounded,
-            'detailTitle': '뱃지를 모아 등급을 올려보세요',
-            'detailDate': '사용 가이드',
-            'detailContent': '굿즈 등록 수, 폴더 다양성, 출석 등 다양한 조건으로 뱃지가 잠금 해제돼요.\n\n'
-                '획득한 뱃지는 홈 화면 프로필 카드 위 전시대에 장착할 수 있고, '
-                '레벨이 올라갈수록 전시대 배경이 더 화려해져요.\n\n'
-                '👉 홈 → 뱃지 카드를 눌러 전체 컬렉션 확인.',
-          },
-          {
-            'title': '게시판에서 다른 덕후들과 소통',
-            'subtitle': '정보봇이 굿즈 소식을 가져오고, 직접 글도 작성·저장할 수 있어요.',
-            'icon': Icons.forum_rounded,
-            'detailTitle': '게시판에서 다른 덕후들과 소통',
-            'detailDate': '사용 가이드',
-            'detailContent': '게시판 탭에서는 세 가지를 할 수 있어요.\n\n'
-                '• 자유게시판: 정보봇이 자동으로 가져오는 공식 X 계정의 굿즈 소식 + 직접 작성하는 일반 글\n'
-                '• 글 저장소: 내가 쓴 글과 좋아요·북마크한 글을 모아 보기\n'
-                '• 행사 일정: 캘린더로 팝업·전시·이벤트 일정 확인\n\n'
-                '👉 정보봇 글은 설정 언어에 맞춰 자동 번역돼서 표시돼요.',
-          },
-          {
-            'title': '아바타와 프로필을 꾸며 보세요',
-            'subtitle': '캐릭터를 커스터마이즈하고 컬렉션 전시대를 자랑할 수 있어요.',
-            'icon': Icons.face_retouching_natural_rounded,
-            'detailTitle': '아바타와 프로필을 꾸며 보세요',
-            'detailDate': '사용 가이드',
-            'detailContent': '홈 화면 프로필 카드의 아바타를 탭하면 편집기로 이동합니다.\n\n'
-                '머리 스타일·의상 색·모자·망토·소품 등을 자유롭게 조합할 수 있고, '
-                '뱃지 등급이 오를수록 더 화려한 전시대 배경이 자동으로 열립니다.\n\n'
-                '👉 친구의 프로필 코드를 입력해서 서로의 컬렉션을 구경할 수도 있어요 (예정).',
-          },
-        ];
-
-        return Scaffold(
-          appBar: AppBar(
-            title: const DeokiveHeaderTitle(),
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _NoticeMarquee(
-                notices: marqueeTitles.where((s) => s.isNotEmpty).toList(),
-                palette: palette,
-              ),
-              const SizedBox(height: 12),
-              _MapleProfileCard(appState: appState, palette: palette),
-              const SizedBox(height: 18),
-              _BadgeShowcase(
-                equippedBadges: equippedBadges,
-                backgroundTier: appState
-                    .effectiveShowcaseBgTier(appState.totalUnlockedBadgeLevel),
-                onOpenBadges: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const BadgeScreen()),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                '덕카이브 시작 가이드',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 210,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          _BannerArrowButton(
-                            icon: Icons.chevron_left,
-                            onTap: _currentPage == 0 ? null : _goToPreviousPage,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: PageView.builder(
-                              controller: _pageController,
-                              itemCount: promoSlides.length,
-                              onPageChanged: (index) =>
-                                  setState(() => _currentPage = index),
-                              itemBuilder: (context, index) {
-                                final slide = promoSlides[index];
-                                return _PromoSlideCard(
-                                  title: slide['title'] as String,
-                                  subtitle: slide['subtitle'] as String,
-                                  icon: slide['icon'] as IconData,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => NewsDetailScreen(
-                                          title: slide['detailTitle'] as String,
-                                          date: slide['detailDate'] as String,
-                                          content:
-                                              slide['detailContent'] as String,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _BannerArrowButton(
-                            icon: Icons.chevron_right,
-                            onTap: _currentPage == promoSlides.length - 1
-                                ? null
-                                : () => _goToNextPage(promoSlides.length),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        promoSlides.length,
-                        (index) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: _currentPage == index ? 20 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: _currentPage == index
-                                ? palette.primary
-                                : palette.primary.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              _CatalogImportPanel(appState: appState, palette: palette),
-              const SizedBox(height: 20),
-              const StatsContent(),
-            ],
-          ),
-        );
-      },
+  Future<void> _selectSlot(AppState app, int slot) async {
+    final selection = await _homeSheet<_SlotSelection>(
+      context,
+      _ShowcasePicker(app: app, selectedId: app.homeProfile.slots[slot]),
     );
+    if (mounted && selection != null) {
+      app.assignShowcaseSlot(slot, selection.goodsId);
+    }
   }
-}
-
-String _truncateNickname(String name) {
-  if (name.runes.length <= 15) return name;
-  return String.fromCharCodes(name.runes.take(15));
-}
-
-class _CatalogImportPanel extends StatelessWidget {
-  final AppState appState;
-  final DeokivePalette palette;
-
-  const _CatalogImportPanel({
-    required this.appState,
-    required this.palette,
-  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final entries = appState.curatedCatalogEntries;
-    final health = _CatalogHealthSummary.from(entries);
-    final subtitle = '검색해서 내 굿즈함이나 위시리스트에 바로 담기';
+    final p = homePalette(context);
+    final l = AppStrings.translations(context);
+    final app = context.watch<AppState>();
+    final available = {for (final item in app.showcaseGoods) item.id: item};
+    final items = [for (final id in app.homeProfile.slots) available[id]];
+    final genres = _genres(available.values);
+    final genre = app.homeProfile.favoriteGenre ?? genres.firstOrNull;
+    final number = MaterialLocalizations.of(context).formatDecimal;
+    final points = '${number(app.collectionPoints)} P';
 
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: theme.colorScheme.outline.withValues(alpha: 0.22),
-          ),
-        ),
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Scaffold(
+      backgroundColor: p.background,
+      appBar: AppBar(
+        backgroundColor: p.background,
+        surfaceTintColor: p.background,
+        foregroundColor: p.text,
+        centerTitle: false,
+        titleSpacing: 16,
+        title: Row(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.62),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.dataset_outlined,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '굿즈 DB',
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _CatalogCountBadge(
-                            count: health.uniqueCount,
-                            color: palette.primary,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.60),
-                          height: 1.22,
-                          letterSpacing: 0,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Divider(
-              height: 1,
-              color: theme.colorScheme.outline.withValues(alpha: 0.14),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 44,
-              child: FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CatalogDatabaseScreen(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.manage_search_rounded, size: 19),
-                label: const Text(
-                  'DB 보기',
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                ),
-              ),
-            ),
+            const _HomeLogo(size: 27),
+            const SizedBox(width: 7),
+            Flexible(
+                child: Text(l.homeBrand,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        TextStyle(color: p.text, fontWeight: FontWeight.w800))),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CatalogCountBadge extends StatelessWidget {
-  final int count;
-  final Color color;
-
-  const _CatalogCountBadge({
-    required this.count,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 86),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          '${_CatalogHealthSummary.formatCount(count)}개',
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0,
+        actions: [
+          Tooltip(
+            message: l.homeCustomizeProfile,
+            child: HomeTap(
+              onTap: () => _homeSheet<void>(context, const _ProfileStyles()),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: p.accent.withValues(alpha: .2),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Text(points,
+                    style:
+                        TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+              ),
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CatalogHealthSummary {
-  final int uniqueCount;
-  final int imageCount;
-  final int filteredOutCount;
-
-  const _CatalogHealthSummary({
-    required this.uniqueCount,
-    required this.imageCount,
-    required this.filteredOutCount,
-  });
-
-  static _CatalogHealthSummary from(List<GoodsCatalogEntry> entries) {
-    final seenKeys = <String>{};
-    final imageKeys = <String>{};
-    var exampleCount = 0;
-    var duplicateCount = 0;
-
-    for (final entry in entries) {
-      if (_isExampleEntry(entry)) {
-        exampleCount += 1;
-        continue;
-      }
-
-      final key = _identityKey(entry);
-      final isUnique = seenKeys.add(key);
-      if (!isUnique) {
-        duplicateCount += 1;
-        continue;
-      }
-
-      if ((entry.localImagePath ?? '').trim().isNotEmpty ||
-          (entry.imageUrl ?? '').trim().isNotEmpty) {
-        imageKeys.add(key);
-      }
-    }
-
-    return _CatalogHealthSummary(
-      uniqueCount: seenKeys.length,
-      imageCount: imageKeys.length,
-      filteredOutCount: exampleCount + duplicateCount,
-    );
-  }
-
-  static String _identityKey(GoodsCatalogEntry entry) {
-    final barcode = entry.barcode?.trim() ?? '';
-    if (barcode.isNotEmpty) return 'barcode:$barcode';
-
-    final identityParts = [
-      entry.affiliation,
-      entry.seriesName ?? '',
-      entry.nameKo,
-      entry.nameJa ?? '',
-      entry.category,
-      entry.characterName,
-      entry.subSeries ?? '',
-    ].map((value) => value.trim().toLowerCase()).join('|');
-    if (identityParts.replaceAll('|', '').isNotEmpty) {
-      return 'identity:$identityParts';
-    }
-
-    final sourceUrl = entry.sourceUrl?.trim().toLowerCase() ?? '';
-    if (sourceUrl.isNotEmpty) return 'source:$sourceUrl';
-
-    return 'entry:${entry.id ?? entry.hashCode}';
-  }
-
-  static bool _isExampleEntry(GoodsCatalogEntry entry) {
-    final values = [
-      entry.nameKo,
-      entry.nameJa ?? '',
-      entry.nameEn ?? '',
-      entry.category,
-      entry.characterName,
-      entry.affiliation,
-      entry.seriesName ?? '',
-      entry.subSeries ?? '',
-      entry.sourceStore,
-      entry.sourceUrl ?? '',
-      entry.displayImagePath ?? '',
-    ].map((value) => value.trim().toLowerCase());
-
-    return values.any(_looksLikeExampleText);
-  }
-
-  static bool _looksLikeExampleText(String value) {
-    if (value.isEmpty) return false;
-
-    return [
-      'sample',
-      'example',
-      'placeholder',
-      'image_placeholder',
-      'no_image',
-      'no-image',
-      'noimage',
-      'dummy',
-      'test-image',
-      'fixture',
-      'blank',
-      'default-image',
-      'default_image',
-      'coming-soon',
-      'coming_soon',
-      '예시',
-      '샘플',
-      '테스트',
-      '더미',
-    ].any(value.contains);
-  }
-
-  static String formatCount(int value) {
-    final raw = value.toString();
-    final buffer = StringBuffer();
-    for (var i = 0; i < raw.length; i += 1) {
-      final remaining = raw.length - i;
-      buffer.write(raw[i]);
-      if (remaining > 1 && remaining % 3 == 1) {
-        buffer.write(',');
-      }
-    }
-    return buffer.toString();
-  }
-}
-
-class _MapleProfileCard extends StatelessWidget {
-  final AppState appState;
-  final DeokivePalette palette;
-
-  const _MapleProfileCard({required this.appState, required this.palette});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isLoggedIn = appState.isLoggedIn;
-    final folderCount =
-        appState.folders.where((f) => !f.isSystemWishlist).length;
-    final goodsCount = appState.totalGoodsCount;
-    final badgeCount = appState.totalUnlockedBadgeCount;
-    final profileLevel = appState.totalUnlockedBadgeLevel;
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        color: theme.colorScheme.surface,
-        border: Border.all(color: palette.primary.withValues(alpha: 0.22)),
-        boxShadow: [
-          BoxShadow(
-            color: palette.primary.withValues(alpha: 0.08),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+          const SizedBox(width: 4),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 9),
+            child: Tooltip(
+              message: l.homeShareProfile,
+              child: HomeTap(
+                onTap: () => _homeSheet<void>(
+                  context,
+                  _SharePreview(app: app, items: items, genre: genre),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(11),
+                  child: Icon(Icons.ios_share_rounded, color: p.text, size: 21),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-      child: Column(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 22),
         children: [
-          _MapleAvatarStage(appState: appState, palette: palette),
-          const SizedBox(height: 14),
-          _LevelPill(level: profileLevel, palette: palette),
-          const SizedBox(height: 10),
-          Text(
-            _truncateNickname(
-                isLoggedIn ? appState.currentDisplayName : 'Guest Collector'),
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          HomeProfileCard(
+            app: app,
+            genre: genre,
+            onAvatar: () => _open(const AvatarEditorScreen()),
+            onCustomize: () =>
+                _homeSheet<void>(context, const _ProfileStyles()),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 17),
           Row(
             children: [
               Expanded(
-                child: _StatTile(
-                  icon: Icons.folder_rounded,
-                  label: '폴더',
-                  value: '$folderCount',
-                  accent: palette.primary,
-                ),
+                child: Text(l.homeDisplayCase,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: p.text,
+                          fontWeight: FontWeight.w800,
+                        )),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.collections_bookmark_rounded,
-                  label: '굿즈',
-                  value: '$goodsCount',
-                  accent: palette.accent,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatTile(
-                  icon: Icons.military_tech_rounded,
-                  label: '배지',
-                  value: '$badgeCount',
-                  accent: const Color(0xFFD4A656),
+              HomeTap(
+                onTap: () => setState(() => _editing = !_editing),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
+                  child: Text(_editing ? l.homeShowcaseDone : l.homeDecorate,
+                      style: TextStyle(
+                          color: Color.lerp(p.primary, p.text, .46),
+                          fontWeight: FontWeight.w800)),
                 ),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MapleAvatarStage extends StatelessWidget {
-  final AppState appState;
-  final DeokivePalette palette;
-
-  const _MapleAvatarStage({required this.appState, required this.palette});
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AvatarEditorScreen(),
-              ),
-            );
-          },
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              color: palette.softSurface.withValues(alpha: 0.5),
-              border: Border.all(
-                color: palette.primary.withValues(alpha: 0.24),
-                width: 1.4,
-              ),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: DeokiveAvatar(
-                palette: palette,
-                padding: const EdgeInsets.fromLTRB(12, 24, 12, 6),
-                bodyType: appState.avatarBodyType,
-                backgroundType: appState.avatarBackgroundType,
-                hairStyle: appState.avatarHairStyle,
-                hairColorIndex: appState.avatarHairColorIndex,
-                accentColorIndex: appState.avatarAccentColorIndex,
-                outfitColorIndex: appState.avatarOutfitColorIndex,
-                skinToneIndex: appState.avatarSkinToneIndex,
-                hasHat: appState.avatarHasHat,
-                hasCape: appState.avatarHasCape,
-                hasHandheld: appState.avatarHasHandheld,
-                hasBackRibbon: appState.avatarHasBackRibbon,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LevelPill extends StatelessWidget {
-  final int level;
-  final DeokivePalette palette;
-
-  const _LevelPill({required this.level, required this.palette});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: palette.primary,
-      ),
-      child: Text(
-        'Lv.$level',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.6,
-        ),
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color accent;
-
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.accent,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.26)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: Colors.grey.shade700,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Badge Showcase ──────────────────────────────────────────────────────
-//
-// Each emblem = clean, consistent circle with the badge's own icon — kept
-// simple so the icon is well visible. The *background* of the showcase
-// gets fancier every 5 profile levels; the user can pick any unlocked tier
-// from the badge collection screen.
-
-class _BadgeShowcase extends StatelessWidget {
-  final List<BadgeItem> equippedBadges;
-  final int backgroundTier;
-  final VoidCallback onOpenBadges;
-
-  const _BadgeShowcase({
-    required this.equippedBadges,
-    required this.backgroundTier,
-    required this.onOpenBadges,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final palette = theme.extension<DeokivePalette>()!;
-    final strings = AppStrings.of(context.read<AppState>().appLanguage);
-
-    final onSurface = theme.colorScheme.onSurface;
-    final tier = backgroundTier;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          color: theme.colorScheme.surface,
-          border: Border.all(color: palette.primary.withValues(alpha: 0.22)),
-          boxShadow: [
-            BoxShadow(
-              color: palette.primary.withValues(alpha: 0.08),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Decorative background that scales with profile level.
-            Positioned.fill(
-              child: CustomPaint(
-                painter: ShowcaseTierBackgroundPainter(
-                  tier: tier,
-                  primary: palette.primary,
-                  accent: palette.accent,
-                ),
-              ),
-            ),
+          if (_editing)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Text(l.homeShowcaseHint,
+                  style: TextStyle(
+                      color: p.text.withValues(alpha: .55), fontSize: 12)),
+            ),
+          const SizedBox(height: 4),
+          HomeBento(
+            slots: items,
+            editing: _editing,
+            onEdit: () => setState(() => _editing = true),
+            onSwap: app.swapShowcaseSlots,
+            onSlot: (slot) {
+              final item = items[slot];
+              if (_editing || item == null) {
+                _selectSlot(app, slot);
+              } else {
+                _open(GoodsDetailScreen(item: item));
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+          _CatalogPanel(onOpen: () => _open(const CatalogDatabaseScreen())),
+          const SizedBox(height: 8),
+          HomeTap(
+            onTap: () => _open(const StatsScreen()),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Icon(Icons.workspace_premium_outlined,
-                          color: palette.primary, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          strings.homeBadgeShowcase,
-                          style: TextStyle(
-                            color: onSurface,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: '배지 관리',
-                        visualDensity: VisualDensity.compact,
-                        color: onSurface.withValues(alpha: 0.7),
-                        onPressed: onOpenBadges,
-                        icon: const Icon(Icons.tune_rounded),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: List.generate(3, (index) {
-                      if (index < equippedBadges.length) {
-                        return Expanded(
-                          child: _SimpleEmblemSlot(
-                            badge: equippedBadges[index],
+                  Icon(Icons.bar_chart_rounded, color: p.text, size: 20),
+                  const SizedBox(width: 9),
+                  Expanded(
+                      child: Text(l.homeOpenStats,
+                          style: TextStyle(color: p.text))),
+                  Icon(Icons.chevron_right_rounded,
+                      color: p.text.withValues(alpha: .55)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+List<String> _genres(Iterable<GoodsItem> goods) {
+  final counts = <String, int>{};
+  for (final item in goods) {
+    final name = item.category.trim();
+    if (name.isNotEmpty) {
+      counts.update(name, (count) => count + 1, ifAbsent: () => 1);
+    }
+  }
+  final genres = counts.keys.toList()
+    ..sort((a, b) {
+      final order = counts[b]!.compareTo(counts[a]!);
+      return order != 0 ? order : a.compareTo(b);
+    });
+  return genres;
+}
+
+Future<T?> _homeSheet<T>(BuildContext context, Widget content) {
+  final p = homePalette(context);
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: p.softSurface,
+    barrierColor: p.text.withValues(alpha: .36),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    ),
+    builder: (context) => SafeArea(
+      top: false,
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: content,
+      ),
+    ),
+  );
+}
+
+class _CatalogPanel extends StatelessWidget {
+  const _CatalogPanel({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = homePalette(context);
+    final l = AppStrings.translations(context);
+    final card = Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+          color: p.softSurface, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.homeCatalog,
+              style: TextStyle(
+                  color: p.text, fontWeight: FontWeight.w800, fontSize: 16)),
+          const SizedBox(height: 3),
+          Text(l.homeCatalogHint,
+              style: TextStyle(color: p.text.withValues(alpha: .55))),
+          const SizedBox(height: 9),
+          _HomeAction(label: l.homeOpenCatalog, onTap: onOpen, spring: false),
+        ],
+      ),
+    );
+    return HomeTap(onTap: onOpen, child: card);
+  }
+}
+
+class _HomeLogo extends StatelessWidget {
+  const _HomeLogo({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'lib/logo.png',
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => Icon(
+        Icons.inventory_2_outlined,
+        size: size,
+        color: homePalette(context).primary,
+      ),
+    );
+  }
+}
+
+class _HomeAction extends StatelessWidget {
+  const _HomeAction(
+      {super.key,
+      required this.label,
+      required this.onTap,
+      this.icon,
+      this.spring = true});
+
+  final String label;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final bool spring;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = homePalette(context);
+    final style = FilledButton.styleFrom(
+      backgroundColor: p.primary.withValues(alpha: .22),
+      foregroundColor: p.text,
+      disabledBackgroundColor: p.text.withValues(alpha: .06),
+      disabledForegroundColor: p.text.withValues(alpha: .55),
+      overlayColor: p.primary.withValues(alpha: .08),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    );
+    return HomeSpring(
+      enabled: spring && onTap != null,
+      child: icon == null
+          ? FilledButton(onPressed: onTap, style: style, child: Text(label))
+          : FilledButton.icon(
+              onPressed: onTap,
+              style: style,
+              icon: Icon(icon),
+              label: Text(label)),
+    );
+  }
+}
+
+class _SlotSelection {
+  const _SlotSelection(this.goodsId);
+
+  final String? goodsId;
+}
+
+class _ShowcasePicker extends StatefulWidget {
+  const _ShowcasePicker({required this.app, required this.selectedId});
+
+  final AppState app;
+  final String? selectedId;
+
+  @override
+  State<_ShowcasePicker> createState() => _ShowcasePickerState();
+}
+
+class _ShowcasePickerState extends State<_ShowcasePicker> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final p = homePalette(context);
+    final l = AppStrings.translations(context);
+    final results = widget.app.showcaseGoods
+        .where((good) => [
+              good.name,
+              good.seriesName,
+              good.characterName,
+              good.category,
+            ].any((value) => value.toLowerCase().contains(_query)))
+        .toList();
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(22),
+      borderSide: BorderSide(color: p.text.withValues(alpha: .18)),
+    );
+    return FractionallySizedBox(
+      heightFactor: .79,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SheetHeading(l.homeChooseGood),
+            TextField(
+              onChanged: (query) =>
+                  setState(() => _query = query.trim().toLowerCase()),
+              style: TextStyle(color: p.text),
+              cursorColor: p.primary,
+              decoration: InputDecoration(
+                hintText: l.homeGoodSearch,
+                hintStyle: TextStyle(color: p.text.withValues(alpha: .55)),
+                prefixIcon: Icon(Icons.search_rounded,
+                    color: p.text.withValues(alpha: .55)),
+                filled: true,
+                fillColor: p.background,
+                border: border,
+                enabledBorder: border,
+                focusedBorder:
+                    border.copyWith(borderSide: BorderSide(color: p.primary)),
+              ),
+            ),
+            const SizedBox(height: 7),
+            if (widget.selectedId != null)
+              _HomeAction(
+                  label: l.homeUnslot,
+                  onTap: () =>
+                      Navigator.pop(context, const _SlotSelection(null))),
+            Expanded(
+              child: results.isEmpty
+                  ? Center(
+                      child: Text(l.homeNoGoods,
+                          style:
+                              TextStyle(color: p.text.withValues(alpha: .55))))
+                  : ListView.builder(
+                      itemCount: results.length,
+                      itemBuilder: (context, index) {
+                        final good = results[index];
+                        final selected = good.id == widget.selectedId;
+                        return HomeTap(
+                          onTap: () =>
+                              Navigator.pop(context, _SlotSelection(good.id)),
+                          child: ListTile(
+                            contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 4),
+                            leading: SizedBox.square(
+                              dimension: 44,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: ColoredBox(
+                                    color: p.background,
+                                    child: HomeGoodsPhoto(item: good)),
+                              ),
+                            ),
+                            title: Text(good.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: p.text,
+                                    fontWeight: FontWeight.w700)),
+                            subtitle: Text(
+                                good.seriesName.isNotEmpty
+                                    ? good.seriesName
+                                    : good.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: p.text.withValues(alpha: .55))),
+                            trailing: selected
+                                ? Icon(Icons.check_rounded, color: p.primary)
+                                : null,
                           ),
                         );
-                      }
-                      return Expanded(
-                        child: _EmptyEmblemSlot(accent: palette.primary),
-                      );
-                    }),
-                  ),
-                ],
-              ),
+                      },
+                    ),
             ),
           ],
         ),
@@ -863,338 +441,327 @@ class _BadgeShowcase extends StatelessWidget {
   }
 }
 
-class _SimpleEmblemSlot extends StatelessWidget {
-  final BadgeItem badge;
+class _SheetHeading extends StatelessWidget {
+  const _SheetHeading(this.label);
 
-  const _SimpleEmblemSlot({required this.badge});
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = homePalette(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colorScheme.surface,
-              border: Border.all(
-                color: badge.color.withValues(alpha: 0.45),
-                width: 1.6,
+          Expanded(
+              child: Text(label,
+                  style: TextStyle(
+                      color: p.text,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800))),
+          Tooltip(
+            message: AppStrings.translations(context).close,
+            child: HomeTap(
+              onTap: () => Navigator.pop(context),
+              child: Padding(
+                padding: const EdgeInsets.all(9),
+                child: Icon(Icons.close_rounded, color: p.text),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: badge.color.withValues(alpha: 0.18),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _cosmeticLabel(AppLocalizations l, HomeCosmetic option) =>
+    switch (option) {
+      HomeCosmetic.ripple => l.homeCosmeticRipple,
+      HomeCosmetic.aurora => l.homeCosmeticAurora,
+      HomeCosmetic.halo => l.homeCosmeticHalo,
+      HomeCosmetic.doubleRing => l.homeCosmeticDoubleRing,
+    };
+
+class _ProfileStyles extends StatelessWidget {
+  const _ProfileStyles();
+
+  Future<void> _choose(
+      BuildContext context, AppState app, HomeCosmetic option) async {
+    if (app.homeProfile.unlocked.contains(option)) {
+      app.applyHomeCosmetic(option, skinSlot: option.isSkin);
+      return;
+    }
+    final l = AppStrings.translations(context);
+    final p = homePalette(context);
+    final points = MaterialLocalizations.of(context).formatDecimal(option.cost);
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierColor: p.text.withValues(alpha: .36),
+      builder: (context) => AlertDialog(
+        backgroundColor: p.softSurface,
+        surfaceTintColor: p.softSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(l.homeUnlockConfirm, style: TextStyle(color: p.text)),
+        content: Text('${_cosmeticLabel(l, option)} · $points P',
+            style: TextStyle(color: p.text)),
+        actions: [
+          _HomeAction(
+              label: l.cancel, onTap: () => Navigator.pop(context, false)),
+          _HomeAction(
+              label: l.confirm, onTap: () => Navigator.pop(context, true)),
+        ],
+      ),
+    );
+    if (context.mounted && accepted == true) {
+      app.applyHomeCosmetic(option, skinSlot: option.isSkin);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppState>();
+    final l = AppStrings.translations(context);
+    final p = homePalette(context);
+    final number = MaterialLocalizations.of(context).formatDecimal;
+    final updated = app.homeProfile;
+    final points = app.collectionPoints;
+    final genres = _genres(app.showcaseGoods);
+
+    Widget section(bool skin) {
+      final active = skin ? updated.skin : updated.frame;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(skin ? l.homeProfileSkin : l.homeAvatarFrame,
+              style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          for (final option in <HomeCosmetic?>[
+            null,
+            ...HomeCosmetic.values.where((option) => option.isSkin == skin)
+          ])
+            HomeTap(
+              onTap: option == null
+                  ? () => app.applyHomeCosmetic(null, skinSlot: skin)
+                  : updated.unlocked.contains(option) || points >= option.cost
+                      ? () => _choose(context, app, option)
+                      : null,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                leading: Icon(
+                    skin ? Icons.gradient_rounded : Icons.circle_outlined,
+                    color: active == option ? p.primary : p.accent),
+                title: Text(
+                    option == null
+                        ? l.homeCosmeticDefault
+                        : _cosmeticLabel(l, option),
+                    style: TextStyle(color: p.text)),
+                trailing: Text(
+                  active == option
+                      ? l.homeCosmeticApplied
+                      : option == null || updated.unlocked.contains(option)
+                          ? l.homeCosmeticOwned
+                          : '${number(option.cost)} P',
+                  style: TextStyle(color: p.text.withValues(alpha: .55)),
                 ),
+              ),
+            ),
+        ],
+      );
+    }
+
+    return FractionallySizedBox(
+      heightFactor: .84,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _SheetHeading(l.homeCustomizeProfile),
+          Text('${number(points)} P',
+              style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 14),
+          section(true),
+          const SizedBox(height: 12),
+          section(false),
+          if (genres.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(l.homeFavoriteGenre,
+                style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 6,
+              runSpacing: 5,
+              children: [
+                for (final genre in <String?>[null, ...genres])
+                  HomeSpring(
+                    child: ChoiceChip(
+                      label: Text(genre ?? l.homeAutoGenre),
+                      labelStyle: TextStyle(color: p.text),
+                      selected: updated.favoriteGenre == genre,
+                      showCheckmark: false,
+                      backgroundColor: p.background,
+                      selectedColor: p.primary.withValues(alpha: .26),
+                      side: BorderSide(color: p.text.withValues(alpha: .1)),
+                      onSelected: (_) => app.setFavoriteGenre(genre),
+                    ),
+                  ),
               ],
             ),
-            child: Icon(badge.icon, color: badge.color, size: 30),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            badge.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: theme.colorScheme.onSurface,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyEmblemSlot extends StatelessWidget {
-  final Color accent;
-
-  const _EmptyEmblemSlot({required this.accent});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.04),
-              border: Border.all(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.16),
-                width: 1.4,
-              ),
-            ),
-            child: Icon(
-              Icons.add_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-              size: 26,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '빈 슬롯',
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.50),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Banner widgets ──────────────────────────────────────────────────────
-
-class _BannerArrowButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  const _BannerArrowButton({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Theme.of(context).extension<DeokivePalette>()!;
-    return InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: onTap,
-      child: Ink(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: onTap == null
-              ? Colors.grey.shade200
-              : palette.primary.withValues(alpha: 0.10),
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Icon(
-          icon,
-          size: 20,
-          color: onTap == null ? Colors.grey : palette.primary,
-        ),
-      ),
-    );
-  }
-}
-
-class _PromoSlideCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _PromoSlideCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = Theme.of(context).extension<DeokivePalette>()!;
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: palette.primary.withValues(alpha: 0.14),
-              child: Icon(icon, color: palette.primary),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade700,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
-        ),
+          const SizedBox(height: 12),
+          _HomeAction(
+            label: l.homeBadgeShowcase,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const BadgeScreen()),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ── MapleStory-style scrolling announcement marquee ─────────────────────
+class _SharePreview extends StatefulWidget {
+  const _SharePreview(
+      {required this.app, required this.items, required this.genre});
 
-class _NoticeMarquee extends StatefulWidget {
-  final List<String> notices;
-  final DeokivePalette palette;
-
-  const _NoticeMarquee({required this.notices, required this.palette});
+  final AppState app;
+  final List<GoodsItem?> items;
+  final String? genre;
 
   @override
-  State<_NoticeMarquee> createState() => _NoticeMarqueeState();
+  State<_SharePreview> createState() => _SharePreviewState();
 }
 
-class _NoticeMarqueeState extends State<_NoticeMarquee>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+class _SharePreviewState extends State<_SharePreview> {
+  final _captureKey = GlobalKey();
+  final _shareKey = GlobalKey();
+  Uint8List? _png;
+  bool _scheduled = false;
+  bool _failed = false;
+  bool _sharing = false;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 14),
-    )..repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_scheduled) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prepare());
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  Future<void> _prepare() async {
+    if (!mounted) return;
+    try {
+      final images = [
+        homeAvatarImage(widget.app),
+        const AssetImage('lib/logo.png'),
+        for (final good in widget.items.whereType<GoodsItem>())
+          homeGoodsImage(good),
+      ];
+      await Future.wait(images.whereType<ImageProvider<Object>>().map(
+            (image) => precacheImage(image, context, onError: (_, __) {}),
+          )).timeout(const Duration(seconds: 4), onTimeout: () => []);
+      if (!mounted) return;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      final boundary = _captureKey.currentContext?.findRenderObject();
+      if (boundary is! RenderRepaintBoundary) {
+        throw StateError('Preview unavailable');
+      }
+      final image = await boundary.toImage(pixelRatio: 3);
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) throw StateError('PNG unavailable');
+        if (mounted) {
+          setState(() => _png =
+              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+        }
+      } finally {
+        image.dispose();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _share() async {
+    final data = _png;
+    if (data == null || _sharing) return;
+    setState(() => _sharing = true);
+    try {
+      final box = _shareKey.currentContext?.findRenderObject();
+      await Share.shareXFiles(
+        [
+          XFile.fromData(data,
+              name: 'duckchive-profile.png', mimeType: 'image/png')
+        ],
+        fileNameOverrides: const ['duckchive-profile.png'],
+        sharePositionOrigin:
+            box is RenderBox ? box.localToGlobal(Offset.zero) & box.size : null,
+      );
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.notices.isEmpty) return const SizedBox.shrink();
-    final palette = widget.palette;
-    final marqueeText = widget.notices.join('   ✦   ');
-
-    final deepThemeColor =
-        Color.lerp(palette.primary, Colors.black, 0.30) ?? palette.primary;
-
-    return Container(
-      height: 38,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: deepThemeColor,
-        boxShadow: [
-          BoxShadow(
-            color: palette.primary.withValues(alpha: 0.20),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Row(
+    final l = AppStrings.translations(context);
+    final p = homePalette(context);
+    return FractionallySizedBox(
+      heightFactor: .87,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 13, 16, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(width: 12),
-            const Icon(Icons.campaign_rounded, color: Colors.white, size: 18),
-            const SizedBox(width: 8),
+            _SheetHeading(l.homeShareProfile),
             Expanded(
-              child: ClipRect(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return _ScrollingText(
-                      text: marqueeText,
-                      controller: _controller,
-                      viewportWidth: constraints.maxWidth,
-                    );
-                  },
+              child: SingleChildScrollView(
+                child: RepaintBoundary(
+                  key: _captureKey,
+                  child: ColoredBox(
+                    color: p.background,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              const _HomeLogo(size: 22),
+                              const SizedBox(width: 6),
+                              Text(l.homeBrand,
+                                  style: TextStyle(
+                                      color: p.text,
+                                      fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          HomeProfileCard(app: widget.app, genre: widget.genre),
+                          const SizedBox(height: 10),
+                          HomeBento(slots: widget.items),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(height: 8),
+            if (_failed)
+              Text(l.homeShareError,
+                  style: TextStyle(color: p.text.withValues(alpha: .55))),
+            _HomeAction(
+              key: _shareKey,
+              label: l.homeShareImage,
+              icon: Icons.ios_share_rounded,
+              onTap: _png == null || _sharing ? null : _share,
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _ScrollingText extends StatelessWidget {
-  final String text;
-  final AnimationController controller;
-  final double viewportWidth;
-
-  const _ScrollingText({
-    required this.text,
-    required this.controller,
-    required this.viewportWidth,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const style = TextStyle(
-      color: Colors.white,
-      fontSize: 13,
-      fontWeight: FontWeight.w800,
-      letterSpacing: 0,
-    );
-
-    // Measure the text width to compute scroll distance.
-    final tp = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    final textWidth = tp.width;
-    // Gap between repeats so it reads continuously without abrupt jump.
-    const gap = 80.0;
-    final totalShift = textWidth + gap;
-
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) {
-        final dx = viewportWidth - controller.value * totalShift;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: dx,
-              top: 0,
-              bottom: 0,
-              child: Center(child: Text(text, style: style, maxLines: 1)),
-            ),
-            Positioned(
-              left: dx + totalShift,
-              top: 0,
-              bottom: 0,
-              child: Center(child: Text(text, style: style, maxLines: 1)),
-            ),
-          ],
-        );
-      },
     );
   }
 }

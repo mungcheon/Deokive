@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -13,6 +13,7 @@ import '../theme/deokive_palette.dart';
 import '../theme/font_catalog.dart';
 import '../widgets/deokive_header_title.dart';
 import 'auth_screen.dart';
+import 'cloud_archive_screen.dart';
 import 'support_write_screen.dart';
 
 const bool _showGoogleUi = false;
@@ -478,11 +479,8 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('탈퇴하기'),
-          content: const Text(
-            '정말로 탈퇴할까요?\n'
-            '탈퇴하면 현재 닉네임 연결만 해제되고, 이 기기에 저장된 굿즈 데이터는 삭제되지 않아요.',
-          ),
+          title: Text(AppStrings.translations(context).unlinkDeviceTitle),
+          content: Text(AppStrings.translations(context).unlinkDevicePrompt),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -578,26 +576,27 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             if (_showGoogleUi) ...[
                               const SizedBox(width: 8),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: appState.supportsGoogleSignIn
-                                    ? () async {
-                                        final success =
-                                            await appState.signInWithGoogle();
-                                        if (!context.mounted || success) return;
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              appState.googleSignInMessage,
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: appState.supportsGoogleSignIn
+                                      ? () async {
+                                          final success =
+                                              await appState.signInWithGoogle();
+                                          if (!context.mounted || success)
+                                            return;
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                appState.googleSignInMessage,
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                child: const Text('구글로 로그인'),
+                                          );
+                                        }
+                                      : null,
+                                  child: const Text('구글로 로그인'),
+                                ),
                               ),
-                            ),
                             ],
                           ],
                         ),
@@ -628,19 +627,32 @@ class SettingsScreen extends StatelessWidget {
                               ),
                             ),
                             if (!appState.isAdminSession) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: () =>
-                                    _confirmDeleteNickname(context, appState),
-                                child: const Text('탈퇴하기'),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () =>
+                                      _confirmDeleteNickname(context, appState),
+                                  child: const Text('탈퇴하기'),
+                                ),
                               ),
-                            ),
                             ],
                           ],
                         ),
                       ],
                     ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.cloud_outlined),
+                  title: Text(strings.cloudBackup),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CloudArchiveScreen(),
+                    ),
                   ),
                 ),
               ),
@@ -895,6 +907,7 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 }
+
 class _ProfileCropOverlayPainter extends CustomPainter {
   const _ProfileCropOverlayPainter();
 

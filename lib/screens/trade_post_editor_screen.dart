@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -85,7 +86,8 @@ class _TradePostEditorScreenState extends State<TradePostEditorScreen> {
     }
     if (contact.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('연락 방법을 입력해 주세요 (오픈채팅 / SNS / 덕카이브 태그 등).')),
+        const SnackBar(
+            content: Text('연락 방법을 입력해 주세요 (오픈채팅 / SNS / 덕카이브 태그 등).')),
       );
       return;
     }
@@ -132,8 +134,8 @@ class _TradePostEditorScreenState extends State<TradePostEditorScreen> {
     showDialog<void>(
       context: context,
       builder: (dctx) => AlertDialog(
-        title: const Text('거래 글 삭제'),
-        content: const Text('이 거래 글을 삭제할까요?'),
+        title: Text(AppStrings.translations(context).deleteTradeTitle),
+        content: Text(AppStrings.translations(context).deleteTradePrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dctx),
@@ -300,7 +302,8 @@ class _TradePostEditorScreenState extends State<TradePostEditorScreen> {
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: theme.colorScheme.outlineVariant),
+                      border:
+                          Border.all(color: theme.colorScheme.outlineVariant),
                     ),
                     child: const Icon(Icons.add_a_photo_outlined),
                   ),

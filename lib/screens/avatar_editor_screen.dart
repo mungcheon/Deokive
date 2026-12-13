@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/deokive_avatar.dart';
@@ -17,18 +17,12 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
-  static const _tabTitles = [
-    '배경',
-    '몸',
-    '머리',
-    '의상',
-    '소품',
-  ];
+  static const _tabCount = 5;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabTitles.length, vsync: this);
+    _tabController = TabController(length: _tabCount, vsync: this);
   }
 
   @override
@@ -42,6 +36,14 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
     return Consumer<AppState>(
       builder: (context, appState, _) {
         final theme = Theme.of(context);
+        final strings = AppLocalizations.of(context);
+        final tabTitles = [
+          strings.avatarBackground,
+          strings.avatarBody,
+          strings.avatarHair,
+          strings.avatarOutfit,
+          strings.avatarAccessory,
+        ];
         final palette = theme.extension<DeokivePalette>()!;
         final outfitColors = deokiveAvatarOutfitColors(palette);
         final screenHeight = MediaQuery.sizeOf(context).height;
@@ -49,7 +51,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('아바타 꾸미기'),
+            title: Text(strings.avatarTitle),
           ),
           body: SafeArea(
             child: Padding(
@@ -66,39 +68,31 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                             child: AspectRatio(
                               aspectRatio: 1,
                               child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(
-                                      color:
-                                          palette.primary.withValues(alpha: 0.30),
-                                    ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    color:
+                                        palette.primary.withValues(alpha: 0.30),
                                   ),
-                                  child: DeokiveAvatar(
-                                    palette: palette,
-                                    bodyType: appState.avatarBodyType,
-                                    backgroundType: appState.avatarBackgroundType,
-                                    hairStyle: appState.avatarHairStyle,
-                                    hairColorIndex:
-                                        appState.avatarHairColorIndex,
-                                    accentColorIndex:
-                                        appState.avatarAccentColorIndex,
-                                    outfitColorIndex:
-                                        appState.avatarOutfitColorIndex,
-                                    skinToneIndex:
-                                        appState.avatarSkinToneIndex,
-                                    hasHat: appState.avatarHasHat,
-                                    hasCape: appState.avatarHasCape,
-                                    hasHandheld: appState.avatarHasHandheld,
-                                    hasBackRibbon: appState.avatarHasBackRibbon,
-                                  ),
+                                ),
+                                child: DeokiveAvatar(
+                                  palette: palette,
+                                  bodyType: appState.avatarBodyType,
+                                  backgroundType: appState.avatarBackgroundType,
+                                  hairStyle: appState.avatarHairStyle,
+                                  hairColorIndex: appState.avatarHairColorIndex,
+                                  accentColorIndex:
+                                      appState.avatarAccentColorIndex,
+                                  outfitColorIndex:
+                                      appState.avatarOutfitColorIndex,
+                                  skinToneIndex: appState.avatarSkinToneIndex,
+                                  hasHat: appState.avatarHasHat,
+                                  hasCape: appState.avatarHasCape,
+                                  hasHandheld: appState.avatarHasHandheld,
+                                  hasBackRibbon: appState.avatarHasBackRibbon,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '아래 탭에서 실제 에셋을 골라서 적용해 주세요.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodySmall,
                           ),
                         ],
                       ),
@@ -111,7 +105,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                       controller: _tabController,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
-                      tabs: _tabTitles.map((title) => Tab(text: title)).toList(),
+                      tabs: tabTitles.map((title) => Tab(text: title)).toList(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -120,10 +114,12 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                       controller: _tabController,
                       children: [
                         _EditorPane(
-                          title: '배경 선택',
-                          description: '배경 이미지를 고르거나 미설정으로 둘 수 있어요.',
+                          title: strings.avatarBackground,
                           child: _AssetOptionGrid(
-                            labels: deokiveAvatarBackgroundLabels,
+                            labels: List.generate(
+                                deokiveAvatarBackgroundAssets.length,
+                                (index) =>
+                                    '${strings.avatarBackground} ${index + 1}'),
                             assets: deokiveAvatarBackgroundAssets,
                             selectedIndex: appState.avatarBackgroundType,
                             fit: BoxFit.cover,
@@ -133,13 +129,15 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                           ),
                         ),
                         _EditorPane(
-                          title: '몸 선택',
-                          description: '몸 에셋을 고른 뒤 바로 아래에서 피부색을 바꿔 주세요.',
+                          title: strings.avatarBody,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _AssetOptionGrid(
-                                labels: deokiveAvatarBodyLabels,
+                                labels: [
+                                  strings.avatarMasculine,
+                                  strings.avatarFeminine
+                                ],
                                 assets: deokiveAvatarBodyAssets,
                                 selectedIndex: appState.avatarBodyType,
                                 onTap: (index) => appState.updateAvatar(
@@ -148,7 +146,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                               ),
                               const SizedBox(height: 18),
                               Text(
-                                '피부색',
+                                strings.avatarSkinTone,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -156,32 +154,34 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                               const SizedBox(height: 10),
                               _ColorPaletteWrap(
                                 colors: deokiveAvatarSkinColors,
-                                labels: const [
-                                  '기본',
-                                  '밝은 톤',
-                                  '살구 톤',
-                                  '태닝',
-                                  '브라운',
-                                  '블루',
-                                  '퍼플',
-                                  '핑크',
+                                labels: [
+                                  strings.colorBasic,
+                                  strings.colorLight,
+                                  strings.colorPeach,
+                                  strings.colorTan,
+                                  strings.colorBrown,
+                                  strings.colorBlue,
+                                  strings.colorPurple,
+                                  strings.colorPink,
                                 ],
                                 selectedIndex: appState.avatarSkinToneIndex,
                                 onTap: (index) => appState.updateAvatar(
-                                  skinToneIndex: index,
+                                  skinToneIndex:
+                                      appState.avatarSkinToneIndex == index
+                                          ? -1
+                                          : index,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         _EditorPane(
-                          title: '머리 선택',
-                          description: '머리 에셋을 고른 뒤 바로 아래에서 머리색을 바꿔 주세요.',
+                          title: strings.avatarHair,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _AssetOptionGrid(
-                                labels: deokiveAvatarHairLabels,
+                                labels: [strings.avatarBob],
                                 assets: deokiveAvatarHairAssets,
                                 selectedIndex: appState.avatarHairStyle,
                                 onTap: (index) => appState.updateAvatar(
@@ -190,7 +190,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                               ),
                               const SizedBox(height: 18),
                               Text(
-                                '머리색',
+                                strings.avatarHairColor,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -198,40 +198,52 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                               const SizedBox(height: 10),
                               _ColorPaletteWrap(
                                 colors: deokiveAvatarHairColors,
-                                labels: const [
-                                  '브라운',
-                                  '블랙',
-                                  '카멜',
-                                  '블루',
-                                  '핑크',
-                                  '민트',
+                                labels: [
+                                  strings.colorBrown,
+                                  strings.colorBlack,
+                                  strings.colorCamel,
+                                  strings.colorBlue,
+                                  strings.colorPink,
+                                  strings.colorMint,
                                 ],
                                 selectedIndex: appState.avatarHairColorIndex,
                                 onTap: (index) => appState.updateAvatar(
-                                  hairColorIndex: index,
+                                  hairColorIndex:
+                                      appState.avatarHairColorIndex == index
+                                          ? -1
+                                          : index,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         _EditorPane(
-                          title: '의상 색상',
-                          description: '의상은 도형이 아니라 아바타 본체 색감에 자연스럽게 반영돼요.',
+                          title: strings.avatarOutfit,
                           child: _ColorPaletteWrap(
                             colors: outfitColors,
-                            labels: deokiveAvatarOutfitLabels,
+                            labels: List.generate(
+                                outfitColors.length,
+                                (index) =>
+                                    '${strings.avatarOutfit} ${index + 1}'),
                             selectedIndex: appState.avatarOutfitColorIndex,
                             onTap: (index) => appState.updateAvatar(
-                              outfitColorIndex: index,
+                              outfitColorIndex:
+                                  appState.avatarOutfitColorIndex == index
+                                      ? -1
+                                      : index,
                             ),
                           ),
                         ),
                         _EditorPane(
-                          title: '소품 선택',
-                          description: '소품 에셋을 바로 켜고 끌 수 있어요.',
+                          title: strings.avatarAccessory,
                           child: _AccessoryOptionGrid(
                             assets: deokiveAvatarAccessoryAssets,
-                            labels: deokiveAvatarAccessoryLabels,
+                            labels: [
+                              strings.avatarAntlers,
+                              strings.avatarNose,
+                              strings.avatarBag,
+                              strings.avatarRibbon
+                            ],
                             selectedStates: [
                               appState.avatarHasHat,
                               appState.avatarHasCape,
@@ -249,7 +261,8 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
                                     hasHandheld: !appState.avatarHasHandheld,
                                   ),
                               () => appState.updateAvatar(
-                                    hasBackRibbon: !appState.avatarHasBackRibbon,
+                                    hasBackRibbon:
+                                        !appState.avatarHasBackRibbon,
                                   ),
                             ],
                           ),
@@ -269,12 +282,10 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
 
 class _EditorPane extends StatelessWidget {
   final String title;
-  final String description;
   final Widget child;
 
   const _EditorPane({
     required this.title,
-    required this.description,
     required this.child,
   });
 
@@ -291,11 +302,6 @@ class _EditorPane extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              description,
-              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 14),
             child,
@@ -336,7 +342,7 @@ class _AssetOptionGrid extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index == 0) {
           return _SelectableCard(
-            label: '미설정',
+            label: AppLocalizations.of(context).avatarUnset,
             selected: selectedIndex < 0,
             onTap: () => onTap(-1),
             child: const Center(
@@ -473,8 +479,8 @@ class _SelectableCard extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),

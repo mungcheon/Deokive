@@ -204,7 +204,7 @@ class GoodsItem {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toJson({bool includeImageBytes = true}) {
     return {
       'id': id,
       'folderId': folderId,
@@ -232,8 +232,9 @@ class GoodsItem {
       'wishlistTargetFolderId': wishlistTargetFolderId,
       'barcode': barcode,
       'storageLocation': storageLocation,
-      'imageBytesList':
-          imageBytesList.map((b) => base64Encode(b)).toList(growable: false),
+      if (includeImageBytes)
+        'imageBytesList':
+            imageBytesList.map((b) => base64Encode(b)).toList(growable: false),
       'imageUrl': imageUrl,
       'isFavorite': isFavorite,
     };

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import 'package:provider/provider.dart';
 
 import '../models/folder_item.dart';
@@ -59,8 +60,9 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('굿즈 삭제'),
-        content: Text('총 $count개의 굿즈를 삭제하시겠습니까?'),
+        title: Text(AppStrings.translations(context).deleteGoodsTitle),
+        content:
+            Text(AppStrings.translations(context).deleteGoodsPrompt(count)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),

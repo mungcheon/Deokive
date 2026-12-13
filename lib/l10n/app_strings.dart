@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import 'app_language.dart';
 import 'generated/app_localizations.dart';
 
@@ -14,13 +16,19 @@ class AppStrings {
 
   static AppStrings of(AppLanguage language) => AppStrings(language);
 
+  static AppLocalizations translations(BuildContext context) =>
+      Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+      lookupAppLocalizations(const Locale('ko'));
+
   AppLocalizations get _l => lookupAppLocalizations(language.locale);
 
   String get home => _l.home;
   String get board => _l.board;
   String get folders => _l.folders;
   String get calendar => _l.calendar;
+  String get raidTab => _l.raidTab;
   String get settings => _l.settings;
+  String get cloudBackup => _l.cloudBackup;
 
   String get homeSectionNotice => _l.homeSectionNotice;
   String get homeSectionGoodsNews => _l.homeSectionGoodsNews;

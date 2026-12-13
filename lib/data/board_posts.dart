@@ -46,6 +46,7 @@ class BoardPost {
   final String? imageUrl;
   final Uint8List? imageBytes;
   final bool approved;
+  final String? informationGenre;
 
   const BoardPost({
     required this.id,
@@ -64,6 +65,7 @@ class BoardPost {
     this.imageUrl,
     this.imageBytes,
     this.approved = true,
+    this.informationGenre,
   });
 
   BoardPost copyWith({
@@ -102,6 +104,7 @@ class BoardPost {
       imageUrl: imageUrl ?? this.imageUrl,
       imageBytes: clearImage ? null : (imageBytes ?? this.imageBytes),
       approved: approved ?? this.approved,
+      informationGenre: informationGenre,
     );
   }
 
@@ -121,6 +124,7 @@ class BoardPost {
         'sourceUrl': sourceUrl,
         'imageUrl': imageUrl,
         'approved': approved,
+        if (informationGenre != null) 'informationGenre': informationGenre,
         if (imageBytes != null) 'imageBytes': base64Encode(imageBytes!),
       };
 
@@ -152,6 +156,7 @@ class BoardPost {
       imageUrl: json['imageUrl'] as String?,
       imageBytes: image,
       approved: json['approved'] as bool? ?? true,
+      informationGenre: json['informationGenre'] as String?,
     );
   }
 }
@@ -273,7 +278,8 @@ class BoardComment {
         author: json['author'] as String? ?? '익명',
         authorId: json['authorId'] as String?,
         content: json['content'] as String? ?? '',
-        date: DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
+        date:
+            DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
         updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
         edited: json['edited'] as bool? ?? false,
       );
