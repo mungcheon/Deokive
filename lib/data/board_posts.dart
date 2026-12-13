@@ -47,6 +47,7 @@ class BoardPost {
   final Uint8List? imageBytes;
   final bool approved;
   final String? informationGenre;
+  final List<String> hashtags;
 
   const BoardPost({
     required this.id,
@@ -66,6 +67,7 @@ class BoardPost {
     this.imageBytes,
     this.approved = true,
     this.informationGenre,
+    this.hashtags = const [],
   });
 
   BoardPost copyWith({
@@ -86,6 +88,7 @@ class BoardPost {
     Uint8List? imageBytes,
     bool clearImage = false,
     bool? approved,
+    List<String>? hashtags,
   }) {
     return BoardPost(
       id: id ?? this.id,
@@ -101,10 +104,11 @@ class BoardPost {
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
       sourceUrl: sourceUrl ?? this.sourceUrl,
-      imageUrl: imageUrl ?? this.imageUrl,
+      imageUrl: clearImage ? null : (imageUrl ?? this.imageUrl),
       imageBytes: clearImage ? null : (imageBytes ?? this.imageBytes),
       approved: approved ?? this.approved,
       informationGenre: informationGenre,
+      hashtags: hashtags ?? this.hashtags,
     );
   }
 
@@ -125,6 +129,7 @@ class BoardPost {
         'imageUrl': imageUrl,
         'approved': approved,
         if (informationGenre != null) 'informationGenre': informationGenre,
+        if (hashtags.isNotEmpty) 'hashtags': hashtags,
         if (imageBytes != null) 'imageBytes': base64Encode(imageBytes!),
       };
 
@@ -157,8 +162,22 @@ class BoardPost {
       imageBytes: image,
       approved: json['approved'] as bool? ?? true,
       informationGenre: json['informationGenre'] as String?,
+      hashtags: readBoardHashtags(json['hashtags']),
     );
   }
+}
+
+List<String> readBoardHashtags(Object? raw) {
+  if (raw is! List) return const [];
+  final tags = <String, String>{};
+  for (final value in raw.whereType<String>()) {
+    final tag = value.trim().replaceFirst(RegExp(r'^#+'), '').trim();
+    if (tag.isNotEmpty && tag.length <= 40) {
+      tags.putIfAbsent(tag.toLowerCase(), () => tag);
+    }
+    if (tags.length == 12) break;
+  }
+  return List.unmodifiable(tags.values);
 }
 
 class InfoBot {

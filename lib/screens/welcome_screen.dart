@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as cloud;
 
-import '../state/app_state.dart';
+import '../config/cloud_archive_config.dart';
+import '../l10n/app_strings.dart';
+import '../widgets/deokive_header_title.dart';
 import '../theme/deokive_palette.dart';
 
 class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({super.key, this.client});
+
+  final cloud.SupabaseClient? client;
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -41,24 +45,60 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
-  Future<void> _start(BuildContext context) async {
-    if (_starting) return;
-    final messenger = ScaffoldMessenger.of(context);
+  Future<void> _signIn(cloud.OAuthProvider provider) async {
+    final client = widget.client;
+    if (_starting || client == null) return;
+    final l = AppStrings.translations(context);
     setState(() => _starting = true);
-    final ok = await context.read<AppState>().startWithAutoNickname();
-    if (!mounted) return;
-    setState(() => _starting = false);
-    if (!ok) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('시작에 실패했어요. 잠시 후 다시 시도해 주세요.'),
-        ),
+    try {
+      if (provider == cloud.OAuthProvider.google &&
+          !await CloudArchiveConfig.isGoogleSignInEnabled()) {
+        if (mounted) {
+          await _notice(l.cloudGoogleUnavailable, l.cloudGoogleAlternative);
+        }
+        return;
+      }
+      final browser = Uri.base;
+      final redirect = Uri(
+        scheme: browser.scheme,
+        host: browser.host,
+        port: browser.hasPort ? browser.port : null,
+        path: browser.path,
       );
+      if (!await client.auth
+          .signInWithOAuth(provider, redirectTo: redirect.toString())) {
+        throw StateError('Could not open OAuth provider.');
+      }
+    } catch (_) {
+      if (mounted) {
+        if (provider == cloud.OAuthProvider.google) {
+          await _notice(l.cloudGoogleUnavailable, l.cloudGoogleAlternative);
+        } else {
+          await _notice(l.cloudActionError, l.cloudActionHelp);
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _starting = false);
     }
   }
 
+  Future<void> _notice(String title, String message) => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(AppStrings.translations(context).confirm),
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final l = AppStrings.translations(context);
     final pinkSpec = paletteSpecFor(AppPalette.zeroTwoPink);
     final pinkPrimary = pinkSpec.primary;
     final pinkBackground = pinkSpec.background;
@@ -69,6 +109,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         scaffoldBackgroundColor: pinkBackground,
       ),
       child: Scaffold(
+        appBar: deokiveAppBar(screenTitle: l.login),
         backgroundColor: pinkBackground,
         body: Stack(
           children: [
@@ -149,35 +190,25 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 deep: pinkDeep,
                               ),
                               const SizedBox(height: 20),
+                              if (_starting) const LinearProgressIndicator(),
                               FilledButton(
-                                onPressed:
-                                    _starting ? null : () => _start(context),
-                                style: FilledButton.styleFrom(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  backgroundColor: pinkPrimary,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ),
-                                child: _starting
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : const Text(
-                                        '시작하기',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
+                                onPressed: _starting || widget.client == null
+                                    ? null
+                                    : () => _signIn(cloud.OAuthProvider.kakao),
+                                child: Text(l.cloudKakao),
                               ),
+                              const SizedBox(height: 8),
+                              OutlinedButton(
+                                onPressed: _starting || widget.client == null
+                                    ? null
+                                    : () => _signIn(cloud.OAuthProvider.google),
+                                child: Text(l.cloudGoogle),
+                              ),
+                              if (widget.client == null) ...[
+                                const SizedBox(height: 8),
+                                Text(l.cloudNeedsHttps,
+                                    textAlign: TextAlign.center),
+                              ],
                               const SizedBox(height: 10),
                             ],
                           ),

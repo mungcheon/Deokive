@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../models/trade_post.dart';
 import '../state/app_state.dart';
+import '../widgets/deokive_header_title.dart';
 
 class TradePostEditorScreen extends StatefulWidget {
   final TradePost? existing;
@@ -158,8 +159,8 @@ class _TradePostEditorScreenState extends State<TradePostEditorScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? '거래 글 수정' : '거래 글 작성'),
+      appBar: deokiveAppBar(
+        screenTitle: isEditing ? '거래 글 수정' : '거래 글 작성',
         actions: [
           if (isEditing)
             IconButton(

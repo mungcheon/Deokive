@@ -1,9 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/raid_map_places.dart';
+import '../widgets/google_map_embed.dart';
+import '../widgets/deokive_header_title.dart';
+
+const _googleMapsKey = String.fromEnvironment('DEOKIVE_GOOGLE_MAPS_EMBED_KEY');
 
 const _tileUrl = String.fromEnvironment(
   'DEOKIVE_MAP_TILE_URL',
@@ -41,7 +46,7 @@ class _MapLabels {
           ['전체', '팝업', '콜라보 카페', '굿즈 판매점', '중고점'],
           '이 조건에 등록된 장소가 없어요.',
           '공식 안내',
-          '지도에서 열기',
+          'Google 지도에서 열기',
           '링크를 열 수 없어요.'),
       ('ja', _) => const _MapLabels(
           '遠征マップ',
@@ -49,7 +54,7 @@ class _MapLabels {
           ['すべて', 'ポップアップ', 'コラボカフェ', 'グッズ店', '中古店'],
           '条件に一致するスポットはありません。',
           '公式情報',
-          '地図で開く',
+          'Google マップで開く',
           'リンクを開けませんでした。'),
       ('zh', 'Hant') => const _MapLabels(
           '巡遊地圖',
@@ -57,7 +62,7 @@ class _MapLabels {
           ['全部', '快閃店', '聯名咖啡廳', '周邊商店', '二手店'],
           '目前沒有符合條件的地點。',
           '官方資訊',
-          '在地圖中開啟',
+          '在 Google 地圖開啟',
           '無法開啟連結。'),
       ('zh', _) => const _MapLabels(
           '巡游地图',
@@ -65,7 +70,7 @@ class _MapLabels {
           ['全部', '快闪店', '联名咖啡厅', '周边店', '二手店'],
           '目前没有符合条件的地点。',
           '官方信息',
-          '在地图中打开',
+          '在 Google 地图打开',
           '无法打开链接。'),
       _ => const _MapLabels(
           'Raid Map',
@@ -73,7 +78,7 @@ class _MapLabels {
           ['All', 'Pop-ups', 'Collab cafés', 'Merch shops', 'Secondhand'],
           'No places match these filters.',
           'Official info',
-          'Open map',
+          'Open in Google Maps',
           'Could not open the link.'),
     };
   }
@@ -94,6 +99,12 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   final _mapController = MapController();
   RaidMapRegion _region = RaidMapRegion.korea;
   RaidMapCategory? _category;
+  RaidMapPlace? _googlePlace;
+  bool _preferGoogle = true;
+
+  bool get _hasGoogleMap =>
+      kIsWeb && _googleMapsKey.isNotEmpty && widget.tileProvider == null;
+  bool get _usingGoogleMap => _hasGoogleMap && _preferGoogle;
 
   @override
   void dispose() {
@@ -103,8 +114,11 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
 
   void _selectRegion(RaidMapRegion region) {
     if (_region == region) return;
-    setState(() => _region = region);
-    _mapController.move(region.center, region.zoom);
+    setState(() {
+      _region = region;
+      _googlePlace = null;
+    });
+    if (!_usingGoogleMap) _mapController.move(region.center, region.zoom);
   }
 
   Future<void> _openLink(Uri uri) async {
@@ -134,10 +148,10 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
     final dates = _eventDates(place);
     final point = place.point;
     final externalMap = Uri.https(
-      'www.openstreetmap.org',
-      '/',
-      {'mlat': '${point.latitude}', 'mlon': '${point.longitude}'},
-    ).replace(fragment: 'map=18/${point.latitude}/${point.longitude}');
+      'www.google.com',
+      '/maps/search/',
+      {'api': '1', 'query': '${point.latitude},${point.longitude}'},
+    );
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -193,7 +207,8 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
           place.isListedAt(now);
     }).toList();
     return Scaffold(
-      appBar: widget.showHeader ? AppBar(title: Text(labels.title)) : null,
+      appBar:
+          widget.showHeader ? deokiveAppBar(screenTitle: labels.title) : null,
       body: SafeArea(
         top: false,
         child: Column(
@@ -226,13 +241,32 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                       child: ChoiceChip(
                         label: Text(labels.category(category)),
                         selected: _category == category,
-                        onSelected: (_) => setState(() => _category = category),
+                        onSelected: (_) => setState(() {
+                          _category = category;
+                          _googlePlace = null;
+                        }),
                       ),
                     ),
                 ],
               ),
             ),
-            Expanded(flex: 3, child: _buildMap(places)),
+            if (_hasGoogleMap)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _preferGoogle = !_preferGoogle),
+                    icon: const Icon(Icons.layers_outlined, size: 18),
+                    label:
+                        Text(_usingGoogleMap ? 'OpenStreetMap' : 'Google Maps'),
+                  ),
+                ),
+              ),
+            Expanded(
+                flex: 3,
+                child: _usingGoogleMap ? _buildGoogleMap() : _buildMap(places)),
             Expanded(
               flex: 2,
               child: places.isEmpty
@@ -249,7 +283,11 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                           subtitle: Text(_eventDates(place) ?? place.address),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () {
-                            _mapController.move(place.point, 17);
+                            if (_usingGoogleMap) {
+                              setState(() => _googlePlace = place);
+                            } else {
+                              _mapController.move(place.point, 17);
+                            }
                             _showPlace(place);
                           },
                         );
@@ -259,6 +297,23 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildGoogleMap() {
+    final place = _googlePlace;
+    final center = place?.point ?? _region.center;
+    final point = '${center.latitude},${center.longitude}';
+    final uri = Uri.https('www.google.com',
+        '/maps/embed/v1/${place == null ? 'view' : 'place'}', {
+      'key': _googleMapsKey,
+      if (place == null) 'center': point else 'q': point,
+      'zoom': '${place == null ? _region.zoom.round() : 17}',
+    });
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: ClipRRect(
+          borderRadius: BorderRadius.circular(18), child: googleMapEmbed(uri)),
     );
   }
 

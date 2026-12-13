@@ -5,6 +5,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/deokive_avatar.dart';
+import '../widgets/deokive_header_title.dart';
 
 class AvatarEditorScreen extends StatefulWidget {
   const AvatarEditorScreen({super.key});
@@ -50,9 +51,7 @@ class _AvatarEditorScreenState extends State<AvatarEditorScreen>
         final previewSize = screenHeight < 760 ? 168.0 : 220.0;
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(strings.avatarTitle),
-          ),
+          appBar: deokiveAppBar(screenTitle: strings.avatarTitle),
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(16),

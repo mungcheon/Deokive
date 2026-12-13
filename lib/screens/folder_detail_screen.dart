@@ -9,6 +9,7 @@ import '../widgets/goods_item_image.dart';
 import 'add_goods_screen.dart';
 import 'goods_detail_screen.dart';
 import 'goods_search_screen.dart';
+import 'ledger_screen.dart';
 
 class FolderDetailContent extends StatefulWidget {
   final FolderItem? folder;
@@ -189,6 +190,24 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
 
         return Column(
           children: [
+            if (!selectionMode &&
+                widget.folder != null &&
+                !widget.folder!.isSystemWishlist)
+              ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title:
+                    Text(AppStrings.translations(context).folderPurchaseCost),
+                subtitle: Text(folderPurchaseTotal(
+                  appState,
+                  folderPurchases(appState, widget.folder!.id),
+                )),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LedgerScreen(folderId: widget.folder!.id),
+                  ),
+                ),
+              ),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),

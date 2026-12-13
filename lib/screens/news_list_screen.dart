@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import 'news_detail_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class NewsListScreen extends StatelessWidget {
   final String title;
@@ -16,9 +17,7 @@ class NewsListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: deokiveAppBar(screenTitle: title),
       body: posts.isEmpty
           ? Center(
               child: Text(
@@ -33,8 +32,8 @@ class NewsListScreen extends StatelessWidget {
                   final post = posts[index];
 
                   return Padding(
-                    padding:
-                        EdgeInsets.only(bottom: index == posts.length - 1 ? 0 : 12),
+                    padding: EdgeInsets.only(
+                        bottom: index == posts.length - 1 ? 0 : 12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(20),
                       onTap: () {

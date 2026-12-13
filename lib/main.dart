@@ -8,9 +8,7 @@ import 'config/cloud_archive_config.dart';
 import 'l10n/app_language.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'screens/cloud_archive_screen.dart';
-import 'screens/offline_archive_screen.dart';
 import 'screens/root_screen.dart';
-import 'screens/welcome_screen.dart';
 import 'services/exchange_rate_service.dart';
 import 'state/app_state.dart';
 import 'theme/deokive_palette.dart';
@@ -313,7 +311,7 @@ class DeokiveApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AppState>(
-      create: (_) => AppState()..init(),
+      create: (_) => AppState(cloudOnly: true)..init(),
       child: Consumer<AppState>(
         builder: (context, appState, _) {
           return LayoutBuilder(
@@ -400,15 +398,7 @@ class DeokiveApp extends StatelessWidget {
                             child: CircularProgressIndicator(),
                           ),
                         )
-                      : CloudArchiveProfileGate(
-                          child: (appState.isLoggedIn ||
-                                  appState.inGuestSession ||
-                                  appState.adminMode)
-                              ? const RootScreen()
-                              : appState.canOpenOfflineArchive
-                                  ? const OfflineArchiveScreen()
-                                  : const WelcomeScreen(),
-                        ),
+                      : const CloudArchiveProfileGate(child: RootScreen()),
                 ),
               );
             },

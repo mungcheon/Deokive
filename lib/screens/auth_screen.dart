@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/platform_nickname_input.dart';
+import '../widgets/deokive_header_title.dart';
 
 enum _NicknameStartChoice {
   applyExisting,
@@ -140,9 +141,8 @@ class _AuthScreenState extends State<AuthScreen> {
     final existing = appState.configuredNickname;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(existing == null ? '닉네임 설정' : '닉네임 변경'),
-      ),
+      appBar:
+          deokiveAppBar(screenTitle: existing == null ? '닉네임 설정' : '닉네임 변경'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

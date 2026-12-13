@@ -6,6 +6,7 @@ import '../models/badge_item.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/showcase_background.dart';
+import '../widgets/deokive_header_title.dart';
 
 class BadgeScreen extends StatefulWidget {
   const BadgeScreen({super.key});
@@ -27,7 +28,7 @@ class _BadgeScreenState extends State<BadgeScreen> {
         final theme = Theme.of(context);
 
         return Scaffold(
-          appBar: AppBar(title: const Text('배지 컬렉션')),
+          appBar: deokiveAppBar(screenTitle: '배지 컬렉션'),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1100),
@@ -50,14 +51,16 @@ class _BadgeScreenState extends State<BadgeScreen> {
                           Wrap(
                             spacing: 10,
                             runSpacing: 10,
-                            children: List.generate(appState.maxBadgeSlots, (index) {
+                            children:
+                                List.generate(appState.maxBadgeSlots, (index) {
                               if (index < appState.equippedBadges.length) {
                                 final badge = appState.equippedBadges[index];
                                 return _EquippedBadgeChip(
                                   title: badge.title,
                                   icon: badge.icon,
                                   color: badge.color,
-                                  onRemove: () => appState.toggleEquipBadge(badge.id),
+                                  onRemove: () =>
+                                      appState.toggleEquipBadge(badge.id),
                                 );
                               }
                               return const _EmptyBadgeSlot();
@@ -308,7 +311,8 @@ class _BadgeCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       color: equipped
@@ -348,7 +352,11 @@ class _BadgeCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                equipped ? '장착 중' : unlocked ? '탭해서 장착' : '아직 잠겨 있어요',
+                equipped
+                    ? '장착 중'
+                    : unlocked
+                        ? '탭해서 장착'
+                        : '아직 잠겨 있어요',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -604,8 +612,7 @@ class _BgTierTile extends StatelessWidget {
               right: 6,
               bottom: 6,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(8),
@@ -629,9 +636,8 @@ class _BgTierTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: selected
-                        ? primary
-                        : theme.colorScheme.outlineVariant,
+                    color:
+                        selected ? primary : theme.colorScheme.outlineVariant,
                     width: selected ? 2.5 : 1,
                   ),
                 ),

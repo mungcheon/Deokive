@@ -44,4 +44,9 @@ class CloudArchiveConfig {
     if (!configured) return;
     await Supabase.initialize(url: _url, publishableKey: _key);
   }
+
+  static PostgrestClient accountRest(String accessToken) => PostgrestClient(
+        '${_url.replaceFirst(RegExp(r'/+$'), '')}/rest/v1',
+        headers: {'apikey': _key, 'Authorization': 'Bearer $accessToken'},
+      );
 }

@@ -514,10 +514,7 @@ class SettingsScreen extends StatelessWidget {
         final strings = AppStrings.of(appState.appLanguage);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const DeokiveHeaderTitle(),
-            centerTitle: true,
-          ),
+          appBar: deokiveAppBar(),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -626,7 +623,8 @@ class SettingsScreen extends StatelessWidget {
                                 child: const Text('프로필 수정'),
                               ),
                             ),
-                            if (!appState.isAdminSession) ...[
+                            if (!appState.isAdminSession &&
+                                !appState.isCloudAccount) ...[
                               const SizedBox(width: 8),
                               Expanded(
                                 child: FilledButton(
@@ -647,7 +645,8 @@ class SettingsScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.cloud_outlined),
-                  title: Text(strings.cloudBackup),
+                  title:
+                      Text(AppStrings.translations(context).cloudAccountTitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -816,7 +815,7 @@ class SettingsScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(title)),
+          appBar: deokiveAppBar(screenTitle: title),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Text(body, style: const TextStyle(height: 1.5)),
@@ -831,7 +830,7 @@ class SettingsScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('라이선스 / 저작권')),
+          appBar: deokiveAppBar(screenTitle: '라이선스 / 저작권'),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [

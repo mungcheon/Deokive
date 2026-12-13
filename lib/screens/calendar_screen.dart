@@ -277,9 +277,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final days = _buildDays(_visibleMonth);
 
         return Scaffold(
-          appBar: widget.showHeader
-              ? AppBar(title: const DeokiveHeaderTitle(), centerTitle: true)
-              : null,
+          appBar: widget.showHeader ? deokiveAppBar() : null,
           floatingActionButton: !appState.isLoggedIn
               ? null
               : Column(

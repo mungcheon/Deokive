@@ -312,6 +312,7 @@ class BoardApiService {
       sourceUrl: m['source_url'] as String?,
       imageUrl: m['image_url'] as String?,
       imageBytes: _decodeImageBytes(m['image_data_base64'] as String?),
+      hashtags: readBoardHashtags(m['hashtags']),
       approved: m['approved'] as bool? ?? true,
     );
   }

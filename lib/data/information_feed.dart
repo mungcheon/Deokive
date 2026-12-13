@@ -41,6 +41,22 @@ const _publicInformationPrefix = 'info_public_';
 bool isPublishedInformationId(String id) =>
     id.startsWith(_publicInformationPrefix);
 
+Uri? publicInformationImage(Object? raw) {
+  if (raw is! String) return null;
+  final value = raw.trim();
+  if (value.length > 2048) return null;
+  final uri = Uri.tryParse(value);
+  if (uri?.scheme == 'https' && uri!.host.isNotEmpty && uri.userInfo.isEmpty) {
+    return uri;
+  }
+  if (RegExp(r'^assets/info_images/[a-z0-9_-]+\.(png|jpe?g|webp|gif)$',
+          caseSensitive: false)
+      .hasMatch(value)) {
+    return uri;
+  }
+  return null;
+}
+
 /// Entries in the public artifact have been approved for release. The input
 /// never supplies reaction counters or account information.
 List<BoardPost> parsePublishedInformation(String source) {
@@ -54,6 +70,7 @@ List<BoardPost> parsePublishedInformation(String source) {
     final id = item['id'];
     final title = item['title'];
     final content = item['content'];
+    final category = item['category'] ?? 'info';
     final source = item['sourceUrl'];
     final dateValue = item['publishedAt'];
     final genreValue = item['genre'];
@@ -67,25 +84,32 @@ List<BoardPost> parsePublishedInformation(String source) {
         title.trim().isEmpty ||
         content is! String ||
         content.trim().isEmpty ||
-        genre == null ||
+        (category != 'notice' && category != 'info') ||
         date == null ||
-        url == null ||
-        url.scheme != 'https' ||
-        url.host.isEmpty ||
-        url.userInfo.isNotEmpty) {
+        (category == 'info' &&
+            (url == null ||
+                url.scheme != 'https' ||
+                url.host.isEmpty ||
+                url.userInfo.isNotEmpty))) {
       continue;
     }
+    final safeSource =
+        url?.scheme == 'https' && url!.host.isNotEmpty && url.userInfo.isEmpty
+            ? url
+            : null;
     posts[id] = BoardPost(
       id: '$_publicInformationPrefix$id',
-      tag: BoardPostTag.info,
-      informationGenre: genre.name,
+      tag: category == 'notice' ? BoardPostTag.notice : BoardPostTag.info,
+      informationGenre: genre?.name,
+      hashtags: readBoardHashtags(item['hashtags']),
       title: title.trim(),
       summary:
           item['summary'] is String ? (item['summary'] as String).trim() : '',
       content: content.trim(),
-      author: url.host,
+      author: safeSource?.host ?? '관리자',
       date: date,
-      sourceUrl: url.toString(),
+      sourceUrl: safeSource?.toString(),
+      imageUrl: publicInformationImage(item['imageUrl'])?.toString(),
     );
   }
   return posts.values.toList(growable: false);

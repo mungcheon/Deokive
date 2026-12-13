@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../widgets/deokive_header_title.dart';
 import 'calendar_screen.dart';
 import 'raid_map_screen.dart';
 
@@ -24,7 +25,7 @@ class _RaidScreenState extends State<RaidScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.raidTab)),
+      appBar: deokiveAppBar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

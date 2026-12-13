@@ -6,6 +6,7 @@ import '../models/goods_item.dart';
 import '../state/app_state.dart';
 import '../widgets/goods_item_image.dart';
 import 'goods_detail_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class GoodsSearchScreen extends StatefulWidget {
   final FolderItem? folder;
@@ -86,9 +87,7 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
         final results = _filteredItems(appState);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('굿즈 검색'),
-          ),
+          appBar: deokiveAppBar(screenTitle: '굿즈 검색'),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [

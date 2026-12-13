@@ -66,6 +66,9 @@ class InfoBotService {
         date: item.pubDate ?? DateTime.now(),
         author: bot.label,
         sourceUrl: item.link,
+        imageUrl: imgUrl != null && Uri.tryParse(imgUrl)?.scheme == 'https'
+            ? imgUrl
+            : null,
         imageBytes: image,
         // Info-bot posts start pending — they appear to the public only
         // after an admin approves them.
@@ -143,14 +146,13 @@ List<_RssItem> _parseRss(String xml) {
         RegExp(r'<media:content[^>]*url="([^"]+)"', caseSensitive: false)
             .firstMatch(block)
             ?.group(1);
-    imageUrl ??=
-        RegExp(r'<enclosure[^>]*url="([^"]+)"', caseSensitive: false)
-            .firstMatch(block)
-            ?.group(1);
-    imageUrl ??= RegExp(r'''<img[^>]*src=["']([^"']+)["']''',
-            caseSensitive: false)
-        .firstMatch(description)
+    imageUrl ??= RegExp(r'<enclosure[^>]*url="([^"]+)"', caseSensitive: false)
+        .firstMatch(block)
         ?.group(1);
+    imageUrl ??=
+        RegExp(r'''<img[^>]*src=["']([^"']+)["']''', caseSensitive: false)
+            .firstMatch(description)
+            ?.group(1);
     items.add(_RssItem(
       title: _unescape(title),
       link: link,

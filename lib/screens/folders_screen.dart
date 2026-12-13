@@ -15,6 +15,7 @@ import 'folder_detail_screen.dart';
 import 'folder_editor_screen.dart';
 import 'goods_detail_screen.dart';
 import 'goods_search_screen.dart';
+import 'ledger_screen.dart';
 
 class FoldersScreen extends StatefulWidget {
   const FoldersScreen({super.key});
@@ -417,8 +418,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
             (selectedFolder == null || selectedFolder!.isGroup);
 
         return Scaffold(
-          appBar: AppBar(
-            title: const DeokiveHeaderTitle(),
+          appBar: deokiveAppBar(
             leading: inDetail
                 ? IconButton(
                     onPressed: closeDetail,
@@ -854,7 +854,7 @@ class _FoldersCollectionView extends StatelessWidget {
     final palette = theme.extension<DeokivePalette>();
     final visibleFolders = selectedFolder == null ? topFolders : childFolders;
     final totalGoods = appState.totalGoodsCount;
-    final totalKrw = appState.totalPaidAmount;
+    final purchases = folderPurchases(appState, selectedFolder?.id);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -881,13 +881,20 @@ class _FoldersCollectionView extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: InkWell(
-                          onTap: appState.cycleDisplayCurrency,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => LedgerScreen(
+                                folderId: selectedFolder?.id,
+                              ),
+                            ),
+                          ),
                           borderRadius: BorderRadius.circular(20),
                           child: _FolderSummaryStatCard(
-                            label: '구매 비용',
-                            value: appState.formatInDisplayCurrency(totalKrw),
+                            label: AppStrings.translations(context)
+                                .folderPurchaseCost,
+                            value: folderPurchaseTotal(appState, purchases),
                             accent: const Color(0xFFC89CEB),
-                            trailingIcon: Icons.currency_exchange_rounded,
+                            trailingIcon: Icons.chevron_right_rounded,
                           ),
                         ),
                       ),

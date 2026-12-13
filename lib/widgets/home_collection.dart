@@ -137,12 +137,14 @@ class HomeProfileCard extends StatelessWidget {
     required this.genre,
     this.onAvatar,
     this.onCustomize,
+    this.onBadges,
   });
 
   final AppState app;
   final String? genre;
   final VoidCallback? onAvatar;
   final VoidCallback? onCustomize;
+  final VoidCallback? onBadges;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +152,7 @@ class HomeProfileCard extends StatelessWidget {
     final l = AppStrings.translations(context);
     final profile = app.homeProfile;
     final theme = Theme.of(context);
-    final badge = app.equippedBadges.firstOrNull;
+    final badges = app.equippedBadges;
     final decoration = switch (profile.skin) {
       HomeCosmetic.ripple => RadialGradient(
           center: const Alignment(-.96, -.9),
@@ -180,58 +182,45 @@ class HomeProfileCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Stack(
+              alignment: Alignment.topCenter,
               children: [
                 HomeTap(
-                  onTap: onAvatar,
-                  spring: onCustomize == null,
-                  child: _Avatar(app: app),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(app.currentDisplayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: p.text,
-                            fontWeight: FontWeight.w800,
-                          )),
-                      const SizedBox(height: 5),
-                      Wrap(
-                        spacing: 5,
-                        runSpacing: 4,
-                        children: [
-                          _ProfilePill(
-                              label: badge?.title ?? l.homeCollectorTitle,
-                              icon: badge?.icon ??
-                                  Icons.workspace_premium_outlined),
-                          if (genre != null)
-                            _ProfilePill(
-                                label: genre!,
-                                icon: Icons.favorite_border_rounded),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                    onTap: onAvatar,
+                    spring: onCustomize == null,
+                    child: _Avatar(app: app)),
                 if (onCustomize != null)
-                  Tooltip(
-                    message: l.homeCustomizeProfile,
-                    child: HomeTap(
-                      onTap: onCustomize,
-                      spring: false,
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child:
-                            Icon(Icons.tune_rounded, size: 20, color: p.text),
+                  PositionedDirectional(
+                    top: 0,
+                    end: 0,
+                    child: Tooltip(
+                      message: l.homeCustomizeProfile,
+                      child: HomeTap(
+                        onTap: onCustomize,
+                        spring: false,
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child:
+                              Icon(Icons.tune_rounded, size: 20, color: p.text),
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
+            const SizedBox(height: 10),
+            Text(app.currentDisplayName,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge
+                    ?.copyWith(color: p.text, fontWeight: FontWeight.w800)),
+            if (genre != null) ...[
+              const SizedBox(height: 6),
+              Center(
+                  child: _ProfilePill(
+                      label: genre!, icon: Icons.favorite_border_rounded)),
+            ],
             const SizedBox(height: 14),
             Container(
               decoration: BoxDecoration(
@@ -248,6 +237,54 @@ class HomeProfileCard extends StatelessWidget {
                       child: _ProfileMetric(l.homeRecordCount,
                           metrics.formatDecimal(app.showcaseGoods.length))),
                 ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            HomeTap(
+              onTap: onBadges,
+              spring: onCustomize == null,
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: p.accent.withValues(alpha: .32)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                            child: Text(l.homeBadgeShowcase,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                    color: p.text,
+                                    fontWeight: FontWeight.w800))),
+                        if (onBadges != null)
+                          Icon(Icons.chevron_right, color: p.text, size: 18),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final badge in badges)
+                          _ProfilePill(label: badge.title, icon: badge.icon),
+                        for (var i = badges.length; i < app.maxBadgeSlots; i++)
+                          SizedBox.square(
+                              dimension: 26,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                    color: p.background,
+                                    borderRadius: BorderRadius.circular(7)),
+                                child: Icon(Icons.workspace_premium_outlined,
+                                    size: 14,
+                                    color: p.text.withValues(alpha: .32)),
+                              )),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -334,14 +371,15 @@ class _Avatar extends StatelessWidget {
     final p = homePalette(context);
     final frame = app.homeProfile.frame;
     final isDouble = frame == HomeCosmetic.doubleRing;
-    final photo = homeAvatarImage(app);
+    final photo = app.avatarBodyType >= 0 ? null : homeAvatarImage(app);
+    final shape = BorderRadius.circular(22);
     return Container(
-      width: 78,
-      height: 78,
+      width: 178,
+      height: 202,
       padding: EdgeInsets.all(frame == null ? 4 : 5),
       decoration: BoxDecoration(
         color: p.background,
-        shape: BoxShape.circle,
+        borderRadius: shape,
         border: Border.all(
           color: p.accent.withValues(alpha: frame == null ? .2 : .92),
           width: frame == null ? 1 : 2,
@@ -357,9 +395,10 @@ class _Avatar extends StatelessWidget {
         padding: EdgeInsets.all(isDouble ? 3 : 0),
         decoration: isDouble
             ? BoxDecoration(
-                shape: BoxShape.circle, border: Border.all(color: p.accent))
+                borderRadius: shape, border: Border.all(color: p.accent))
             : null,
-        child: ClipOval(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
           child: photo == null
               ? _AvatarArtwork(app)
               : Image(
@@ -487,11 +526,11 @@ class _HomeBentoState extends State<HomeBento>
     Widget tile(bool hover) => _BentoTile(
           key: ValueKey(index),
           item: item,
-          large: index == 0,
+          large: false,
           highlighted: hover,
           onTap: widget.onSlot == null ? null : () => widget.onSlot!(index),
           onLongPress: widget.editing ? null : widget.onEdit,
-          showTilt: widget.onSlot != null && !widget.editing && index == 0,
+          showTilt: widget.onSlot != null && !widget.editing,
         );
     if (!widget.editing || widget.onSwap == null) return tile(false);
     return DragTarget<int>(
@@ -529,38 +568,30 @@ class _HomeBentoState extends State<HomeBento>
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => SizedBox(
-          height: (constraints.maxWidth * .62).clamp(150, 256),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 5, child: _slot(0)),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  children: [
-                    for (var row = 0; row < 2; row++) ...[
-                      if (row > 0) const SizedBox(height: 8),
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(child: _slot(1 + row * 2)),
-                            const SizedBox(width: 8),
-                            Expanded(child: _slot(2 + row * 2)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final p = homePalette(context);
+    return Container(
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.accent.withValues(alpha: .38), width: 2),
+        color: Color.alphaBlend(p.accent.withValues(alpha: .10), p.background),
+      ),
+      child: GridView.builder(
+        primary: false,
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
         ),
-      );
+        itemCount: widget.slots.length,
+        itemBuilder: (_, index) => _slot(index),
+      ),
+    );
+  }
 }
 
 class _BentoTile extends StatefulWidget {

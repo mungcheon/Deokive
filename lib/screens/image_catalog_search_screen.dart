@@ -8,6 +8,7 @@ import '../models/goods_catalog_entry.dart';
 import '../state/app_state.dart';
 import '../services/image_similarity_service_web.dart';
 import '../widgets/catalog_entry_image.dart';
+import '../widgets/deokive_header_title.dart';
 
 /// Standalone screen for image-based catalog lookup. User picks a photo,
 /// service computes a perceptual signature, then ranks catalog entries.
@@ -82,9 +83,7 @@ class _ImageCatalogSearchScreenState extends State<ImageCatalogSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('이미지 검색'),
-      ),
+      appBar: deokiveAppBar(screenTitle: '이미지 검색'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

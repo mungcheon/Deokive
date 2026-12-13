@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/app_state.dart';
 import 'support_detail_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class SupportListScreen extends StatelessWidget {
   const SupportListScreen({super.key});
@@ -20,7 +21,7 @@ class SupportListScreen extends StatelessWidget {
         final inquiries = [...appState.inquiries.reversed];
 
         return Scaffold(
-          appBar: AppBar(title: Text(l.myInquiries)),
+          appBar: deokiveAppBar(screenTitle: l.myInquiries),
           body: inquiries.isEmpty
               ? Center(
                   child: Text(

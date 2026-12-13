@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../utils/catalog_goods_importer.dart';
 import '../widgets/catalog_entry_image.dart';
+import '../widgets/deokive_header_title.dart';
 
 class CatalogDatabaseScreen extends StatefulWidget {
   final FolderItem? initialFolder;
@@ -356,8 +357,8 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
         final categories = _displayCategories(appState).take(18).toList();
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('DB 보기'),
+          appBar: deokiveAppBar(
+            screenTitle: 'DB 보기',
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 14),

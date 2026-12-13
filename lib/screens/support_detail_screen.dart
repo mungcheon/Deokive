@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../state/app_state.dart';
+import '../widgets/deokive_header_title.dart';
 
 class SupportDetailScreen extends StatelessWidget {
   final String inquiryId;
@@ -26,7 +27,7 @@ class SupportDetailScreen extends StatelessWidget {
         );
 
         return Scaffold(
-          appBar: AppBar(title: Text(l.inquiryDetailTitle)),
+          appBar: deokiveAppBar(screenTitle: l.inquiryDetailTitle),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -91,8 +92,7 @@ class SupportDetailScreen extends StatelessWidget {
                             const SizedBox(height: 16),
                             Text(
                               inquiry.answer ?? '',
-                              style:
-                                  const TextStyle(fontSize: 15, height: 1.6),
+                              style: const TextStyle(fontSize: 15, height: 1.6),
                             ),
                           ],
                         )

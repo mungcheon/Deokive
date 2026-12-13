@@ -9,6 +9,7 @@ import '../models/goods_item.dart';
 import '../state/app_state.dart';
 import '../widgets/goods_item_image.dart';
 import 'edit_goods_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class GoodsDetailScreen extends StatefulWidget {
   final GoodsItem item;
@@ -167,8 +168,8 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
         final currentItem = gallery[_currentPage];
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('굿즈 상세'),
+          appBar: deokiveAppBar(
+            screenTitle: '굿즈 상세',
             actions: [
               if (currentItem.isWishlistItem)
                 IconButton(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../config/app_icon_catalog.dart';
 import '../config/app_palette_catalog.dart';
 import '../models/folder_item.dart';
+import '../widgets/deokive_header_title.dart';
 
 class FolderEditorScreen extends StatefulWidget {
   final FolderItem? initialFolder;
@@ -105,10 +106,12 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
         : (widget.isGroup ? '굿즈 묶음 만들기' : '굿즈 폴더 만들기');
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: deokiveAppBar(screenTitle: title),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 132),
         children: [
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
           _PreviewCard(
             name: _nameController.text.trim().isEmpty
                 ? (widget.isGroup ? '새 굿즈 묶음' : '새 굿즈 폴더')

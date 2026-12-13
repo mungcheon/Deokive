@@ -8,10 +8,12 @@ class CloudAccountTag extends StatefulWidget {
     super.key,
     required this.client,
     required this.userId,
+    this.onChanged,
   });
 
   final SupabaseClient client;
   final String userId;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<CloudAccountTag> createState() => _CloudAccountTagState();
@@ -90,7 +92,10 @@ class _CloudAccountTagState extends State<CloudAccountTag> {
         'update_account_tag',
         params: {'p_tag': next},
       );
-      if (mounted) setState(() => _tag = Future.value(saved));
+      if (mounted && widget.client.auth.currentUser?.id == widget.userId) {
+        setState(() => _tag = Future.value(saved));
+        widget.onChanged?.call(saved);
+      }
     } on PostgrestException catch (error) {
       if (!mounted) return;
       final message = switch (error.code) {

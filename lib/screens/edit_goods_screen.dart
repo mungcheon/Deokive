@@ -15,6 +15,7 @@ import '../widgets/free_text_autocomplete.dart';
 import '../widgets/goods_name_search_field.dart';
 import '../utils/catalog_goods_importer.dart';
 import 'image_catalog_search_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class EditGoodsScreen extends StatefulWidget {
   final GoodsItem item;
@@ -359,8 +360,8 @@ class _EditGoodsScreenState extends State<EditGoodsScreen> {
     final rate = priceRate;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('굿즈 수정'),
+      appBar: deokiveAppBar(
+        screenTitle: '굿즈 수정',
         actions: [
           IconButton(
             tooltip: '이미지 검색',

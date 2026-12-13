@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
+import '../widgets/deokive_header_title.dart';
 
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
@@ -23,7 +24,7 @@ class StatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('통계')),
+      appBar: deokiveAppBar(screenTitle: '통계'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: const [StatsContent()],
@@ -59,8 +60,8 @@ class _StatsContentState extends State<StatsContent> {
         // Drill-down: when an affiliation is selected, show its characters.
         Map<String, int>? characterMap;
         if (_drilledAffiliation != null) {
-          characterMap = appState
-              .goodsCountByCharacterInAffiliation(_drilledAffiliation!);
+          characterMap =
+              appState.goodsCountByCharacterInAffiliation(_drilledAffiliation!);
         }
 
         // Top 3 most-collected characters → 최애의 전당.
@@ -97,8 +98,7 @@ class _StatsContentState extends State<StatsContent> {
                 title: '$_drilledAffiliation 캐릭터별 굿즈 수',
                 data: characterMap ?? const {},
                 trailing: TextButton.icon(
-                  onPressed: () =>
-                      setState(() => _drilledAffiliation = null),
+                  onPressed: () => setState(() => _drilledAffiliation = null),
                   icon: const Icon(Icons.arrow_back_rounded, size: 16),
                   label: const Text('소속으로'),
                 ),
@@ -108,8 +108,7 @@ class _StatsContentState extends State<StatsContent> {
             _ChartCard(
               title: '카테고리별 굿즈 수',
               data: categoryMap,
-              chartBuilder: (entries) =>
-                  _CategoryBarChart(entries: entries),
+              chartBuilder: (entries) => _CategoryBarChart(entries: entries),
             ),
           ],
         );
@@ -185,7 +184,6 @@ class _ChartCard extends StatelessWidget {
   }
 }
 
-
 class _CategoryBarChart extends StatelessWidget {
   final List<MapEntry<String, int>> entries;
   final ValueChanged<String>? onTapBar;
@@ -231,7 +229,8 @@ class _CategoryBarChart extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: entries[i].value.toDouble(),
-                    color: StatsScreen._palette[i % StatsScreen._palette.length],
+                    color:
+                        StatsScreen._palette[i % StatsScreen._palette.length],
                     width: 18,
                     borderRadius: BorderRadius.circular(6),
                   ),
@@ -322,8 +321,7 @@ class _FavoriteHallCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Text('👑',
-                    style: TextStyle(fontSize: 18)),
+                const Text('👑', style: TextStyle(fontSize: 18)),
                 const SizedBox(width: 6),
                 Text(
                   '최애의 전당',
@@ -349,8 +347,7 @@ class _FavoriteHallCard extends StatelessWidget {
                   child: Text(
                     '캐릭터 정보가 있는 굿즈를 추가하면 전당이 채워져요.',
                     style: TextStyle(
-                      color:
-                          theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       fontSize: 13,
                     ),
                   ),
@@ -481,9 +478,7 @@ class _PodiumSlot extends StatelessWidget {
                       ? Colors.white
                       : theme.colorScheme.onSurface.withValues(alpha: 0.3),
                   shadows: filled
-                      ? const [
-                          Shadow(color: Colors.black26, blurRadius: 2)
-                        ]
+                      ? const [Shadow(color: Colors.black26, blurRadius: 2)]
                       : null,
                 ),
               ),

@@ -5,6 +5,7 @@ import '../models/folder_item.dart';
 import '../models/goods_item.dart';
 import '../state/app_state.dart';
 import '../widgets/goods_item_image.dart';
+import '../widgets/deokive_header_title.dart';
 
 class OfflineArchiveScreen extends StatefulWidget {
   const OfflineArchiveScreen({super.key});
@@ -31,10 +32,7 @@ class _OfflineArchiveScreenState extends State<OfflineArchiveScreen> {
           ..sort((a, b) => a.name.compareTo(b.name));
 
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('오프라인 보관함'),
-            centerTitle: true,
-          ),
+          appBar: deokiveAppBar(screenTitle: '오프라인 보관함'),
           body: Column(
             children: [
               Container(

@@ -16,6 +16,7 @@ import '../widgets/free_text_autocomplete.dart';
 import '../widgets/goods_name_search_field.dart';
 import '../utils/catalog_goods_importer.dart';
 import 'image_catalog_search_screen.dart';
+import '../widgets/deokive_header_title.dart';
 
 class AddGoodsScreen extends StatefulWidget {
   final FolderItem folder;
@@ -345,8 +346,8 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
     final rate = priceRate;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${widget.folder.name} 굿즈 추가'),
+      appBar: deokiveAppBar(
+        screenTitle: '${widget.folder.name} 굿즈 추가',
         actions: [
           IconButton(
             tooltip: '이미지로 비슷한 굿즈 찾기',

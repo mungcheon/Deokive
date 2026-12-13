@@ -11,6 +11,7 @@ import '../l10n/generated/app_localizations.dart';
 import '../models/goods_item.dart';
 import '../models/home_profile.dart';
 import '../state/app_state.dart';
+import '../widgets/deokive_header_title.dart';
 import '../widgets/home_collection.dart';
 import 'avatar_editor_screen.dart';
 import 'badge_screen.dart';
@@ -56,61 +57,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: p.background,
-      appBar: AppBar(
-        backgroundColor: p.background,
-        surfaceTintColor: p.background,
-        foregroundColor: p.text,
-        centerTitle: false,
-        titleSpacing: 16,
-        title: Row(
-          children: [
-            const _HomeLogo(size: 27),
-            const SizedBox(width: 7),
-            Flexible(
-                child: Text(l.homeBrand,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(color: p.text, fontWeight: FontWeight.w800))),
-          ],
+      appBar: deokiveAppBar(actions: [
+        Tooltip(
+          message: l.homeCustomizeProfile,
+          child: HomeTap(
+            onTap: () => _homeSheet<void>(context, const _ProfileStyles()),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: p.accent.withValues(alpha: .2),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Text(points,
+                  style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+            ),
+          ),
         ),
-        actions: [
-          Tooltip(
-            message: l.homeCustomizeProfile,
+        const SizedBox(width: 4),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 9),
+          child: Tooltip(
+            message: l.homeShareProfile,
             child: HomeTap(
-              onTap: () => _homeSheet<void>(context, const _ProfileStyles()),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(
-                  color: p.accent.withValues(alpha: .2),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Text(points,
-                    style:
-                        TextStyle(color: p.text, fontWeight: FontWeight.w800)),
+              onTap: () => _homeSheet<void>(
+                context,
+                _SharePreview(app: app, items: items, genre: genre),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(11),
+                child: Icon(Icons.ios_share_rounded, color: p.text, size: 21),
               ),
             ),
           ),
-          const SizedBox(width: 4),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 9),
-            child: Tooltip(
-              message: l.homeShareProfile,
-              child: HomeTap(
-                onTap: () => _homeSheet<void>(
-                  context,
-                  _SharePreview(app: app, items: items, genre: genre),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(11),
-                  child: Icon(Icons.ios_share_rounded, color: p.text, size: 21),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 22),
         children: [
@@ -118,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
             app: app,
             genre: genre,
             onAvatar: () => _open(const AvatarEditorScreen()),
+            onBadges: () => _open(const BadgeScreen()),
             onCustomize: () =>
                 _homeSheet<void>(context, const _ProfileStyles()),
           ),
@@ -728,16 +709,7 @@ class _SharePreviewState extends State<_SharePreview> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            children: [
-                              const _HomeLogo(size: 22),
-                              const SizedBox(width: 6),
-                              Text(l.homeBrand,
-                                  style: TextStyle(
-                                      color: p.text,
-                                      fontWeight: FontWeight.w800)),
-                            ],
-                          ),
+                          const Center(child: _HomeLogo(size: 30)),
                           const SizedBox(height: 10),
                           HomeProfileCard(app: widget.app, genre: widget.genre),
                           const SizedBox(height: 10),

@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_strings.dart';
+import '../services/cloud_account_archive.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import 'board_screen.dart';
 import 'folders_screen.dart';
 import 'home_screen.dart';
-import 'ledger_screen.dart';
 import 'raid_screen.dart';
 import 'settings_screen.dart';
 
@@ -20,6 +20,49 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   final List<int> _tabHistory = [];
+  CloudArchiveStatus? _announcedStatus;
+
+  void _showSaveIssue(AppState app) {
+    final status = app.cloudArchiveStatus;
+    if (_announcedStatus == status) return;
+    _announcedStatus = status;
+    if (status != CloudArchiveStatus.quota &&
+        status != CloudArchiveStatus.conflict &&
+        status != CloudArchiveStatus.unavailable) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || app.cloudArchiveStatus != status) return;
+      final l = AppStrings.translations(context);
+      if (status == CloudArchiveStatus.quota) {
+        showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l.cloudQuotaTitle),
+            content: Text(l.cloudQuotaBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l.confirm),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(SnackBar(
+        content: Text(status == CloudArchiveStatus.conflict
+            ? l.cloudConflictBody
+            : l.cloudSyncPending),
+        action: status == CloudArchiveStatus.unavailable
+            ? SnackBarAction(label: l.retry, onPressed: app.syncCloudAccount)
+            : null,
+      ));
+    });
+  }
+
   Future<void> _onDestinationSelected(AppState appState, int index) async {
     final previousIndex = appState.currentTabIndex;
     if (previousIndex == index) return;
@@ -76,8 +119,14 @@ class _RootScreenState extends State<RootScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(selected ? item.selectedIcon : item.icon,
-                    color: foreground, size: 21),
+                if (index == 3)
+                  CustomPaint(
+                    size: const Size.square(21),
+                    painter: _PouchIcon(color: foreground, filled: selected),
+                  )
+                else
+                  Icon(selected ? item.selectedIcon : item.icon,
+                      color: foreground, size: 21),
                 const SizedBox(height: 3),
                 Text(
                   item.label,
@@ -100,13 +149,13 @@ class _RootScreenState extends State<RootScreen> {
   Widget build(BuildContext context) {
     return Consumer<AppState>(
       builder: (context, appState, _) {
+        _showSaveIssue(appState);
         final pages = [
           const HomeScreen(),
           const InformationScreen(),
           const FoldersScreen(),
           const RaidScreen(),
           const SettingsScreen(),
-          const LedgerScreen(),
         ];
         final theme = Theme.of(context);
         final palette = theme.extension<DeokivePalette>()!;
@@ -118,8 +167,8 @@ class _RootScreenState extends State<RootScreen> {
             label: strings.home,
           ),
           _BottomTabItem(
-            icon: Icons.info_outline_rounded,
-            selectedIcon: Icons.info_rounded,
+            icon: Icons.article_outlined,
+            selectedIcon: Icons.article_rounded,
             label: AppStrings.translations(context).informationTab,
           ),
           _BottomTabItem(
@@ -128,19 +177,14 @@ class _RootScreenState extends State<RootScreen> {
             label: strings.folders,
           ),
           _BottomTabItem(
-            icon: Icons.calendar_month_outlined,
-            selectedIcon: Icons.calendar_month,
+            icon: Icons.shopping_bag_outlined,
+            selectedIcon: Icons.shopping_bag_rounded,
             label: strings.raidTab,
           ),
           _BottomTabItem(
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings,
             label: strings.settings,
-          ),
-          _BottomTabItem(
-            icon: Icons.receipt_long_outlined,
-            selectedIcon: Icons.receipt_long_rounded,
-            label: AppStrings.translations(context).ledgerTab,
           ),
         ];
 
@@ -185,7 +229,7 @@ class _RootScreenState extends State<RootScreen> {
                   children: [
                     Expanded(
                       child: Row(children: [
-                        for (final index in [5, 1, 2])
+                        for (final index in [1, 2])
                           _buildDestination(
                               context, appState, items[index], index),
                       ]),
@@ -242,4 +286,50 @@ class _BottomTabItem {
     required this.selectedIcon,
     required this.label,
   });
+}
+
+class _PouchIcon extends CustomPainter {
+  const _PouchIcon({required this.color, required this.filled});
+
+  final Color color;
+  final bool filled;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 22, size.height / 22);
+    final pouch = Path()
+      ..moveTo(7, 8)
+      ..cubicTo(5, 11, 3, 13.5, 3, 16)
+      ..cubicTo(3, 19.5, 7, 20, 11, 20)
+      ..cubicTo(15, 20, 19, 19.5, 19, 16)
+      ..cubicTo(19, 13.5, 17, 11, 15, 8)
+      ..lineTo(17, 3)
+      ..quadraticBezierTo(14, 4.6, 11, 2.7)
+      ..quadraticBezierTo(8, 4.6, 5, 3)
+      ..close();
+    if (filled) {
+      canvas.drawPath(pouch, Paint()..color = color.withValues(alpha: .28));
+    }
+    final outline = Paint()
+      ..color = color
+      ..strokeWidth = 1.55
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawPath(pouch, outline);
+    canvas.drawPath(
+      Path()
+        ..moveTo(6.5, 8)
+        ..lineTo(15.5, 8)
+        ..moveTo(12, 8)
+        ..quadraticBezierTo(14.5, 9, 15.5, 11),
+      outline,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PouchIcon oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.filled != filled;
 }

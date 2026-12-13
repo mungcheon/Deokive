@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart' as cloud;
 
 import '../data/badge_definitions.dart';
 import '../data/board_posts.dart';
@@ -24,6 +25,7 @@ import '../models/support_inquiry_item.dart';
 import '../models/trade_post.dart';
 import '../config/server_config.dart';
 import '../services/board_api_service.dart';
+import '../services/cloud_account_archive.dart';
 import '../services/catalog_api_service.dart';
 import '../services/auth_api_service.dart';
 import '../services/device_profile_api_service.dart';
@@ -116,6 +118,7 @@ enum AuthProviderType {
   guest,
   local,
   google,
+  cloud,
 }
 
 /// Cached translation/processing result for a board post in one target
@@ -152,6 +155,9 @@ class ProcessedTranslation {
 }
 
 class AppState extends ChangeNotifier {
+  AppState({this.cloudOnly = false});
+
+  final bool cloudOnly;
   static const _reservedAdminNickname = '관리자';
   static const Set<String> _reservedNicknameTerms = {
     '관리자',
@@ -194,7 +200,8 @@ class AppState extends ChangeNotifier {
   HomeProfile _homeProfile = const HomeProfile();
   HomeProfile get homeProfile => _homeProfile;
   final List<LedgerExpense> _ledgerExpenses = [];
-  Iterable<LedgerExpense> get ledgerExpenses => List.unmodifiable(_ledgerExpenses);
+  Iterable<LedgerExpense> get ledgerExpenses =>
+      List.unmodifiable(_ledgerExpenses);
   final List<CalendarEventItem> calendarEvents = [];
   final List<SupportInquiryItem> inquiries = [];
   final List<String> equippedBadgeIds = [];
@@ -321,7 +328,7 @@ class AppState extends ChangeNotifier {
     }
 
     _storageInitFuture ??= _initStorage();
-    _initGoogleSignIn();
+    if (!cloudOnly) _initGoogleSignIn();
     _startInfoBotAutoRefreshScheduler();
     _startBoardAutoSyncScheduler();
     notifyListeners();
@@ -367,20 +374,25 @@ class AppState extends ChangeNotifier {
           ? await openBox.timeout(const Duration(seconds: 4))
           : await openBox;
       _restoreStorageValues();
-      _restoreDeviceIdentity();
+      if (!cloudOnly) _restoreDeviceIdentity();
       if (ServerConfig.personalDataLocalOnly) {
         serverAccessToken = null;
         driveBackupEnabled = false;
         await _storageBox?.delete(_serverAccessTokenKey);
       }
-      await _restoreSavedSession();
-      await _loadAccountData();
+      if (cloudOnly) {
+        bookmarkedPostIds.clear();
+        _ensureDefaultFolder();
+      } else {
+        await _restoreSavedSession();
+        await _loadAccountData();
+      }
       notifyListeners();
       final hasServer = !ServerConfig.personalDataLocalOnly &&
           await ServerConfig.ensureResolved();
       if (hasServer) {
         notifyListeners();
-        await _refreshAdminModeFromServer();
+        if (!cloudOnly) await _refreshAdminModeFromServer();
         unawaited(syncBoardFromServer());
         unawaited(syncCatalogFromServer());
       } else {
@@ -568,7 +580,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _persistAuthSession() async {
-    if (_storageBox == null) return;
+    if (cloudOnly || isCloudAccount || _storageBox == null) return;
     if (!keepSignedIn ||
         !isLoggedIn ||
         authProvider == AuthProviderType.guest) {
@@ -640,6 +652,8 @@ class AppState extends ChangeNotifier {
 
   String get _currentStorageAccountKey {
     switch (authProvider) {
+      case AuthProviderType.cloud:
+        return 'cloud_${_sanitizeStorageKey(accountId)}';
       case AuthProviderType.google:
         return 'google_${_sanitizeStorageKey(accountId)}';
       case AuthProviderType.local:
@@ -745,6 +759,13 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _saveAccountData() async {
+    if (cloudOnly || _cloudStore != null) {
+      if (_cloudArchiveReady) {
+        _pendingCloudArchive = _accountArchiveSnapshot();
+        await syncCloudAccount();
+      }
+      return;
+    }
     try {
       final lastNickname = _bestKnownDeviceNickname;
       final persistedDisplayName =
@@ -802,6 +823,246 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
+  CloudAccountArchiveStore? _cloudStore;
+  bool _cloudArchiveReady = false;
+  int _cloudRevision = 0;
+  Map<String, dynamic>? _pendingCloudArchive;
+  Map<String, dynamic>? _savedCloudArchive;
+  Future<void>? _cloudWrite;
+  CloudArchiveStatus cloudArchiveStatus = CloudArchiveStatus.loading;
+
+  bool get isCloudAccount => _cloudArchiveReady;
+  bool get cloudHasPendingChanges =>
+      _pendingCloudArchive != null || _cloudWrite != null;
+
+  Future<void> connectCloudAccount(
+    CloudAccountArchiveStore store, {
+    required String nickname,
+    String? providerPhoto,
+  }) async {
+    disconnectCloudAccount();
+    _cloudStore = store;
+    cloudArchiveStatus = CloudArchiveStatus.loading;
+    final loaded = await store.load();
+    if (!identical(_cloudStore, store)) return;
+
+    _applyCloudRecords(loaded.data);
+    if (providerPhoto != null &&
+        profileImageBytes == null &&
+        profileImageUrl == null) {
+      profileImageUrl = providerPhoto;
+    }
+    displayName = nickname;
+    accountId = store.userId;
+    tag = loaded.tag == null ? '' : '@${loaded.tag}';
+    isLoggedIn = true;
+    inGuestSession = false;
+    isGoogleLinked = false;
+    authProvider = AuthProviderType.cloud;
+    _cloudArchiveReady = true;
+    _cloudRevision = loaded.revision;
+    _savedCloudArchive = _accountArchiveSnapshot();
+    cloudArchiveStatus = CloudArchiveStatus.ready;
+    notifyListeners();
+  }
+
+  void disconnectCloudAccount() {
+    if (_cloudStore == null) return;
+    _cloudStore = null;
+    _cloudArchiveReady = false;
+    _cloudRevision = 0;
+    _pendingCloudArchive = null;
+    _savedCloudArchive = null;
+    _cloudWrite = null;
+    cloudArchiveStatus = CloudArchiveStatus.loading;
+    _resetDeviceScopedDataInMemory();
+    bookmarkedPostIds.clear();
+    currentTabIndex = 0;
+    authProvider = AuthProviderType.guest;
+    isLoggedIn = false;
+    inGuestSession = false;
+    serverAccessToken = null;
+    displayName = 'Guest';
+    accountId = 'nickname_required';
+    tag = '@guest';
+    notifyListeners();
+  }
+
+  Future<void> syncCloudAccount() {
+    final existing = _cloudWrite;
+    if (existing != null) return existing;
+    final store = _cloudStore;
+    if (!_cloudArchiveReady ||
+        store == null ||
+        _pendingCloudArchive == null ||
+        cloudArchiveStatus == CloudArchiveStatus.conflict) {
+      return Future.value();
+    }
+    final operation = _sendCloudChanges(store);
+    _cloudWrite = operation;
+    return operation;
+  }
+
+  Future<void> _sendCloudChanges(CloudAccountArchiveStore store) async {
+    // Defer the first state change until the write has been registered.
+    await Future<void>.value();
+    if (!identical(_cloudStore, store)) return;
+    try {
+      while (_pendingCloudArchive != null) {
+        final snapshot = _pendingCloudArchive!;
+        _pendingCloudArchive = null;
+        cloudArchiveStatus = CloudArchiveStatus.saving;
+        notifyListeners();
+        try {
+          if (utf8.encode(jsonEncode(snapshot)).length > 256 * 1024) {
+            throw const cloud.PostgrestException(
+                code: 'PT413', message: 'Archive quota exceeded');
+          }
+          final revision = await store.save(snapshot, _cloudRevision);
+          if (!identical(_cloudStore, store)) return;
+          _cloudRevision = revision;
+          _savedCloudArchive = snapshot;
+        } on Object catch (error) {
+          if (!identical(_cloudStore, store)) return;
+          final code = error is cloud.PostgrestException ? error.code : null;
+          if (code == 'PT413') {
+            _pendingCloudArchive = null;
+            _applyCloudRecords(_savedCloudArchive);
+            cloudArchiveStatus = CloudArchiveStatus.quota;
+          } else {
+            _pendingCloudArchive ??= snapshot;
+            cloudArchiveStatus = code == 'PT409'
+                ? CloudArchiveStatus.conflict
+                : CloudArchiveStatus.unavailable;
+          }
+          return;
+        }
+      }
+      cloudArchiveStatus = CloudArchiveStatus.ready;
+    } finally {
+      if (identical(_cloudStore, store)) {
+        _cloudWrite = null;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> reloadCloudAccount() async {
+    final store = _cloudStore;
+    if (!_cloudArchiveReady || store == null || _cloudWrite != null) return;
+    final pending = _pendingCloudArchive;
+    final revision = _cloudRevision;
+    final loaded = await store.load();
+    if (!identical(_cloudStore, store)) return;
+    if (_cloudWrite != null ||
+        revision != _cloudRevision ||
+        !identical(pending, _pendingCloudArchive)) {
+      throw StateError('Account records changed while reloading.');
+    }
+    _applyCloudRecords(loaded.data);
+    if (loaded.tag != null) tag = '@${loaded.tag}';
+    _cloudRevision = loaded.revision;
+    _pendingCloudArchive = null;
+    _savedCloudArchive = _accountArchiveSnapshot();
+    cloudArchiveStatus = CloudArchiveStatus.ready;
+    notifyListeners();
+  }
+
+  void setCloudAccountTag(String value) {
+    if (!isCloudAccount) return;
+    tag = '@$value';
+    notifyListeners();
+  }
+
+  Map<String, dynamic> _accountArchiveSnapshot() => {
+        ...exportCloudArchive(includePhotos: true),
+        'inquiries': inquiries.map((item) => item.toJson()).toList(),
+        'equippedBadgeIds': [...equippedBadgeIds],
+        'bookmarkedPostIds': bookmarkedPostIds.toList()..sort(),
+        'profile': {
+          'imageBytes': profileImageBytes == null
+              ? null
+              : base64Encode(profileImageBytes!),
+          'imageUrl': profileImageUrl,
+          'avatar': {
+            'bodyType': avatarBodyType,
+            'backgroundType': avatarBackgroundType,
+            'hairStyle': avatarHairStyle,
+            'hairColorIndex': avatarHairColorIndex,
+            'accentColorIndex': avatarAccentColorIndex,
+            'outfitColorIndex': avatarOutfitColorIndex,
+            'skinToneIndex': avatarSkinToneIndex,
+            'hasHat': avatarHasHat,
+            'hasCape': avatarHasCape,
+            'hasHandheld': avatarHasHandheld,
+            'hasBackRibbon': avatarHasBackRibbon,
+          },
+        },
+      };
+
+  void _applyCloudRecords(Map<String, dynamic>? data) {
+    if (data != null && data['version'] != 1) {
+      throw const FormatException('Unsupported cloud archive version.');
+    }
+    List<Map<String, dynamic>> records(String key) =>
+        ((data?[key] as List?) ?? const [])
+            .map((record) => Map<String, dynamic>.from(record as Map))
+            .toList();
+    final nextFolders = records('folders').map(FolderItem.fromJson).toList();
+    final nextGoods = records('goodsItems').map(GoodsItem.fromJson).toList();
+    final nextEvents = records('calendarEvents')
+        .map(CalendarEventItem.fromJson)
+        .where((event) => !event.isShared)
+        .toList();
+    final nextInquiries =
+        records('inquiries').map(SupportInquiryItem.fromJson).toList();
+    final nextExpenses = LedgerExpense.readList(data?['ledgerExpenses']);
+    final nextHome = HomeProfile.fromJson(data?['homeProfile']);
+    final profile = (data?['profile'] as Map?) ?? const {};
+    final avatar = (profile['avatar'] as Map?) ?? const {};
+    final bytes = profile['imageBytes'];
+    final nextPhoto = bytes is String ? base64Decode(bytes) : null;
+
+    folders
+      ..clear()
+      ..addAll(nextFolders);
+    goodsItems
+      ..clear()
+      ..addAll(nextGoods);
+    calendarEvents
+      ..removeWhere((event) => !event.isShared)
+      ..addAll(nextEvents);
+    inquiries
+      ..clear()
+      ..addAll(nextInquiries);
+    _ledgerExpenses
+      ..clear()
+      ..addAll(nextExpenses);
+    _homeProfile = nextHome;
+    equippedBadgeIds
+      ..clear()
+      ..addAll(((data?['equippedBadgeIds'] as List?) ?? const [])
+          .whereType<String>());
+    bookmarkedPostIds
+      ..clear()
+      ..addAll(((data?['bookmarkedPostIds'] as List?) ?? const [])
+          .whereType<String>());
+    profileImageBytes = nextPhoto;
+    profileImageUrl = profile['imageUrl'] as String?;
+    avatarBodyType = avatar['bodyType'] as int? ?? -1;
+    avatarBackgroundType = avatar['backgroundType'] as int? ?? -1;
+    avatarHairStyle = avatar['hairStyle'] as int? ?? -1;
+    avatarHairColorIndex = avatar['hairColorIndex'] as int? ?? -1;
+    avatarAccentColorIndex = avatar['accentColorIndex'] as int? ?? -1;
+    avatarOutfitColorIndex = avatar['outfitColorIndex'] as int? ?? -1;
+    avatarSkinToneIndex = avatar['skinToneIndex'] as int? ?? -1;
+    avatarHasHat = avatar['hasHat'] as bool? ?? false;
+    avatarHasCape = avatar['hasCape'] as bool? ?? false;
+    avatarHasHandheld = avatar['hasHandheld'] as bool? ?? false;
+    avatarHasBackRibbon = avatar['hasBackRibbon'] as bool? ?? false;
+    _ensureDefaultFolder();
+  }
+
   Future<void> saveLedgerExpense(LedgerExpense expense) async {
     final index = _ledgerExpenses.indexWhere((entry) => entry.id == expense.id);
     if (index == -1) {
@@ -819,13 +1080,14 @@ class AppState extends ChangeNotifier {
     await _saveAccountData();
   }
 
-  Map<String, dynamic> exportCloudArchive() => {
+  Map<String, dynamic> exportCloudArchive({bool includePhotos = false}) => {
         'version': 1,
         'homeProfile': _homeProfile.toJson(),
-        'ledgerExpenses': _ledgerExpenses.map((entry) => entry.toJson()).toList(),
+        'ledgerExpenses':
+            _ledgerExpenses.map((entry) => entry.toJson()).toList(),
         'folders': folders.map((folder) => folder.toJson()).toList(),
         'goodsItems': goodsItems
-            .map((item) => item.toJson(includeImageBytes: false))
+            .map((item) => item.toJson(includeImageBytes: includePhotos))
             .toList(),
         'calendarEvents': calendarEvents
             .where((event) => !event.isShared)
@@ -834,6 +1096,9 @@ class AppState extends ChangeNotifier {
       };
 
   Future<void> restoreCloudArchive(Map<String, dynamic> archive) async {
+    if (cloudOnly || isCloudAccount) {
+      throw StateError('Cloud accounts load their archive from Supabase.');
+    }
     if (archive['version'] != 1) {
       throw const FormatException('Unsupported cloud archive version');
     }
@@ -841,8 +1106,9 @@ class AppState extends ChangeNotifier {
     final box = _storageBox;
     if (box == null) throw StateError('Local storage unavailable');
 
-    List<Map<String, dynamic>> records(String key) =>
-        (archive[key] as List).map((value) => Map<String, dynamic>.from(value as Map)).toList();
+    List<Map<String, dynamic>> records(String key) => (archive[key] as List)
+        .map((value) => Map<String, dynamic>.from(value as Map))
+        .toList();
 
     final restoredHome = archive['homeProfile'] == null
         ? _homeProfile
@@ -850,12 +1116,15 @@ class AppState extends ChangeNotifier {
     final restoredExpenses = archive['ledgerExpenses'] == null
         ? [..._ledgerExpenses]
         : LedgerExpense.readList(archive['ledgerExpenses']);
-    final restoredFolders = records('folders').map(FolderItem.fromJson).toList();
+    final restoredFolders =
+        records('folders').map(FolderItem.fromJson).toList();
     final localGoods = {for (final item in goodsItems) item.id: item};
     final restoredGoods = records('goodsItems').map((record) {
       final item = GoodsItem.fromJson(record);
       final local = localGoods[item.id];
-      return local == null ? item : item.copyWith(imageBytesList: local.imageBytesList);
+      return local == null
+          ? item
+          : item.copyWith(imageBytesList: local.imageBytesList);
     }).toList();
     final restoredEvents = records('calendarEvents')
         .map(CalendarEventItem.fromJson)
@@ -1206,6 +1475,8 @@ class AppState extends ChangeNotifier {
         return '일반 계정';
       case AuthProviderType.google:
         return '구글 계정';
+      case AuthProviderType.cloud:
+        return '클라우드 계정';
     }
   }
 
@@ -1865,20 +2136,35 @@ class AppState extends ChangeNotifier {
     _runViewCountResetMigration();
   }
 
-  Future<void> _loadPublishedInformation() async {
+  Future<void> _loadPublishedInformation({bool refresh = false}) async {
     try {
-      final raw = await rootBundle.loadString('assets/info_posts.json')
-          .timeout(const Duration(seconds: 4));
+      String raw;
+      if (refresh && kIsWeb) {
+        final uri = Uri.base.resolve('assets/assets/info_posts.json').replace(
+          queryParameters: {'v': '${DateTime.now().millisecondsSinceEpoch}'},
+        );
+        final response =
+            await http.get(uri).timeout(const Duration(seconds: 8));
+        if (response.statusCode != 200) return;
+        raw = utf8.decode(response.bodyBytes);
+      } else {
+        raw = await rootBundle
+            .loadString('assets/info_posts.json', cache: !refresh)
+            .timeout(const Duration(seconds: 4));
+      }
       final published = parsePublishedInformation(raw);
-      final previous = {for (final post in boardPosts) post.id: post};
       boardPosts.removeWhere((post) => isPublishedInformationId(post.id));
-      boardPosts.addAll(published.map((post) {
-        return post.copyWith(viewCount: previous[post.id]?.viewCount ?? 0);
-      }));
+      boardPosts.addAll(published);
       await _persistBoardPosts();
+      if (refresh) notifyListeners();
     } catch (error) {
       if (kDebugMode) debugPrint('Could not load the information feed: $error');
     }
+  }
+
+  Future<void> refreshInformation() async {
+    await _loadPublishedInformation(refresh: true);
+    if (!readOnlyPublicSite) await syncBoardFromServer(force: true);
   }
 
   void _pruneLegacySeedNotices() {
@@ -2117,8 +2403,12 @@ class AppState extends ChangeNotifier {
         }
       }
       final publicIds = mergedPosts.map((post) => post.id).toSet();
-      final retained = boardPosts.where((post) =>
-          informationGenreFor(post) != null && !publicIds.contains(post.id)).toList();
+      final retained = boardPosts
+          .where((post) =>
+              (isPublishedInformationId(post.id) ||
+                  informationGenreFor(post) != null) &&
+              !publicIds.contains(post.id))
+          .toList();
       boardPosts
         ..clear()
         ..addAll(mergedPosts)
@@ -2193,8 +2483,38 @@ class AppState extends ChangeNotifier {
     unawaited(_deleteBoardPostFromServer(id));
   }
 
-  Iterable<BoardPost> get informationPosts =>
-      boardPosts.where((post) => informationGenreFor(post) != null);
+  Iterable<BoardPost> get informationPosts => boardPosts.where((post) =>
+      post.approved &&
+      (post.tag == BoardPostTag.info || post.tag == BoardPostTag.notice));
+
+  bool get canPublishNotice =>
+      !readOnlyPublicSite &&
+      ServerConfig.personalApiEnabled &&
+      adminMode &&
+      isLoggedIn &&
+      (serverAccessToken?.trim().isNotEmpty ?? false);
+
+  Future<void> publishNotice(BoardPost notice, {bool editing = false}) async {
+    if (!canPublishNotice || notice.tag != BoardPostTag.notice) {
+      throw StateError(
+          'Notice publishing requires an authorized server account.');
+    }
+    final api = BoardApiService();
+    try {
+      final serverId = editing ? _serverNumericId(notice.id) : null;
+      if (editing && serverId == null)
+        throw StateError('Notice is not server-managed.');
+      final published = serverId == null
+          ? await api.createPost(serverAccessToken, notice)
+          : await api.updatePost(serverAccessToken, '$serverId', notice);
+      boardPosts.removeWhere((post) => post.id == published.id);
+      boardPosts.add(published);
+      await _persistBoardPosts();
+      notifyListeners();
+    } finally {
+      api.dispose();
+    }
+  }
 
   void incrementBoardPostView(String id) {
     final index = boardPosts.indexWhere((post) => post.id == id);
@@ -2338,7 +2658,11 @@ class AppState extends ChangeNotifier {
     } else {
       bookmarkedPostIds.add(postId);
     }
-    _storageBox?.put(_bookmarkedPostsKey, bookmarkedPostIds.toList());
+    if (cloudOnly || _cloudStore != null) {
+      unawaited(_saveAccountData());
+    } else {
+      _storageBox?.put(_bookmarkedPostsKey, bookmarkedPostIds.toList());
+    }
     notifyListeners();
   }
 
@@ -3114,6 +3438,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _cloudStore = null;
     _infoBotRefreshAnchorTimer?.cancel();
     _infoBotRefreshTimer?.cancel();
     _boardSyncTimer?.cancel();
@@ -3201,6 +3526,27 @@ class AppState extends ChangeNotifier {
     if (!canEditProfile) return false;
 
     final nickname = name.trim();
+    if (isCloudAccount) {
+      final store = _cloudStore!;
+      if (nickname != displayName && !isValidNickname(nickname)) return false;
+      if (nickname != displayName) {
+        try {
+          await store.updateNickname(nickname);
+        } catch (_) {
+          return false;
+        }
+        if (!identical(_cloudStore, store)) return false;
+        displayName = nickname;
+      }
+      if (imageBytes != null) {
+        profileImageBytes = imageBytes;
+        profileImageUrl = null;
+        await _saveAccountData();
+      }
+      notifyListeners();
+      return imageBytes == null ||
+          cloudArchiveStatus == CloudArchiveStatus.ready;
+    }
     final nicknameChanged = nickname != displayName.trim();
     if (isAdminSession && nicknameChanged) {
       return false;
@@ -3736,19 +4082,24 @@ class AppState extends ChangeNotifier {
   }
 
   Iterable<GoodsItem> get showcaseGoods {
-    final wishlistIds =
-        folders.where((folder) => folder.isSystemWishlist).map((folder) => folder.id).toSet();
-    return goodsItems.where((item) => !item.isWishlistItem && !wishlistIds.contains(item.folderId));
+    final wishlistIds = folders
+        .where((folder) => folder.isSystemWishlist)
+        .map((folder) => folder.id)
+        .toSet();
+    return goodsItems.where(
+        (item) => !item.isWishlistItem && !wishlistIds.contains(item.folderId));
   }
 
-  int get collectionPoints =>
-      (showcaseGoods.length * 100 + totalUnlockedBadgeLevel * 100 - _homeProfile.spent)
-          .clamp(0, 1 << 30);
+  int get collectionPoints => (showcaseGoods.length * 100 +
+          totalUnlockedBadgeLevel * 100 -
+          _homeProfile.spent)
+      .clamp(0, 1 << 30);
 
   bool applyHomeCosmetic(HomeCosmetic? cosmetic, {required bool skinSlot}) {
     if (cosmetic != null) {
       if (cosmetic.isSkin != skinSlot) return false;
-      if (!_homeProfile.unlocked.contains(cosmetic) && collectionPoints < cosmetic.cost) {
+      if (!_homeProfile.unlocked.contains(cosmetic) &&
+          collectionPoints < cosmetic.cost) {
         return false;
       }
     }
@@ -3763,7 +4114,8 @@ class AppState extends ChangeNotifier {
   void assignShowcaseSlot(int index, String? goodsId) {
     final slots = [..._homeProfile.slots];
     if (index < 0 || index >= slots.length) return;
-    if (goodsId != null && !showcaseGoods.any((item) => item.id == goodsId)) return;
+    if (goodsId != null && !showcaseGoods.any((item) => item.id == goodsId))
+      return;
     if (goodsId != null) {
       final previous = slots.indexOf(goodsId);
       if (previous != -1 && previous != index) slots[previous] = slots[index];
@@ -3774,7 +4126,10 @@ class AppState extends ChangeNotifier {
 
   void swapShowcaseSlots(int first, int second) {
     final slots = [..._homeProfile.slots];
-    if (first < 0 || second < 0 || first >= slots.length || second >= slots.length ||
+    if (first < 0 ||
+        second < 0 ||
+        first >= slots.length ||
+        second >= slots.length ||
         first == second) return;
     final original = slots[first];
     slots[first] = slots[second];

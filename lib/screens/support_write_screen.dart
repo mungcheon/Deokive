@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../widgets/deokive_header_title.dart';
 
 class SupportWriteScreen extends StatefulWidget {
   const SupportWriteScreen({super.key});
@@ -46,7 +47,8 @@ class _SupportWriteScreenState extends State<SupportWriteScreen> {
     if (!_formKey.currentState!.validate()) return;
     final l = AppLocalizations.of(context);
     final categoryLabel = _categoryLabel(l, _category);
-    final subject = '[Deokive] $categoryLabel - ${_titleController.text.trim()}';
+    final subject =
+        '[Deokive] $categoryLabel - ${_titleController.text.trim()}';
     final body = '''
 $categoryLabel
 
@@ -79,7 +81,7 @@ ${_contentController.text.trim()}
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.support)),
+      appBar: deokiveAppBar(screenTitle: l.support),
       body: SafeArea(
         child: Form(
           key: _formKey,

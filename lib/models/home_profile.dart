@@ -11,10 +11,10 @@ enum HomeCosmetic {
 }
 
 class HomeProfile {
-  static const slotCount = 5;
+  static const slotCount = 6;
 
   const HomeProfile({
-    this.slots = const [null, null, null, null, null],
+    this.slots = const [null, null, null, null, null, null],
     this.unlocked = const {},
     this.skin,
     this.frame,
