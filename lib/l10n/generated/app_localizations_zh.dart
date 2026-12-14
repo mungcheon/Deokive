@@ -9,6 +9,9 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get deviceSignIn => '在此设备上开始';
+
+  @override
   String get home => '首页';
 
   @override
@@ -1060,6 +1063,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get deviceSignIn => '在此设备上开始';
+
+  @override
   String get home => '首页';
 
   @override
@@ -2109,6 +2115,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get deviceSignIn => '在此裝置上開始';
 
   @override
   String get home => '首頁';

@@ -104,6 +104,12 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
+  /// No description provided for @deviceSignIn.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에서 시작'**
+  String get deviceSignIn;
+
   /// No description provided for @home.
   ///
   /// In ko, this message translates to:

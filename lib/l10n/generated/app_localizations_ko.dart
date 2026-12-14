@@ -9,6 +9,9 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get deviceSignIn => '이 기기에서 시작';
+
+  @override
   String get home => '홈';
 
   @override

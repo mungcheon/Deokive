@@ -155,9 +155,10 @@ class ProcessedTranslation {
 }
 
 class AppState extends ChangeNotifier {
-  AppState({this.cloudOnly = false});
+  AppState({this.cloudOnly = false, this.deviceOnly = false});
 
   final bool cloudOnly;
+  final bool deviceOnly;
   static const _reservedAdminNickname = '관리자';
   static const Set<String> _reservedNicknameTerms = {
     '관리자',
@@ -328,7 +329,7 @@ class AppState extends ChangeNotifier {
     }
 
     _storageInitFuture ??= _initStorage();
-    if (!cloudOnly) _initGoogleSignIn();
+    if (!cloudOnly && !deviceOnly) _initGoogleSignIn();
     _startInfoBotAutoRefreshScheduler();
     _startBoardAutoSyncScheduler();
     notifyListeners();
@@ -1575,7 +1576,7 @@ class AppState extends ChangeNotifier {
     if (!isValidNickname(trimmed, allowReservedAdmin: allowReservedAdmin)) {
       return false;
     }
-    if (ServerConfig.personalDataLocalOnly) {
+    if (deviceOnly || ServerConfig.personalDataLocalOnly) {
       await _applyLocalDeviceNickname(
         trimmed,
         discardExistingData: discardExistingData,
@@ -1636,7 +1637,7 @@ class AppState extends ChangeNotifier {
 
   Future<bool> startWithAutoNickname({bool discardExistingData = false}) async {
     await _ensureStorageReady();
-    if (ServerConfig.personalDataLocalOnly) {
+    if (deviceOnly || ServerConfig.personalDataLocalOnly) {
       final reusableNickname = lastKnownDeviceNickname;
       final nickname = !discardExistingData &&
               hasReusableDeviceData &&

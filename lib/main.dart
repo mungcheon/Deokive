@@ -9,6 +9,7 @@ import 'l10n/app_language.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'screens/cloud_archive_screen.dart';
 import 'screens/root_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/exchange_rate_service.dart';
 import 'state/app_state.dart';
 import 'theme/deokive_palette.dart';
@@ -18,7 +19,7 @@ import 'widgets/mobile_ratio_frame.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
-  await CloudArchiveConfig.initialize();
+  if (CloudArchiveConfig.signInEnabled) await CloudArchiveConfig.initialize();
   await ExchangeRateService.instance.init();
   // Show the actual error + stack on screen instead of just a red rectangle
   // so we can diagnose runtime exceptions quickly during development.
@@ -311,7 +312,10 @@ class DeokiveApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<AppState>(
-      create: (_) => AppState(cloudOnly: true)..init(),
+      create: (_) => AppState(
+        cloudOnly: CloudArchiveConfig.signInEnabled,
+        deviceOnly: !CloudArchiveConfig.signInEnabled,
+      )..init(),
       child: Consumer<AppState>(
         builder: (context, appState, _) {
           return LayoutBuilder(
@@ -398,7 +402,11 @@ class DeokiveApp extends StatelessWidget {
                             child: CircularProgressIndicator(),
                           ),
                         )
-                      : const CloudArchiveProfileGate(child: RootScreen()),
+                      : CloudArchiveConfig.signInEnabled
+                          ? const CloudArchiveProfileGate(child: RootScreen())
+                          : appState.isLoggedIn
+                              ? const RootScreen()
+                              : const WelcomeScreen(deviceOnly: true),
                 ),
               );
             },

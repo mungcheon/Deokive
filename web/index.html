@@ -222,7 +222,7 @@
     }
     function deokiveStartFlutter() {
       const script = document.createElement('script');
-      script.src = 'flutter_bootstrap.js?v=20260725-addbtn4';
+      script.src = 'flutter_bootstrap.js?v=20261215-device-login';
       script.async = true;
       script.onerror = function () {
         window.deokiveLoadingFailed && window.deokiveLoadingFailed();
@@ -257,13 +257,13 @@
       if (!('serviceWorker' in navigator)) return;
       try {
         const regs = await navigator.serviceWorker.getRegistrations();
-        for (const reg of regs) {
-          await reg.unregister();
-        }
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((key) => caches.delete(key)));
-        }
+        await Promise.all(regs.filter((reg) => {
+          const worker = reg.active || reg.waiting || reg.installing;
+          if (!worker) return false;
+          const script = new URL(worker.scriptURL);
+          return ['flutter_service_worker.js', 'deokive_service_worker.js']
+            .some((name) => script.href.startsWith(new URL(name, document.baseURI).href));
+        }).map((reg) => reg.unregister()));
       } catch (_) {}
     });
   </script>

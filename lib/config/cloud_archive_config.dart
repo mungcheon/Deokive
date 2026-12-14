@@ -5,23 +5,37 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CloudArchiveConfig {
+  static const signInEnabled = bool.fromEnvironment('DEOKIVE_ACCOUNT_SIGN_IN');
+
   static const _url = String.fromEnvironment(
     'DEOKIVE_SUPABASE_URL',
-    defaultValue: 'https://syugcefurxkdsuiakzsa.supabase.co',
   );
   // The project publishable key is used by the browser. RLS protects user rows.
   static const _key = String.fromEnvironment(
     'DEOKIVE_SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: 'sb_publishable_DKCpLy0f9GUYcCg80JFgpg_WcIDUjpi',
   );
 
   static bool get configured =>
-      kIsWeb &&
-      _allowsBrowserOrigin &&
-      (Uri.tryParse(_url)?.isScheme('https') ?? false) &&
-      _key.startsWith('sb_publishable_');
+      kIsWeb && allowsBrowserOrigin && invalidDefines.isEmpty;
 
-  static bool get _allowsBrowserOrigin {
+  static List<String> get invalidDefines {
+    final url = Uri.tryParse(_url);
+    return [
+      if (url == null ||
+          !url.isScheme('https') ||
+          url.host.isEmpty ||
+          url.userInfo.isNotEmpty ||
+          url.hasQuery ||
+          url.hasFragment ||
+          (url.path.isNotEmpty && url.path != '/') ||
+          url.host == 'your-project.supabase.co')
+        'DEOKIVE_SUPABASE_URL',
+      if (!RegExp(r'^sb_publishable_[A-Za-z0-9_-]+$').hasMatch(_key))
+        'DEOKIVE_SUPABASE_PUBLISHABLE_KEY',
+    ];
+  }
+
+  static bool get allowsBrowserOrigin {
     final origin = Uri.base;
     return origin.scheme == 'https' ||
         (origin.scheme == 'http' &&

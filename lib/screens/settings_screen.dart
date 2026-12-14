@@ -14,6 +14,7 @@ import '../theme/font_catalog.dart';
 import '../widgets/deokive_header_title.dart';
 import 'auth_screen.dart';
 import 'cloud_archive_screen.dart';
+import '../config/cloud_archive_config.dart';
 import 'support_write_screen.dart';
 
 const bool _showGoogleUi = false;
@@ -642,19 +643,20 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.cloud_outlined),
-                  title:
-                      Text(AppStrings.translations(context).cloudAccountTitle),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const CloudArchiveScreen(),
+              if (CloudArchiveConfig.signInEnabled)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.cloud_outlined),
+                    title: Text(
+                        AppStrings.translations(context).cloudAccountTitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CloudArchiveScreen(),
+                      ),
                     ),
                   ),
                 ),
-              ),
               const SizedBox(height: 16),
               if (_showGoogleUi &&
                   appState.isLoggedIn &&

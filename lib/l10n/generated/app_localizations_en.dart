@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get deviceSignIn => 'Continue on this device';
+
+  @override
   String get home => 'Home';
 
   @override

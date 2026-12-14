@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as cloud;
 
 import '../config/cloud_archive_config.dart';
 import '../l10n/app_strings.dart';
+import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/deokive_header_title.dart';
 import '../widgets/home_collection.dart';
 
 class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key, this.client});
+  const WelcomeScreen({super.key, this.client, this.deviceOnly = false});
 
   final cloud.SupabaseClient? client;
+  final bool deviceOnly;
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -44,6 +47,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     _bounceController.dispose();
     _sparkleController.dispose();
     super.dispose();
+  }
+
+  Future<void> _startOnDevice() async {
+    if (_starting) return;
+    final app = context.read<AppState>();
+    final l = AppStrings.translations(context);
+    setState(() => _starting = true);
+    try {
+      if (!await app.startWithAutoNickname() && mounted) {
+        await _notice(l.cloudActionError, l.retry);
+      }
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
   }
 
   Future<void> _signIn(cloud.OAuthProvider provider) async {
@@ -179,30 +196,46 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               ),
                               const SizedBox(height: 20),
                               if (_starting) const LinearProgressIndicator(),
-                              HomeSpring(
-                                enabled: canSignIn,
-                                child: FilledButton(
-                                  onPressed: canSignIn
-                                      ? () => _signIn(cloud.OAuthProvider.kakao)
-                                      : null,
-                                  child: Text(l.cloudKakao),
+                              if (widget.deviceOnly)
+                                HomeSpring(
+                                  enabled: !_starting,
+                                  child: FilledButton(
+                                    onPressed:
+                                        _starting ? null : _startOnDevice,
+                                    child: Text(l.deviceSignIn),
+                                  ),
+                                )
+                              else ...[
+                                HomeSpring(
+                                  enabled: canSignIn,
+                                  child: FilledButton(
+                                    onPressed: canSignIn
+                                        ? () =>
+                                            _signIn(cloud.OAuthProvider.kakao)
+                                        : null,
+                                    child: Text(l.cloudKakao),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              HomeSpring(
-                                enabled: canSignIn,
-                                child: OutlinedButton(
-                                  onPressed: canSignIn
-                                      ? () =>
-                                          _signIn(cloud.OAuthProvider.google)
-                                      : null,
-                                  child: Text(l.cloudGoogle),
-                                ),
-                              ),
-                              if (widget.client == null) ...[
                                 const SizedBox(height: 8),
-                                Text(l.cloudNeedsHttps,
-                                    textAlign: TextAlign.center),
+                                HomeSpring(
+                                  enabled: canSignIn,
+                                  child: OutlinedButton(
+                                    onPressed: canSignIn
+                                        ? () =>
+                                            _signIn(cloud.OAuthProvider.google)
+                                        : null,
+                                    child: Text(l.cloudGoogle),
+                                  ),
+                                ),
+                                if (widget.client == null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    CloudArchiveConfig.allowsBrowserOrigin
+                                        ? '${l.cloudConnectionHelp}\n${CloudArchiveConfig.invalidDefines.join(', ')}'
+                                        : l.cloudNeedsHttps,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ],
                               const SizedBox(height: 10),
                             ],

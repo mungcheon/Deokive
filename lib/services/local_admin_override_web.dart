@@ -1,14 +1,8 @@
-import 'dart:html' as html;
+import 'package:flutter/foundation.dart';
 
-bool get localAdminOverrideEnabled {
-  final ua = html.window.navigator.userAgent.toLowerCase();
-  final isMobile = ua.contains('android') ||
-      ua.contains('iphone') ||
-      ua.contains('ipad') ||
-      ua.contains('mobile');
-  if (isMobile) return false;
-  return ua.contains('windows') || ua.contains('macintosh') || ua.contains('x11');
-}
+bool get localAdminOverrideEnabled =>
+    kDebugMode &&
+    const {'localhost', '127.0.0.1', '::1'}.contains(Uri.base.host);
 
 bool get localAdminForceSessionEnabled {
   return false;
