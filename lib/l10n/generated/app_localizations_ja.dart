@@ -682,22 +682,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudSignOut => 'クラウドアカウントからログアウト';
 
   @override
-  String get cloudNeedsHttps => 'アカウントにログインするには、WebアプリをHTTPSで開いてください。';
+  String get cloudNeedsHttps => 'アカウントバックアップはHTTPSのWebアプリで利用できます。';
 
   @override
-  String get cloudIntro => 'グッズ、フォルダ、写真、個人予定、支出記録はアカウントに自動保存されます。';
+  String get cloudIntro =>
+      'グッズ、フォルダ、個人予定、支出記録をバックアップして別の端末で復元できます。アップロードした写真の原本は端末に保存されます。';
 
   @override
   String get cloudQuotaTitle => '無料ストレージの上限に達しました';
 
   @override
-  String get cloudQuotaBody => 'アカウントの上限 256 KiB に達したため、最後に保存した記録に戻しました。';
+  String get cloudQuotaBody =>
+      '1アカウント256 KiBの上限を超えています。端末のデータと前回のバックアップは保持されます。';
 
   @override
   String get cloudConflictTitle => '別の端末でバックアップが変更されました';
 
   @override
-  String get cloudConflictBody => '設定のアカウントから最新の記録を読み込み直せます。';
+  String get cloudConflictBody => '最新のバックアップを確認して再試行してください。';
 
   @override
   String get cloudConnectionError => 'クラウドに接続できません';
@@ -715,7 +717,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudGoogleUnavailable => '現在はご利用いただけません';
 
   @override
-  String get cloudGoogleAlternative => 'Kakaoでログインできます。';
+  String get cloudGoogleAlternative => 'Kakaoログインでアカウントバックアップを利用できます。';
 
   @override
   String get cloudSavePrompt => 'クラウドに保存しますか？';
@@ -984,76 +986,4 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeOpenStats => '収集統計を見る';
-
-  @override
-  String get informationNoticeCategory => 'お知らせ';
-
-  @override
-  String get informationSearchHint => 'ハッシュタグや投稿を検索';
-
-  @override
-  String get informationSort => '並べ替え';
-
-  @override
-  String get informationNewest => '新しい順';
-
-  @override
-  String get informationOldest => '古い順';
-
-  @override
-  String get informationWriteNotice => 'お知らせを書く';
-
-  @override
-  String get informationEditNotice => 'お知らせを編集';
-
-  @override
-  String get informationPublish => '公開';
-
-  @override
-  String get informationNoticeTitle => 'タイトル';
-
-  @override
-  String get informationNoticeBody => '本文';
-
-  @override
-  String get informationAttachPhoto => '写真を添付';
-
-  @override
-  String get informationImageTooLarge => '2 MB 以下の写真を選んでください。';
-
-  @override
-  String get informationImageError => '写真を読み込めません。';
-
-  @override
-  String get informationNoticeRequired => 'タイトルと本文を入力してください。';
-
-  @override
-  String get informationPublishError => '公開できません。管理者アカウントとサーバー接続を確認してください。';
-
-  @override
-  String get folderPurchaseCost => '購入費用';
-
-  @override
-  String get folderPurchaseEmpty => '今月の購入記録はありません。';
-
-  @override
-  String get folderPurchaseUndated => '購入日未入力';
-
-  @override
-  String get cloudAccountTitle => 'アカウント';
-
-  @override
-  String get cloudSyncSaving => 'アカウントに保存中…';
-
-  @override
-  String get cloudSyncReady => '変更はこのアカウントに自動保存されます。';
-
-  @override
-  String get cloudSyncPending => '未保存の変更があります。接続を確認して再試行してください。';
-
-  @override
-  String get cloudReload => '保存済みの記録を読み込む';
-
-  @override
-  String get cloudReloadWarning => '未保存の変更を破棄してサーバーの記録を読み込みますか？';
 }
