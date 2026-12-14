@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/raid_map_places.dart';
+import '../theme/deokive_palette.dart';
+import '../widgets/deokive_section_tabs.dart';
 import '../widgets/google_map_embed.dart';
 import '../widgets/deokive_header_title.dart';
 
@@ -200,6 +202,9 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   @override
   Widget build(BuildContext context) {
     final labels = _MapLabels.of(context);
+    final theme = Theme.of(context);
+    final palette = theme.extension<DeokivePalette>();
+    final primary = palette?.primary ?? theme.colorScheme.primary;
     final now = DateTime.now();
     final places = raidMapPlaces.where((place) {
       return place.region == _region &&
@@ -216,18 +221,17 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: SegmentedButton<RaidMapRegion>(
-                showSelectedIcon: false,
-                segments: [
+              child: DeokiveSectionTabs<RaidMapRegion>(
+                tabs: [
                   for (final region in RaidMapRegion.values)
-                    ButtonSegment(
+                    (
                       value: region,
-                      label: Text(labels.regions[region.index]),
+                      label: labels.regions[region.index],
+                      icon: null,
                     ),
                 ],
-                selected: {_region},
-                onSelectionChanged: (selected) =>
-                    _selectRegion(selected.single),
+                selected: _region,
+                onSelected: _selectRegion,
               ),
             ),
             SingleChildScrollView(
@@ -241,6 +245,9 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                       child: ChoiceChip(
                         label: Text(labels.category(category)),
                         selected: _category == category,
+                        showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
+                        selectedColor: primary.withValues(alpha: .20),
                         onSelected: (_) => setState(() {
                           _category = category;
                           _googlePlace = null;
@@ -271,25 +278,32 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
               flex: 2,
               child: places.isEmpty
                   ? Center(child: Text(labels.empty))
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                       itemCount: places.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final place = places[index];
-                        return ListTile(
-                          leading: Icon(_icons[place.category]),
-                          title: Text(place.name),
-                          subtitle: Text(_eventDates(place) ?? place.address),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () {
-                            if (_usingGoogleMap) {
-                              setState(() => _googlePlace = place);
-                            } else {
-                              _mapController.move(place.point, 17);
-                            }
-                            _showPlace(place);
-                          },
+                        return Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: primary.withValues(alpha: .14),
+                              foregroundColor:
+                                  palette?.text ?? theme.colorScheme.onSurface,
+                              child: Icon(_icons[place.category]),
+                            ),
+                            title: Text(place.name),
+                            subtitle: Text(_eventDates(place) ?? place.address),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () {
+                              if (_usingGoogleMap) {
+                                setState(() => _googlePlace = place);
+                              } else {
+                                _mapController.move(place.point, 17);
+                              }
+                              _showPlace(place);
+                            },
+                          ),
                         );
                       },
                     ),
@@ -311,18 +325,18 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
       'zoom': '${place == null ? _region.zoom.round() : 17}',
     });
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ClipRRect(
-          borderRadius: BorderRadius.circular(18), child: googleMapEmbed(uri)),
+          borderRadius: BorderRadius.circular(22), child: googleMapEmbed(uri)),
     );
   }
 
   Widget _buildMap(List<RaidMapPlace> places) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         child: Stack(
           children: [
             FlutterMap(

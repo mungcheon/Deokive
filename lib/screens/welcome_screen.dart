@@ -3,8 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' as cloud;
 
 import '../config/cloud_archive_config.dart';
 import '../l10n/app_strings.dart';
-import '../widgets/deokive_header_title.dart';
 import '../theme/deokive_palette.dart';
+import '../widgets/deokive_header_title.dart';
+import '../widgets/home_collection.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, this.client});
@@ -100,9 +101,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget build(BuildContext context) {
     final l = AppStrings.translations(context);
     final pinkSpec = paletteSpecFor(AppPalette.zeroTwoPink);
-    final pinkPrimary = pinkSpec.primary;
-    final pinkBackground = pinkSpec.background;
-    final pinkDeep = Color.lerp(pinkPrimary, Colors.black, 0.25)!;
+    final theme = Theme.of(context);
+    final palette = theme.extension<DeokivePalette>();
+    final pinkPrimary = palette?.primary ?? pinkSpec.primary;
+    final pinkBackground = palette?.background ?? pinkSpec.background;
+    final pinkDeep = palette?.text ?? pinkSpec.text;
+    final softSurface = palette?.softSurface ?? theme.colorScheme.surface;
+    final canSignIn = !_starting && widget.client != null;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -120,6 +125,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   painter: _SparklePainter(
                     progress: _sparkleController.value,
                     color: pinkPrimary,
+                    highlight: softSurface,
                   ),
                 ),
               ),
@@ -154,26 +160,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 18),
-                              Text(
-                                'Deokive',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 2,
-                                  color: pinkDeep,
-                                  shadows: [
-                                    Shadow(
-                                      color:
-                                          pinkPrimary.withValues(alpha: 0.30),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 12),
                               Text(
                                 '좋아하는 굿즈를 차곡차곡 기록해요',
                                 textAlign: TextAlign.center,
@@ -188,21 +175,29 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               _AboutCard(
                                 primary: pinkPrimary,
                                 deep: pinkDeep,
+                                surface: softSurface,
                               ),
                               const SizedBox(height: 20),
                               if (_starting) const LinearProgressIndicator(),
-                              FilledButton(
-                                onPressed: _starting || widget.client == null
-                                    ? null
-                                    : () => _signIn(cloud.OAuthProvider.kakao),
-                                child: Text(l.cloudKakao),
+                              HomeSpring(
+                                enabled: canSignIn,
+                                child: FilledButton(
+                                  onPressed: canSignIn
+                                      ? () => _signIn(cloud.OAuthProvider.kakao)
+                                      : null,
+                                  child: Text(l.cloudKakao),
+                                ),
                               ),
                               const SizedBox(height: 8),
-                              OutlinedButton(
-                                onPressed: _starting || widget.client == null
-                                    ? null
-                                    : () => _signIn(cloud.OAuthProvider.google),
-                                child: Text(l.cloudGoogle),
+                              HomeSpring(
+                                enabled: canSignIn,
+                                child: OutlinedButton(
+                                  onPressed: canSignIn
+                                      ? () =>
+                                          _signIn(cloud.OAuthProvider.google)
+                                      : null,
+                                  child: Text(l.cloudGoogle),
+                                ),
                               ),
                               if (widget.client == null) ...[
                                 const SizedBox(height: 8),
@@ -229,16 +224,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 class _AboutCard extends StatelessWidget {
   final Color primary;
   final Color deep;
+  final Color surface;
 
-  const _AboutCard({required this.primary, required this.deep});
+  const _AboutCard({
+    required this.primary,
+    required this.deep,
+    required this.surface,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(20),
+        color: surface.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: primary.withValues(alpha: 0.25), width: 1.2),
         boxShadow: [
           BoxShadow(
@@ -255,19 +255,21 @@ class _AboutCard extends StatelessWidget {
             children: [
               Icon(Icons.auto_awesome_rounded, size: 16, color: primary),
               const SizedBox(width: 6),
-              Text(
-                '좋아하는 모든 순간을 기록해요',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: deep,
+              Expanded(
+                child: Text(
+                  '좋아하는 모든 순간을 기록해요',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: deep,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            '굿즈를 정리하고, 컬렉션의 즐거움까지 게시판에서 함께 나누는 나만의 굿즈 아카이브예요.',
+            '굿즈를 정리하고, 컬렉션의 즐거움까지 채우는 나만의 굿즈 아카이브예요.',
             style: TextStyle(
               fontSize: 12,
               height: 1.55,
@@ -283,8 +285,13 @@ class _AboutCard extends StatelessWidget {
 class _SparklePainter extends CustomPainter {
   final double progress;
   final Color color;
+  final Color highlight;
 
-  _SparklePainter({required this.progress, required this.color});
+  _SparklePainter({
+    required this.progress,
+    required this.color,
+    required this.highlight,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -309,14 +316,16 @@ class _SparklePainter extends CustomPainter {
       canvas.drawCircle(
         center,
         2.2 * star.scale,
-        Paint()..color = Colors.white.withValues(alpha: alpha * 0.9),
+        Paint()..color = highlight.withValues(alpha: alpha * 0.9),
       );
     }
   }
 
   @override
   bool shouldRepaint(covariant _SparklePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.highlight != highlight;
   }
 }
 

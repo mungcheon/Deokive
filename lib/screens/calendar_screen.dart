@@ -341,9 +341,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ],
                 ),
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding:
+                EdgeInsets.fromLTRB(16, widget.showHeader ? 16 : 4, 16, 24),
             children: [
               Card(
+                margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -402,7 +404,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           crossAxisCount: 7,
                           crossAxisSpacing: 6,
                           mainAxisSpacing: 6,
-                          childAspectRatio: 0.9,
+                          mainAxisExtent: 48,
                         ),
                         itemBuilder: (context, index) {
                           final day = days[index];
@@ -441,6 +443,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 children: [
                                   Text(
                                     '${day.day}',
+                                    maxLines: 1,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.w700,
                                       color: inMonth
@@ -453,11 +456,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   ),
                                   const Spacer(),
                                   if (matchingEvents.isNotEmpty)
-                                    _EventMarkerRow(
-                                      colors: matchingEvents
-                                          .map((event) => _eventColor(
-                                              event, palette.primary))
-                                          .toList(),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: _EventMarkerRow(
+                                        colors: matchingEvents
+                                            .map((event) => _eventColor(
+                                                event, palette.primary))
+                                            .toList(),
+                                      ),
                                     ),
                                 ],
                               ),
@@ -479,6 +487,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               const SizedBox(height: 12),
               if (selectedEvents.isEmpty)
                 Card(
+                  margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: Center(child: Text(_strings.calendarEmpty)),
@@ -487,14 +496,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
               else
                 ...selectedEvents.map(
                   (event) => Card(
+                    margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
-                      leading: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          color: _eventColor(event, palette.primary),
-                          shape: BoxShape.circle,
-                        ),
+                      leading: CircleAvatar(
+                        backgroundColor: _eventColor(event, palette.primary)
+                            .withValues(alpha: .16),
+                        foregroundColor: palette.text,
+                        child: const Icon(Icons.event_outlined, size: 20),
                       ),
                       title: Text(event.title),
                       subtitle: Text(_buildSubtitle(event)),
@@ -685,6 +693,7 @@ class _EventMarkerRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         for (final color in visibleColors) ...[
           Container(

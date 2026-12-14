@@ -694,24 +694,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudNeedsHttps =>
-      'Account backup is available in the web app over HTTPS.';
+      'Account sign-in is available in the web app over HTTPS.';
 
   @override
   String get cloudIntro =>
-      'Back up merch, folders, personal events, and expenses across devices. Uploaded photo originals stay on this device.';
+      'Merch, folders, photos, personal events, and expenses are saved to your account automatically.';
 
   @override
   String get cloudQuotaTitle => 'Free storage limit reached';
 
   @override
   String get cloudQuotaBody =>
-      'The 256 KiB limit per account prevents saving. Your device data and previous backup are unchanged.';
+      'This account has reached its 256 KiB limit. The most recently saved records have been restored.';
 
   @override
   String get cloudConflictTitle => 'Your backup changed on another device';
 
   @override
-  String get cloudConflictBody => 'Check the latest backup and try again.';
+  String get cloudConflictBody =>
+      'Open Account in Settings to reload the latest records.';
 
   @override
   String get cloudConnectionError => 'Could not connect to the cloud';
@@ -731,8 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudGoogleUnavailable => 'Currently unavailable';
 
   @override
-  String get cloudGoogleAlternative =>
-      'You can use account backup with Kakao sign-in.';
+  String get cloudGoogleAlternative => 'You can sign in with Kakao instead.';
 
   @override
   String get cloudSavePrompt => 'Save to the cloud?';
@@ -1007,4 +1007,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeOpenStats => 'Collection stats';
+
+  @override
+  String get informationNoticeCategory => 'Notices';
+
+  @override
+  String get informationSearchHint => 'Search hashtags or posts';
+
+  @override
+  String get informationSort => 'Sort';
+
+  @override
+  String get informationNewest => 'Newest first';
+
+  @override
+  String get informationOldest => 'Oldest first';
+
+  @override
+  String get informationWriteNotice => 'Write notice';
+
+  @override
+  String get informationEditNotice => 'Edit notice';
+
+  @override
+  String get informationPublish => 'Publish';
+
+  @override
+  String get informationNoticeTitle => 'Title';
+
+  @override
+  String get informationNoticeBody => 'Content';
+
+  @override
+  String get informationAttachPhoto => 'Attach photo';
+
+  @override
+  String get informationImageTooLarge => 'Choose a photo smaller than 2 MB.';
+
+  @override
+  String get informationImageError => 'Could not open the photo.';
+
+  @override
+  String get informationNoticeRequired => 'Enter a title and content.';
+
+  @override
+  String get informationPublishError =>
+      'Could not publish the notice. Check the administrator account and server connection.';
+
+  @override
+  String get folderPurchaseCost => 'Purchase costs';
+
+  @override
+  String get folderPurchaseEmpty => 'No purchases recorded this month.';
+
+  @override
+  String get folderPurchaseUndated => 'Purchase date missing';
+
+  @override
+  String get cloudAccountTitle => 'Account';
+
+  @override
+  String get cloudSyncSaving => 'Saving to your account…';
+
+  @override
+  String get cloudSyncReady =>
+      'Changes are automatically saved to this account.';
+
+  @override
+  String get cloudSyncPending =>
+      'Some changes are still unsaved. Check your connection and try again.';
+
+  @override
+  String get cloudReload => 'Reload saved records';
+
+  @override
+  String get cloudReloadWarning =>
+      'Discard unsaved changes here and reload the records from the server?';
 }

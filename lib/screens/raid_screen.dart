@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/deokive_header_title.dart';
+import '../widgets/deokive_section_tabs.dart';
 import 'calendar_screen.dart';
 import 'raid_map_screen.dart';
 
@@ -25,29 +26,28 @@ class _RaidScreenState extends State<RaidScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: deokiveAppBar(),
+      appBar: deokiveAppBar(screenTitle: strings.raidTab),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: SegmentedButton<_RaidView>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: DeokiveSectionTabs<_RaidView>(
+              tabs: [
+                (
                   value: _RaidView.calendar,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  label: Text(strings.calendar),
+                  icon: Icons.calendar_today_outlined,
+                  label: strings.calendar
                 ),
-                ButtonSegment(
+                (
                   value: _RaidView.map,
-                  icon: const Icon(Icons.map_outlined),
-                  label: Text(strings.mapTab),
+                  icon: Icons.map_outlined,
+                  label: strings.mapTab
                 ),
               ],
-              selected: {_view},
-              onSelectionChanged: (selection) => setState(() {
-                _view = selection.single;
+              selected: _view,
+              onSelected: (selection) => setState(() {
+                _view = selection;
                 if (_view == _RaidView.map) _mapOpened = true;
               }),
             ),

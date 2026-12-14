@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../data/board_posts.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/goods_item.dart';
@@ -15,8 +16,10 @@ import '../widgets/deokive_header_title.dart';
 import '../widgets/home_collection.dart';
 import 'avatar_editor_screen.dart';
 import 'badge_screen.dart';
+import 'board_screen.dart';
 import 'catalog_database_screen.dart';
 import 'goods_detail_screen.dart';
+import 'raid_screen.dart';
 import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -28,6 +31,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _editing = false;
+  final _banners = PageController(viewportFraction: .93);
+  int _bannerIndex = 0;
+
+  @override
+  void dispose() {
+    _banners.dispose();
+    super.dispose();
+  }
 
   void _open(Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -92,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ]),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 22),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           HomeProfileCard(
             app: app,
@@ -147,6 +158,86 @@ class _HomeScreenState extends State<HomeScreen> {
               }
             },
           ),
+          const SizedBox(height: 24),
+          Text(l.homeSectionBanner,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 114,
+            child: PageView(
+              controller: _banners,
+              onPageChanged: (index) => setState(() => _bannerIndex = index),
+              children: [
+                _HomeShortcut(
+                  title: l.homeCustomizeProfile,
+                  icon: Icons.auto_awesome_rounded,
+                  onTap: () =>
+                      _homeSheet<void>(context, const _ProfileStyles()),
+                ),
+                _HomeShortcut(
+                  title: l.informationBoard,
+                  icon: Icons.article_outlined,
+                  onTap: () => _open(const InformationScreen()),
+                ),
+                _HomeShortcut(
+                  title: l.raidTab,
+                  icon: Icons.explore_outlined,
+                  onTap: () => _open(const RaidScreen()),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var index = 0; index < 3; index++)
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context)
+                      .tabLabel(tabIndex: index + 1, tabCount: 3),
+                  onPressed: () => _banners.animateToPage(index,
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut),
+                  icon: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: _bannerIndex == index ? 18 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: _bannerIndex == index
+                          ? p.primary
+                          : p.text.withValues(alpha: .2),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          Text(l.homeSectionNews,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          _HomeShortcut(
+            title: l.homeSectionNotice,
+            icon: Icons.campaign_outlined,
+            onTap: () => _open(
+                const InformationScreen(initialCategory: BoardPostTag.notice)),
+          ),
+          const SizedBox(height: 8),
+          _HomeShortcut(
+            title: l.homeSectionGoodsNews,
+            icon: Icons.newspaper_outlined,
+            onTap: () => _open(const InformationScreen()),
+          ),
+          const SizedBox(height: 8),
+          _HomeShortcut(
+            title: l.homeSectionEvent,
+            icon: Icons.event_note_outlined,
+            onTap: () => _open(const RaidScreen()),
+          ),
           const SizedBox(height: 16),
           _CatalogPanel(onOpen: () => _open(const CatalogDatabaseScreen())),
           const SizedBox(height: 8),
@@ -168,6 +259,45 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HomeShortcut extends StatelessWidget {
+  const _HomeShortcut(
+      {required this.title, required this.icon, required this.onTap});
+
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = homePalette(context);
+    return HomeTap(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(13),
+        decoration: BoxDecoration(
+          color: p.softSurface,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+                backgroundColor: p.background,
+                foregroundColor: p.text,
+                child: Icon(icon)),
+            const SizedBox(width: 10),
+            Expanded(
+                child: Text(title,
+                    style:
+                        TextStyle(color: p.text, fontWeight: FontWeight.w800))),
+            Icon(Icons.chevron_right_rounded,
+                color: p.text.withValues(alpha: .55)),
+          ],
+        ),
       ),
     );
   }

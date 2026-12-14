@@ -680,22 +680,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudSignOut => '退出云端账户';
 
   @override
-  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以使用账户备份。';
+  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以登录账户。';
 
   @override
-  String get cloudIntro => '备份周边、文件夹、个人日程与支出记录并在其他设备恢复。上传的照片原件保存在本设备。';
+  String get cloudIntro => '周边、文件夹、照片、个人日程和支出记录会自动保存到你的账户。';
 
   @override
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '超过每个账户 256 KiB 的上限。设备数据和之前的备份保持不变。';
+  String get cloudQuotaBody => '此账号已达到 256 KiB 的容量上限，已恢复上次保存的记录。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
 
   @override
-  String get cloudConflictBody => '请确认最新备份后重试。';
+  String get cloudConflictBody => '请在设置的账户菜单中重新加载最新记录。';
 
   @override
   String get cloudConnectionError => '无法连接云端';
@@ -713,7 +713,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudGoogleUnavailable => '暂不支持';
 
   @override
-  String get cloudGoogleAlternative => '可使用 Kakao 登录进行账户备份。';
+  String get cloudGoogleAlternative => '你可以使用 Kakao 登录。';
 
   @override
   String get cloudSavePrompt => '保存到云端吗？';
@@ -981,6 +981,78 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeOpenStats => '查看收藏统计';
+
+  @override
+  String get informationNoticeCategory => '公告';
+
+  @override
+  String get informationSearchHint => '搜索话题标签或帖子';
+
+  @override
+  String get informationSort => '排序';
+
+  @override
+  String get informationNewest => '最新优先';
+
+  @override
+  String get informationOldest => '最早优先';
+
+  @override
+  String get informationWriteNotice => '发布公告';
+
+  @override
+  String get informationEditNotice => '编辑公告';
+
+  @override
+  String get informationPublish => '发布';
+
+  @override
+  String get informationNoticeTitle => '标题';
+
+  @override
+  String get informationNoticeBody => '正文';
+
+  @override
+  String get informationAttachPhoto => '添加照片';
+
+  @override
+  String get informationImageTooLarge => '请选择小于 2 MB 的照片。';
+
+  @override
+  String get informationImageError => '无法打开照片。';
+
+  @override
+  String get informationNoticeRequired => '请输入标题和正文。';
+
+  @override
+  String get informationPublishError => '无法发布公告，请检查管理员账号和服务器连接。';
+
+  @override
+  String get folderPurchaseCost => '购买费用';
+
+  @override
+  String get folderPurchaseEmpty => '本月没有购买记录。';
+
+  @override
+  String get folderPurchaseUndated => '购买日期未填写';
+
+  @override
+  String get cloudAccountTitle => '账号';
+
+  @override
+  String get cloudSyncSaving => '正在保存到账号…';
+
+  @override
+  String get cloudSyncReady => '所有更改将自动保存到此账号。';
+
+  @override
+  String get cloudSyncPending => '有些更改尚未保存，请检查连接后重试。';
+
+  @override
+  String get cloudReload => '重新加载已保存的记录';
+
+  @override
+  String get cloudReloadWarning => '要放弃未保存的更改并从服务器重新加载记录吗？';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1659,22 +1731,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudSignOut => '退出云端账户';
 
   @override
-  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以使用账户备份。';
+  String get cloudNeedsHttps => '请通过 HTTPS 打开网页应用以登录账户。';
 
   @override
-  String get cloudIntro => '备份周边、文件夹、个人日程与支出记录并在其他设备恢复。上传的照片原件保存在本设备。';
+  String get cloudIntro => '周边、文件夹、照片、个人日程和支出记录会自动保存到你的账户。';
 
   @override
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '超过每个账户 256 KiB 的上限。设备数据和之前的备份保持不变。';
+  String get cloudQuotaBody => '此账号已达到 256 KiB 的容量上限，已恢复上次保存的记录。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
 
   @override
-  String get cloudConflictBody => '请确认最新备份后重试。';
+  String get cloudConflictBody => '请在设置的账户菜单中重新加载最新记录。';
 
   @override
   String get cloudConnectionError => '无法连接云端';
@@ -1692,7 +1764,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudGoogleUnavailable => '暂不支持';
 
   @override
-  String get cloudGoogleAlternative => '可使用 Kakao 登录进行账户备份。';
+  String get cloudGoogleAlternative => '你可以使用 Kakao 登录。';
 
   @override
   String get cloudSavePrompt => '保存到云端吗？';
@@ -1960,6 +2032,78 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get homeOpenStats => '查看收藏统计';
+
+  @override
+  String get informationNoticeCategory => '公告';
+
+  @override
+  String get informationSearchHint => '搜索话题标签或帖子';
+
+  @override
+  String get informationSort => '排序';
+
+  @override
+  String get informationNewest => '最新优先';
+
+  @override
+  String get informationOldest => '最早优先';
+
+  @override
+  String get informationWriteNotice => '发布公告';
+
+  @override
+  String get informationEditNotice => '编辑公告';
+
+  @override
+  String get informationPublish => '发布';
+
+  @override
+  String get informationNoticeTitle => '标题';
+
+  @override
+  String get informationNoticeBody => '正文';
+
+  @override
+  String get informationAttachPhoto => '添加照片';
+
+  @override
+  String get informationImageTooLarge => '请选择小于 2 MB 的照片。';
+
+  @override
+  String get informationImageError => '无法打开照片。';
+
+  @override
+  String get informationNoticeRequired => '请输入标题和正文。';
+
+  @override
+  String get informationPublishError => '无法发布公告，请检查管理员账号和服务器连接。';
+
+  @override
+  String get folderPurchaseCost => '购买费用';
+
+  @override
+  String get folderPurchaseEmpty => '本月没有购买记录。';
+
+  @override
+  String get folderPurchaseUndated => '购买日期未填写';
+
+  @override
+  String get cloudAccountTitle => '账号';
+
+  @override
+  String get cloudSyncSaving => '正在保存到账号…';
+
+  @override
+  String get cloudSyncReady => '所有更改将自动保存到此账号。';
+
+  @override
+  String get cloudSyncPending => '有些更改尚未保存，请检查连接后重试。';
+
+  @override
+  String get cloudReload => '重新加载已保存的记录';
+
+  @override
+  String get cloudReloadWarning => '要放弃未保存的更改并从服务器重新加载记录吗？';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2638,22 +2782,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudSignOut => '登出雲端帳戶';
 
   @override
-  String get cloudNeedsHttps => '請透過 HTTPS 開啟網頁應用程式以使用帳戶備份。';
+  String get cloudNeedsHttps => '請透過 HTTPS 開啟網頁應用程式以登入帳戶。';
 
   @override
-  String get cloudIntro => '備份周邊、資料夾、個人行程與支出紀錄並在其他裝置還原。上傳的相片原始檔保存在此裝置。';
+  String get cloudIntro => '周邊、資料夾、相片、個人行程與支出紀錄會自動儲存到你的帳戶。';
 
   @override
   String get cloudQuotaTitle => '已達免費儲存上限';
 
   @override
-  String get cloudQuotaBody => '超過每個帳戶 256 KiB 的上限。裝置資料與先前的備份維持原樣。';
+  String get cloudQuotaBody => '此帳號已達 256 KiB 的容量上限，已恢復上次儲存的紀錄。';
 
   @override
   String get cloudConflictTitle => '其他裝置已更新備份';
 
   @override
-  String get cloudConflictBody => '請確認最新備份後重試。';
+  String get cloudConflictBody => '請在設定的帳戶選單中重新載入最新紀錄。';
 
   @override
   String get cloudConnectionError => '無法連接雲端';
@@ -2671,7 +2815,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudGoogleUnavailable => '目前不支援';
 
   @override
-  String get cloudGoogleAlternative => '可使用 Kakao 登入進行帳戶備份。';
+  String get cloudGoogleAlternative => '你可以使用 Kakao 登入。';
 
   @override
   String get cloudSavePrompt => '儲存到雲端嗎？';
@@ -2939,4 +3083,76 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeOpenStats => '查看收藏統計';
+
+  @override
+  String get informationNoticeCategory => '公告';
+
+  @override
+  String get informationSearchHint => '搜尋主題標籤或貼文';
+
+  @override
+  String get informationSort => '排序';
+
+  @override
+  String get informationNewest => '最新優先';
+
+  @override
+  String get informationOldest => '最早優先';
+
+  @override
+  String get informationWriteNotice => '撰寫公告';
+
+  @override
+  String get informationEditNotice => '編輯公告';
+
+  @override
+  String get informationPublish => '發布';
+
+  @override
+  String get informationNoticeTitle => '標題';
+
+  @override
+  String get informationNoticeBody => '內文';
+
+  @override
+  String get informationAttachPhoto => '附上照片';
+
+  @override
+  String get informationImageTooLarge => '請選擇 2 MB 以下的照片。';
+
+  @override
+  String get informationImageError => '無法開啟照片。';
+
+  @override
+  String get informationNoticeRequired => '請輸入標題及內文。';
+
+  @override
+  String get informationPublishError => '無法發布公告，請檢查管理員帳號與伺服器連線。';
+
+  @override
+  String get folderPurchaseCost => '購買費用';
+
+  @override
+  String get folderPurchaseEmpty => '本月沒有購買紀錄。';
+
+  @override
+  String get folderPurchaseUndated => '購買日期未填寫';
+
+  @override
+  String get cloudAccountTitle => '帳號';
+
+  @override
+  String get cloudSyncSaving => '正在儲存至帳號…';
+
+  @override
+  String get cloudSyncReady => '所有變更將自動儲存到此帳號。';
+
+  @override
+  String get cloudSyncPending => '有些變更尚未儲存，請檢查連線後再試一次。';
+
+  @override
+  String get cloudReload => '重新載入已儲存的紀錄';
+
+  @override
+  String get cloudReloadWarning => '要捨棄未儲存的變更並從伺服器重新載入紀錄嗎？';
 }

@@ -5,8 +5,9 @@ import 'package:provider/provider.dart';
 import '../l10n/app_strings.dart';
 import '../models/goods_item.dart';
 import '../state/app_state.dart';
-import 'goods_detail_screen.dart';
+import '../theme/deokive_palette.dart';
 import '../widgets/deokive_header_title.dart';
+import 'goods_detail_screen.dart';
 
 Iterable<GoodsItem> folderPurchases(AppState app, String? folderId) {
   final folderIds = {if (folderId != null) folderId};
@@ -55,6 +56,10 @@ class _LedgerScreenState extends State<LedgerScreen> {
     final app = context.watch<AppState>();
     final l = AppStrings.translations(context);
     final dates = MaterialLocalizations.of(context);
+    final theme = Theme.of(context);
+    final palette = theme.extension<DeokivePalette>();
+    final primary = palette?.primary ?? theme.colorScheme.primary;
+    final surface = palette?.softSurface ?? theme.colorScheme.surfaceContainer;
     final purchases = folderPurchases(app, widget.folderId).toList();
     final dated = purchases.where((item) => item.purchaseDate != null).toList()
       ..sort((a, b) => b.purchaseDate!.compareTo(a.purchaseDate!));
@@ -76,73 +81,101 @@ class _LedgerScreenState extends State<LedgerScreen> {
       final number = NumberFormat.decimalPattern(
           Localizations.localeOf(context).toString());
       return ListTile(
-        leading: const Icon(Icons.shopping_bag_outlined),
+        leading: CircleAvatar(
+          backgroundColor: primary.withValues(alpha: .14),
+          foregroundColor: theme.colorScheme.onSurface,
+          child: const Icon(Icons.shopping_bag_outlined, size: 20),
+        ),
         title: Text(item.name),
         trailing: Text(
-            '${currency.symbol}${number.format(item.paidPrice! * item.quantity)}'),
+            '${currency.symbol}${number.format(item.paidPrice! * item.quantity)}',
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => GoodsDetailScreen(item: item),
         )),
       );
     }
 
-    Widget dayHeader(String title, Iterable<GoodsItem> items) => ListTile(
-          title: Text(title, style: Theme.of(context).textTheme.titleSmall),
-          trailing: Text(folderPurchaseTotal(app, items)),
+    Widget dayCard(String title, Iterable<GoodsItem> items) => Card(
+          clipBehavior: Clip.antiAlias,
+          margin: const EdgeInsets.only(bottom: 10),
+          child: Column(
+            children: [
+              ListTile(
+                tileColor: surface,
+                title: Text(title,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+                trailing: Text(folderPurchaseTotal(app, items),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+              ),
+              for (final item in items) ...[
+                const Divider(height: 1, indent: 14, endIndent: 14),
+                historyRow(item),
+              ],
+            ],
+          ),
         );
 
     return Scaffold(
       appBar: deokiveAppBar(screenTitle: folder?.name ?? l.ledgerTab),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           if (folder != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(folder.name,
-                  style: Theme.of(context).textTheme.titleMedium),
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800)),
             ),
-          Row(
-            children: [
-              IconButton(
-                tooltip: dates.previousMonthTooltip,
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => setState(() =>
-                    _selectedMonth = DateTime(month.year, month.month - 1)),
-              ),
-              Expanded(
-                child: Text(dates.formatMonthYear(month),
-                    textAlign: TextAlign.center),
-              ),
-              IconButton(
-                tooltip: dates.nextMonthTooltip,
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => setState(() =>
-                    _selectedMonth = DateTime(month.year, month.month + 1)),
-              ),
-            ],
-          ),
           Card(
-            child: ListTile(
-              title: Text(l.folderPurchaseCost),
-              trailing: Text(folderPurchaseTotal(
-                  app, days.values.expand((items) => items))),
-            ),
+            margin: const EdgeInsets.only(bottom: 12),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: dates.previousMonthTooltip,
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: () => setState(() =>
+                        _selectedMonth = DateTime(month.year, month.month - 1)),
+                  ),
+                  Expanded(
+                    child: Text(dates.formatMonthYear(month),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                  ),
+                  IconButton(
+                    tooltip: dates.nextMonthTooltip,
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => setState(() =>
+                        _selectedMonth = DateTime(month.year, month.month + 1)),
+                  ),
+                ],
+              ),
+              ListTile(
+                tileColor: surface,
+                title: Text(l.folderPurchaseCost),
+                trailing: Text(
+                    folderPurchaseTotal(
+                        app, days.values.expand((items) => items)),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w900)),
+              ),
+            ]),
           ),
           if (days.isEmpty)
             Padding(
               padding: const EdgeInsets.all(20),
               child: Text(l.folderPurchaseEmpty, textAlign: TextAlign.center),
             ),
-          for (final entry in days.entries) ...[
-            dayHeader(dates.formatFullDate(entry.key), entry.value),
-            for (final item in entry.value) historyRow(item),
-            const Divider(),
-          ],
-          if (undated.isNotEmpty) ...[
-            dayHeader(l.folderPurchaseUndated, undated),
-            for (final item in undated) historyRow(item),
-          ],
+          for (final entry in days.entries)
+            dayCard(dates.formatFullDate(entry.key), entry.value),
+          if (undated.isNotEmpty) dayCard(l.folderPurchaseUndated, undated),
         ],
       ),
     );

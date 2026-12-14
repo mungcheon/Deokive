@@ -682,24 +682,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudSignOut => '클라우드 계정 로그아웃';
 
   @override
-  String get cloudNeedsHttps => '계정 백업은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.';
+  String get cloudNeedsHttps => '계정 로그인은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.';
 
   @override
-  String get cloudIntro =>
-      '굿즈, 폴더, 개인 일정, 가계부 기록을 계정에 저장하고 다른 기기에서 불러올 수 있어요. 직접 올린 사진 원본은 기기에 저장돼요.';
+  String get cloudIntro => '굿즈, 폴더, 사진, 개인 일정과 가계부가 계정에 자동으로 저장돼요.';
 
   @override
   String get cloudQuotaTitle => '무료 저장 한도를 모두 사용했어요';
 
   @override
   String get cloudQuotaBody =>
-      '계정당 256 KiB를 초과해 클라우드에 더 저장할 수 없어요. 기기의 데이터와 이전 클라우드 백업은 그대로예요.';
+      '계정당 256 KiB 한도를 다 써서 추가 변경을 저장할 수 없어요. 마지막으로 저장한 계정 기록을 보여드려요.';
 
   @override
   String get cloudConflictTitle => '다른 기기에서 백업이 바뀌었어요';
 
   @override
-  String get cloudConflictBody => '다른 기기의 최신 백업을 확인한 뒤 다시 시도해 주세요.';
+  String get cloudConflictBody => '설정의 계정 메뉴에서 최신 기록을 다시 불러올 수 있어요.';
 
   @override
   String get cloudConnectionError => '클라우드에 연결할 수 없어요';
@@ -717,7 +716,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudGoogleUnavailable => '지금은 지원이 안됩니다';
 
   @override
-  String get cloudGoogleAlternative => '카카오 로그인으로 계정 백업을 이용할 수 있어요.';
+  String get cloudGoogleAlternative => '카카오로 로그인해 주세요.';
 
   @override
   String get cloudSavePrompt => '클라우드에 저장할까요?';
@@ -987,4 +986,77 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeOpenStats => '수집 통계 보기';
+
+  @override
+  String get informationNoticeCategory => '공지';
+
+  @override
+  String get informationSearchHint => '해시태그 또는 게시글 검색';
+
+  @override
+  String get informationSort => '정렬';
+
+  @override
+  String get informationNewest => '최신순';
+
+  @override
+  String get informationOldest => '오래된 순';
+
+  @override
+  String get informationWriteNotice => '공지 작성';
+
+  @override
+  String get informationEditNotice => '공지 수정';
+
+  @override
+  String get informationPublish => '발행';
+
+  @override
+  String get informationNoticeTitle => '제목';
+
+  @override
+  String get informationNoticeBody => '본문';
+
+  @override
+  String get informationAttachPhoto => '사진 첨부';
+
+  @override
+  String get informationImageTooLarge => '사진은 2MB 이하로 첨부해 주세요.';
+
+  @override
+  String get informationImageError => '사진을 불러올 수 없어요.';
+
+  @override
+  String get informationNoticeRequired => '제목과 본문을 입력해 주세요.';
+
+  @override
+  String get informationPublishError =>
+      '공지를 발행할 수 없어요. 관리자 계정과 서버 연결을 확인해 주세요.';
+
+  @override
+  String get folderPurchaseCost => '구매 비용';
+
+  @override
+  String get folderPurchaseEmpty => '이 달에 기록한 구매가 없어요.';
+
+  @override
+  String get folderPurchaseUndated => '구매일 미입력';
+
+  @override
+  String get cloudAccountTitle => '계정';
+
+  @override
+  String get cloudSyncSaving => '계정에 저장하는 중…';
+
+  @override
+  String get cloudSyncReady => '변경 사항은 이 계정에 자동 저장됩니다.';
+
+  @override
+  String get cloudSyncPending => '아직 계정에 저장되지 않은 변경이 있어요. 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get cloudReload => '서버 기록 다시 불러오기';
+
+  @override
+  String get cloudReloadWarning => '이 화면의 저장되지 않은 변경을 버리고 서버의 기록을 불러올까요?';
 }

@@ -1433,13 +1433,13 @@ abstract class AppLocalizations {
   /// No description provided for @cloudNeedsHttps.
   ///
   /// In ko, this message translates to:
-  /// **'계정 백업은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.'**
+  /// **'계정 로그인은 HTTPS로 열린 웹 앱에서 사용할 수 있어요.'**
   String get cloudNeedsHttps;
 
   /// No description provided for @cloudIntro.
   ///
   /// In ko, this message translates to:
-  /// **'굿즈, 폴더, 개인 일정, 가계부 기록을 계정에 저장하고 다른 기기에서 불러올 수 있어요. 직접 올린 사진 원본은 기기에 저장돼요.'**
+  /// **'굿즈, 폴더, 사진, 개인 일정과 가계부가 계정에 자동으로 저장돼요.'**
   String get cloudIntro;
 
   /// No description provided for @cloudQuotaTitle.
@@ -1451,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudQuotaBody.
   ///
   /// In ko, this message translates to:
-  /// **'계정당 256 KiB를 초과해 클라우드에 더 저장할 수 없어요. 기기의 데이터와 이전 클라우드 백업은 그대로예요.'**
+  /// **'계정당 256 KiB 한도를 다 써서 추가 변경을 저장할 수 없어요. 마지막으로 저장한 계정 기록을 보여드려요.'**
   String get cloudQuotaBody;
 
   /// No description provided for @cloudConflictTitle.
@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudConflictBody.
   ///
   /// In ko, this message translates to:
-  /// **'다른 기기의 최신 백업을 확인한 뒤 다시 시도해 주세요.'**
+  /// **'설정의 계정 메뉴에서 최신 기록을 다시 불러올 수 있어요.'**
   String get cloudConflictBody;
 
   /// No description provided for @cloudConnectionError.
@@ -1499,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudGoogleAlternative.
   ///
   /// In ko, this message translates to:
-  /// **'카카오 로그인으로 계정 백업을 이용할 수 있어요.'**
+  /// **'카카오로 로그인해 주세요.'**
   String get cloudGoogleAlternative;
 
   /// No description provided for @cloudSavePrompt.
@@ -2023,6 +2023,150 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'수집 통계 보기'**
   String get homeOpenStats;
+
+  /// No description provided for @informationNoticeCategory.
+  ///
+  /// In ko, this message translates to:
+  /// **'공지'**
+  String get informationNoticeCategory;
+
+  /// No description provided for @informationSearchHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'해시태그 또는 게시글 검색'**
+  String get informationSearchHint;
+
+  /// No description provided for @informationSort.
+  ///
+  /// In ko, this message translates to:
+  /// **'정렬'**
+  String get informationSort;
+
+  /// No description provided for @informationNewest.
+  ///
+  /// In ko, this message translates to:
+  /// **'최신순'**
+  String get informationNewest;
+
+  /// No description provided for @informationOldest.
+  ///
+  /// In ko, this message translates to:
+  /// **'오래된 순'**
+  String get informationOldest;
+
+  /// No description provided for @informationWriteNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'공지 작성'**
+  String get informationWriteNotice;
+
+  /// No description provided for @informationEditNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'공지 수정'**
+  String get informationEditNotice;
+
+  /// No description provided for @informationPublish.
+  ///
+  /// In ko, this message translates to:
+  /// **'발행'**
+  String get informationPublish;
+
+  /// No description provided for @informationNoticeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목'**
+  String get informationNoticeTitle;
+
+  /// No description provided for @informationNoticeBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'본문'**
+  String get informationNoticeBody;
+
+  /// No description provided for @informationAttachPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진 첨부'**
+  String get informationAttachPhoto;
+
+  /// No description provided for @informationImageTooLarge.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진은 2MB 이하로 첨부해 주세요.'**
+  String get informationImageTooLarge;
+
+  /// No description provided for @informationImageError.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 불러올 수 없어요.'**
+  String get informationImageError;
+
+  /// No description provided for @informationNoticeRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목과 본문을 입력해 주세요.'**
+  String get informationNoticeRequired;
+
+  /// No description provided for @informationPublishError.
+  ///
+  /// In ko, this message translates to:
+  /// **'공지를 발행할 수 없어요. 관리자 계정과 서버 연결을 확인해 주세요.'**
+  String get informationPublishError;
+
+  /// No description provided for @folderPurchaseCost.
+  ///
+  /// In ko, this message translates to:
+  /// **'구매 비용'**
+  String get folderPurchaseCost;
+
+  /// No description provided for @folderPurchaseEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 달에 기록한 구매가 없어요.'**
+  String get folderPurchaseEmpty;
+
+  /// No description provided for @folderPurchaseUndated.
+  ///
+  /// In ko, this message translates to:
+  /// **'구매일 미입력'**
+  String get folderPurchaseUndated;
+
+  /// No description provided for @cloudAccountTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정'**
+  String get cloudAccountTitle;
+
+  /// No description provided for @cloudSyncSaving.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정에 저장하는 중…'**
+  String get cloudSyncSaving;
+
+  /// No description provided for @cloudSyncReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'변경 사항은 이 계정에 자동 저장됩니다.'**
+  String get cloudSyncReady;
+
+  /// No description provided for @cloudSyncPending.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 계정에 저장되지 않은 변경이 있어요. 연결을 확인하고 다시 시도해 주세요.'**
+  String get cloudSyncPending;
+
+  /// No description provided for @cloudReload.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버 기록 다시 불러오기'**
+  String get cloudReload;
+
+  /// No description provided for @cloudReloadWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 화면의 저장되지 않은 변경을 버리고 서버의 기록을 불러올까요?'**
+  String get cloudReloadWarning;
 }
 
 class _AppLocalizationsDelegate

@@ -8,7 +8,9 @@ import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../state/app_state.dart';
+import '../theme/deokive_palette.dart';
 import '../widgets/deokive_header_title.dart';
+import '../widgets/deokive_section_tabs.dart';
 import 'board_post_editor_screen.dart';
 
 String? _topicName(AppLocalizations l, InformationGenre? genre) =>
@@ -35,7 +37,10 @@ String _tagKey(String value) =>
     value.toLowerCase().replaceAll(RegExp(r'[#_\s-]'), '');
 
 class InformationScreen extends StatefulWidget {
-  const InformationScreen({super.key});
+  const InformationScreen(
+      {super.key, this.initialCategory = BoardPostTag.info});
+
+  final BoardPostTag initialCategory;
 
   @override
   State<InformationScreen> createState() => _InformationScreenState();
@@ -43,7 +48,7 @@ class InformationScreen extends StatefulWidget {
 
 class _InformationScreenState extends State<InformationScreen> {
   final _search = TextEditingController();
-  BoardPostTag _category = BoardPostTag.info;
+  late BoardPostTag _category = widget.initialCategory;
   bool _savedOnly = false;
   bool _newestFirst = true;
 
@@ -104,6 +109,9 @@ class _InformationScreenState extends State<InformationScreen> {
   Widget build(BuildContext context) {
     final l = AppStrings.translations(context);
     final app = context.watch<AppState>();
+    final theme = Theme.of(context);
+    final primary =
+        theme.extension<DeokivePalette>()?.primary ?? theme.colorScheme.primary;
     final posts = app.informationPosts
         .where((post) => post.tag == _category)
         .where((post) => !_savedOnly || app.isPostBookmarked(post.id))
@@ -115,73 +123,94 @@ class _InformationScreenState extends State<InformationScreen> {
         return dateOrder == 0 ? a.id.compareTo(b.id) : dateOrder;
       });
     return Scaffold(
-      appBar: deokiveAppBar(actions: [
-        IconButton(
-          tooltip: l.informationArchive,
-          isSelected: _savedOnly,
-          icon: const Icon(Icons.bookmark_border_rounded),
-          selectedIcon: const Icon(Icons.bookmark_rounded),
-          onPressed: () => setState(() => _savedOnly = !_savedOnly),
-        ),
-        if (app.canPublishNotice && _category == BoardPostTag.notice)
-          IconButton(
-            tooltip: l.informationWriteNotice,
-            icon: const Icon(Icons.edit_note_rounded),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const BoardPostEditorScreen(),
-            )),
-          ),
-      ]),
+      appBar: deokiveAppBar(screenTitle: l.informationTab),
+      floatingActionButton: app.canPublishNotice &&
+              !_savedOnly &&
+              _category == BoardPostTag.notice
+          ? FloatingActionButton(
+              elevation: 0,
+              tooltip: l.informationWriteNotice,
+              backgroundColor: primary.withValues(alpha: .78),
+              foregroundColor: theme.colorScheme.onPrimary,
+              shape: const CircleBorder(),
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const BoardPostEditorScreen(),
+              )),
+              child: const Icon(Icons.edit_outlined),
+            )
+          : null,
       body: SafeArea(
         top: false,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<BoardPostTag>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                        value: BoardPostTag.notice,
-                        label: Text(l.informationNoticeCategory)),
-                    ButtonSegment(
-                        value: BoardPostTag.info,
-                        label: Text(l.informationTab)),
-                  ],
-                  selected: {_category},
-                  onSelectionChanged: (selected) => setState(() {
-                    _category = selected.single;
-                    _search.clear();
-                  }),
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: DeokiveSectionTabs<bool>(
+                selected: _savedOnly,
+                onSelected: (saved) => setState(() => _savedOnly = saved),
+                tabs: [
+                  (
+                    value: false,
+                    label: l.informationBoard,
+                    icon: Icons.forum_outlined
+                  ),
+                  (
+                    value: true,
+                    label: l.informationArchive,
+                    icon: Icons.bookmark_outline_rounded
+                  ),
+                ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 6, 6),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  isDense: true,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: l.informationSearchHint,
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .deleteButtonTooltip,
+                          icon: const Icon(Icons.clear_rounded),
+                          onPressed: () => setState(_search.clear),
+                        ),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 10, 4),
               child: Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _search,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        isDense: true,
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        hintText: l.informationSearchHint,
-                        suffixIcon: _search.text.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: MaterialLocalizations.of(context)
-                                    .deleteButtonTooltip,
-                                icon: const Icon(Icons.clear_rounded),
-                                onPressed: () => setState(_search.clear),
-                              ),
-                      ),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
+                      child: Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final tag in [
+                        BoardPostTag.notice,
+                        BoardPostTag.info
+                      ])
+                        ChoiceChip(
+                          label: Text(tag == BoardPostTag.notice
+                              ? l.informationNoticeCategory
+                              : l.informationTab),
+                          showCheckmark: false,
+                          selected: _category == tag,
+                          selectedColor: primary.withValues(alpha: .20),
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) => setState(() {
+                            _category = tag;
+                            _search.clear();
+                          }),
+                        ),
+                    ],
+                  )),
                   PopupMenuButton<bool>(
                     tooltip: l.informationSort,
                     icon: const Icon(Icons.sort_rounded),
@@ -204,7 +233,7 @@ class _InformationScreenState extends State<InformationScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                   itemCount: posts.isEmpty ? 1 : posts.length,
                   itemBuilder: (context, index) {
                     if (posts.isEmpty) {
@@ -223,43 +252,81 @@ class _InformationScreenState extends State<InformationScreen> {
                     final summary = translation?.summary ?? post.summary;
                     final tags = _tagsFor(post, l);
                     return Card(
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side:
+                            BorderSide(color: theme.colorScheme.outlineVariant),
+                      ),
                       clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ListTile(
-                            onTap: () => _openPost(post),
-                            title: Text(translation?.title ?? post.title),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _PostDate(post),
-                                if (summary.isNotEmpty)
-                                  Text(summary,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis),
-                              ],
-                            ),
-                            trailing: _Bookmark(post: post),
-                          ),
-                          if (_PostPhoto.hasImage(post))
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: InkWell(
-                                    onTap: () => _openPost(post),
+                      child: InkWell(
+                        onTap: () => _openPost(post),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_PostPhoto.hasImage(post)) ...[
+                                SizedBox.square(
+                                  dimension: 60,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
                                     child:
-                                        _PostPhoto(post: post, preview: true)),
-                              ),
-                            ),
-                          if (tags.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                              child: _PostTags(tags: tags, onTag: _selectTag),
-                            ),
-                        ],
+                                        _PostPhoto(post: post, preview: true),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                              Expanded(
+                                  child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: post.tag.color
+                                              .withValues(alpha: .16),
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                            post.tag == BoardPostTag.notice
+                                                ? l.informationNoticeCategory
+                                                : l.informationTab,
+                                            style: TextStyle(
+                                                color: post.tag.color,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w900)),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                          child: Text(
+                                              translation?.title ?? post.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  fontSize: 14.5,
+                                                  fontWeight:
+                                                      FontWeight.w800))),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  _PostDate(post),
+                                  if (summary.isNotEmpty)
+                                    Text(summary,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis),
+                                  if (tags.isNotEmpty)
+                                    _PostTags(tags: tags, onTag: _selectTag),
+                                ],
+                              )),
+                              _Bookmark(post: post),
+                            ],
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -319,7 +386,7 @@ class _PostPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uri = publicInformationImage(post.imageUrl);
-    final height = preview ? 150.0 : 420.0;
+    final height = preview ? 60.0 : 420.0;
     final fit = preview ? BoxFit.cover : BoxFit.contain;
     Widget unavailable(BuildContext context, Object error, StackTrace? stack) =>
         const SizedBox.shrink();

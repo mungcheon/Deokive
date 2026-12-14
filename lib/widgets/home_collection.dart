@@ -174,53 +174,69 @@ class HomeProfileCard extends StatelessWidget {
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: p.softSurface,
-        gradient: decoration,
-        borderRadius: BorderRadius.circular(22),
+        gradient: decoration ??
+            LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [p.background, p.softSurface],
+            ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: p.primary.withValues(alpha: .42)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Stack(
-              alignment: Alignment.topCenter,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                HomeTap(
-                    onTap: onAvatar,
-                    spring: onCustomize == null,
-                    child: _Avatar(app: app)),
-                if (onCustomize != null)
-                  PositionedDirectional(
-                    top: 0,
-                    end: 0,
-                    child: Tooltip(
-                      message: l.homeCustomizeProfile,
-                      child: HomeTap(
-                        onTap: onCustomize,
-                        spring: false,
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child:
+                Flexible(
+                  flex: 6,
+                  child: HomeTap(onTap: onAvatar, child: _Avatar(app: app)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ProfilePill(
+                        label:
+                            'Lv.${metrics.formatDecimal(app.totalUnlockedBadgeLevel)}',
+                        icon: Icons.workspace_premium_outlined,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(app.currentDisplayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                              color: p.text, fontWeight: FontWeight.w800)),
+                      if (app.tag.isNotEmpty && app.tag != '@guest')
+                        Text(app.tag,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: p.text.withValues(alpha: .55))),
+                      if (genre != null) ...[
+                        const SizedBox(height: 6),
+                        _ProfilePill(
+                            label: genre!, icon: Icons.favorite_border_rounded),
+                      ],
+                      if (onCustomize != null)
+                        IconButton(
+                          tooltip: l.homeCustomizeProfile,
+                          onPressed: onCustomize,
+                          padding: EdgeInsets.zero,
+                          alignment: AlignmentDirectional.centerStart,
+                          icon:
                               Icon(Icons.tune_rounded, size: 20, color: p.text),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(app.currentDisplayName,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(color: p.text, fontWeight: FontWeight.w800)),
-            if (genre != null) ...[
-              const SizedBox(height: 6),
-              Center(
-                  child: _ProfilePill(
-                      label: genre!, icon: Icons.favorite_border_rounded)),
-            ],
             const SizedBox(height: 14),
             Container(
               decoration: BoxDecoration(
@@ -291,9 +307,7 @@ class HomeProfileCard extends StatelessWidget {
         ),
       ),
     );
-    return onCustomize == null
-        ? card
-        : HomeTap(onTap: onCustomize, child: card);
+    return card;
   }
 }
 
