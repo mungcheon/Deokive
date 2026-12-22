@@ -361,6 +361,8 @@ class SettingsScreen extends StatelessWidget {
                     _PaletteDot(color: spec.primary),
                     const SizedBox(width: 6),
                     _PaletteDot(color: spec.accent),
+                    const SizedBox(width: 6),
+                    _PaletteDot(color: spec.background),
                   ],
                 ),
                 title: Text(spec.label),
@@ -647,14 +649,24 @@ class SettingsScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.cloud_outlined),
-                    title: Text(
-                        AppStrings.translations(context).cloudAccountTitle),
+                    title: Text(appState.isDeviceGuest
+                        ? AppStrings.translations(context).login
+                        : AppStrings.translations(context).cloudAccountTitle),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const CloudArchiveScreen(),
-                      ),
-                    ),
+                    onTap: () async {
+                      if (appState.isDeviceGuest) {
+                        await appState.leaveDeviceGuest();
+                        if (context.mounted) {
+                          Navigator.of(context)
+                              .popUntil((route) => route.isFirst);
+                        }
+                      } else {
+                        await Navigator.of(context)
+                            .push(MaterialPageRoute<void>(
+                          builder: (_) => const CloudArchiveScreen(),
+                        ));
+                      }
+                    },
                   ),
                 ),
               const SizedBox(height: 16),
@@ -700,7 +712,17 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.palette_outlined),
                       title: const Text('팔레트'),
-                      subtitle: Text(selectedPaletteSpec.label),
+                      subtitle: Row(
+                        children: [
+                          _PaletteDot(color: selectedPaletteSpec.primary),
+                          const SizedBox(width: 6),
+                          _PaletteDot(color: selectedPaletteSpec.accent),
+                          const SizedBox(width: 6),
+                          _PaletteDot(color: selectedPaletteSpec.background),
+                          const SizedBox(width: 8),
+                          Flexible(child: Text(selectedPaletteSpec.label)),
+                        ],
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openPaletteSheet(context, appState),
                     ),
@@ -1009,6 +1031,7 @@ class _PaletteDot extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
     );
   }

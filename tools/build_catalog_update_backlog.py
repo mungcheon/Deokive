@@ -95,7 +95,7 @@ def _operator_next_actions(
                 "why": "source_url이 이미 있어 이미지 후보 검수가 가장 빠릅니다.",
                 "next_action": "open source_url, confirm the exact product image, then submit image updates",
                 "artifact": "server/catalog_update_backlog.md#image-evidence-split",
-                "intake_dir": "data/intake/image_updates/incoming",
+                "intake_dir": "_local/data/intake/image_updates/incoming",
                 "tool": "tools/import_agent_catalog_image_updates.py",
             }
         )
@@ -110,7 +110,7 @@ def _operator_next_actions(
                 "why": "출처가 없으면 사진 정확도 검수가 흔들립니다.",
                 "next_action": "find exact official source_url before choosing image_url",
                 "artifact": "server/catalog_source_discovery_queue.json",
-                "intake_dir": "data/intake/field_updates/incoming",
+                "intake_dir": "_local/data/intake/field_updates/incoming",
                 "tool": "tools/import_agent_catalog_field_updates.py",
             }
         )
@@ -125,7 +125,7 @@ def _operator_next_actions(
                 "why": "사용자가 요청한 단간론파/마녀 재판/애니메이션 굿즈 보강 범위입니다.",
                 "next_action": "work the animation priority queue by source_url first, image_url second",
                 "artifact": animation_priority.get("artifact") or "server/animation_enrichment_priority_queue.html",
-                "intake_dir": "data/intake/field_updates/incoming",
+                "intake_dir": "_local/data/intake/field_updates/incoming",
                 "tool": "tools/import_agent_catalog_field_updates.py",
             }
         )
@@ -140,7 +140,7 @@ def _operator_next_actions(
                 "why": "재발매/중복/캠페인 URL/비상 품목 분류를 분리해 역사 데이터 정확도를 올립니다.",
                 "next_action": "review campaign gaps, duplicate/reissue groups, and non-prize related items",
                 "artifact": ichiban_quality.get("artifact") or "server/ichiban_public_quality_queue.html",
-                "intake_dir": "data/intake/field_updates/incoming",
+                "intake_dir": "_local/data/intake/field_updates/incoming",
                 "tool": "tools/import_agent_catalog_field_updates.py",
             }
         )
@@ -155,7 +155,7 @@ def _operator_next_actions(
                 "why": "같은 스토어/카테고리/필드를 묶어 작은 배치로 안전하게 반영합니다.",
                 "next_action": "fill the first field update work pack with exact evidence",
                 "artifact": "server/catalog_update_backlog.md#field-update-work-packs",
-                "intake_dir": pack.get("intake_dir") or "data/intake/field_updates/incoming",
+                "intake_dir": pack.get("intake_dir") or "_local/data/intake/field_updates/incoming",
                 "tool": pack.get("import_tool") or "tools/import_agent_catalog_field_updates.py",
                 "workstream": pack.get("workstream"),
                 "source_store": pack.get("source_store"),
@@ -174,7 +174,7 @@ def _operator_next_actions(
                 "why": "같은 출처/카테고리 사진 결측을 묶어 잘못된 이미지 혼입을 줄입니다.",
                 "next_action": pack.get("next_action") or "review exact image candidates",
                 "artifact": "server/catalog_update_backlog.md#image-work-packs",
-                "intake_dir": "data/intake/image_updates/incoming",
+                "intake_dir": "_local/data/intake/image_updates/incoming",
                 "tool": "tools/import_agent_catalog_image_updates.py",
                 "source_store": pack.get("source_store"),
                 "category": pack.get("category"),
@@ -251,12 +251,12 @@ def _operator_work_order(
         ],
     }
     template_by_lane = {
-        "image_from_known_source": "data/intake/image_updates/incoming/*.json",
-        "source_before_image": "data/intake/field_updates/incoming/*.json",
-        "animation_enrichment": "data/intake/field_updates/incoming/*.json or data/intake/image_updates/incoming/*.json",
-        "ichiban_quality": "data/intake/field_updates/incoming/*.json",
-        "field_update_pack": "data/intake/field_updates/incoming/*.json",
-        "image_work_pack": "data/intake/image_updates/incoming/*.json",
+        "image_from_known_source": "_local/data/intake/image_updates/incoming/*.json",
+        "source_before_image": "_local/data/intake/field_updates/incoming/*.json",
+        "animation_enrichment": "_local/data/intake/field_updates/incoming/*.json or _local/data/intake/image_updates/incoming/*.json",
+        "ichiban_quality": "_local/data/intake/field_updates/incoming/*.json",
+        "field_update_pack": "_local/data/intake/field_updates/incoming/*.json",
+        "image_work_pack": "_local/data/intake/image_updates/incoming/*.json",
     }
 
     work_order: list[dict[str, Any]] = []
@@ -428,7 +428,7 @@ def _field_update_work_packs(field_items: list[dict[str, Any]], limit: int = 40)
                 "field_action": first.get("field_action"),
                 "risk": first.get("risk"),
                 "automation_candidate": bool(first.get("automation_candidate")),
-                "intake_dir": "data/intake/field_updates/incoming",
+                "intake_dir": "_local/data/intake/field_updates/incoming",
                 "import_tool": "tools/import_agent_catalog_field_updates.py",
                 "samples": _sample_field_items(items),
             }

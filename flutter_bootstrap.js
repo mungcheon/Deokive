@@ -35,8 +35,18 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"e4b8dca3f1b4ede4c30371002441c88c12187ed6","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"}]};
 
-_flutter.loader.load({
-  serviceWorkerSettings: {
-    serviceWorkerVersion: "3688218270" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */
+
+(() => {
+  const script = document.currentScript;
+  const version = script ? new URL(script.src).searchParams.get('v') : null;
+  if (version) {
+    for (const build of _flutter.buildConfig.builds) {
+      if (build.mainJsPath) {
+        const entrypoint = new URL(build.mainJsPath, document.baseURI);
+        entrypoint.searchParams.set('v', version);
+        build.mainJsPath = entrypoint.href;
+      }
+    }
   }
-});
+  _flutter.loader.load().catch(() => window.deokiveLoadingFailed?.());
+})();

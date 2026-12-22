@@ -9,6 +9,7 @@ import '../models/home_profile.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import 'deokive_avatar.dart';
+import 'showcase_background.dart';
 
 DeokivePalette homePalette(BuildContext context) =>
     Theme.of(context).extension<DeokivePalette>()!;
@@ -138,6 +139,7 @@ class HomeProfileCard extends StatelessWidget {
     this.onAvatar,
     this.onCustomize,
     this.onBadges,
+    this.onEmptyBadge,
   });
 
   final AppState app;
@@ -145,6 +147,7 @@ class HomeProfileCard extends StatelessWidget {
   final VoidCallback? onAvatar;
   final VoidCallback? onCustomize;
   final VoidCallback? onBadges;
+  final ValueChanged<int>? onEmptyBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +155,9 @@ class HomeProfileCard extends StatelessWidget {
     final l = AppStrings.translations(context);
     final profile = app.homeProfile;
     final theme = Theme.of(context);
-    final badges = app.equippedBadges;
+    final badges = app.equippedBadgeSlots;
+    final badgeBackground =
+        app.effectiveShowcaseBgTier(app.totalUnlockedBadgeLevel);
     final decoration = switch (profile.skin) {
       HomeCosmetic.ripple => RadialGradient(
           center: const Alignment(-.96, -.9),
@@ -189,7 +194,7 @@ class HomeProfileCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Flexible(
                   flex: 6,
@@ -201,6 +206,16 @@ class HomeProfileCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (onCustomize != null)
+                        Align(
+                          alignment: AlignmentDirectional.topEnd,
+                          child: IconButton(
+                            tooltip: l.homeCustomizeProfile,
+                            onPressed: onCustomize,
+                            icon: Icon(Icons.tune_rounded,
+                                size: 20, color: p.text),
+                          ),
+                        ),
                       _ProfilePill(
                         label:
                             'Lv.${metrics.formatDecimal(app.totalUnlockedBadgeLevel)}',
@@ -223,15 +238,6 @@ class HomeProfileCard extends StatelessWidget {
                         _ProfilePill(
                             label: genre!, icon: Icons.favorite_border_rounded),
                       ],
-                      if (onCustomize != null)
-                        IconButton(
-                          tooltip: l.homeCustomizeProfile,
-                          onPressed: onCustomize,
-                          padding: EdgeInsets.zero,
-                          alignment: AlignmentDirectional.centerStart,
-                          icon:
-                              Icon(Icons.tune_rounded, size: 20, color: p.text),
-                        ),
                     ],
                   ),
                 ),
@@ -259,47 +265,91 @@ class HomeProfileCard extends StatelessWidget {
             HomeTap(
               onTap: onBadges,
               spring: onCustomize == null,
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: p.accent.withValues(alpha: .32)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                            child: Text(l.homeBadgeShowcase,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                    color: p.text,
-                                    fontWeight: FontWeight.w800))),
-                        if (onBadges != null)
-                          Icon(Icons.chevron_right, color: p.text, size: 18),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final badge in badges)
-                          _ProfilePill(label: badge.title, icon: badge.icon),
-                        for (var i = badges.length; i < app.maxBadgeSlots; i++)
-                          SizedBox.square(
-                              dimension: 26,
-                              child: DecoratedBox(
+              child: BadgeShowcaseBackground(
+                tier: badgeBackground,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: p.accent.withValues(alpha: .32)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                              child: Text(l.homeBadgeShowcase,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                      color: p.text,
+                                      fontWeight: FontWeight.w800))),
+                          if (onBadges != null)
+                            Icon(Icons.chevron_right, color: p.text, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (final (i, badge) in badges.indexed) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            Expanded(
+                              key: ValueKey('home-badge-slot-$i'),
+                              child: Container(
+                                height: 52,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 4),
                                 decoration: BoxDecoration(
-                                    color: p.background,
-                                    borderRadius: BorderRadius.circular(7)),
-                                child: Icon(Icons.workspace_premium_outlined,
-                                    size: 14,
-                                    color: p.text.withValues(alpha: .32)),
-                              )),
-                      ],
-                    ),
-                  ],
+                                  color: badge != null
+                                      ? p.accent.withValues(alpha: .17)
+                                      : p.background.withValues(
+                                          alpha: badgeBackground < 0 ? 1 : .72),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: badge != null
+                                    ? Tooltip(
+                                        message: badge.title,
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(badge.icon,
+                                                color: p.text, size: 17),
+                                            const SizedBox(height: 3),
+                                            Flexible(
+                                                child: Text(
+                                              badge.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.labelSmall
+                                                  ?.copyWith(color: p.text),
+                                            )),
+                                          ],
+                                        ),
+                                      )
+                                    : Tooltip(
+                                        message: l.badgeEmptySlot,
+                                        child: HomeTap(
+                                          radius: 10,
+                                          onTap: onEmptyBadge == null
+                                              ? null
+                                              : () => onEmptyBadge!(i),
+                                          child: Icon(
+                                              onEmptyBadge == null
+                                                  ? Icons
+                                                      .workspace_premium_outlined
+                                                  : Icons.add_rounded,
+                                              size: 18,
+                                              color: p.text
+                                                  .withValues(alpha: .48)),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

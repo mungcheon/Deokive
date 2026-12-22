@@ -18,7 +18,7 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUEUE = ROOT / "server" / "catalog_field_enrichment_queue_current.json"
 DEFAULT_OUTPUT_DIR = ROOT / "server" / "field_update_work_packs"
-FIELD_UPDATE_INTAKE_DIR = "data/intake/field_updates/incoming"
+FIELD_UPDATE_INTAKE_DIR = "_local/data/intake/field_updates/incoming"
 FIELD_UPDATE_SCHEMA = "data/intake/field_updates/agent_catalog_field_update.schema.json"
 FIELD_UPDATE_TEMPLATE = "data/intake/field_updates/templates/agent_catalog_field_update.template.json"
 FIELD_UPDATE_IMPORTER = "tools/import_agent_catalog_field_updates.py"
@@ -101,7 +101,7 @@ def target_row(item: dict[str, Any]) -> dict[str, Any]:
             item.get("acceptance_criteria") or "Use exact official or trusted evidence.",
             "catalog_index must exist in data/catalog_public.json and the target field must still be empty.",
             "Set confidence=confirmed only after product, character, variant, and field value are verified.",
-            "Do not submit image_url here; use data/intake/image_updates/incoming for images.",
+            "Do not submit image_url here; use _local/data/intake/image_updates/incoming for images.",
         ],
         "required_update_shape": {
             "catalog_index": item.get("row_index"),

@@ -9,6 +9,7 @@ import '../utils/csv_exporter.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/deokive_header_title.dart';
 import '../widgets/goods_item_image.dart';
+import '../widgets/manual_sort_tile.dart';
 import 'add_goods_screen.dart';
 import 'catalog_database_screen.dart';
 import 'folder_detail_screen.dart';
@@ -95,6 +96,8 @@ class _FoldersScreenState extends State<FoldersScreen> {
               : appState.goodsCountForFolder(b.id);
           return bCount.compareTo(aCount);
         });
+        break;
+      case FolderSortType.custom:
         break;
     }
     return copied;
@@ -662,6 +665,7 @@ class _FolderTopActionBar extends StatelessWidget {
                 value: FolderSortType.goodsCountDesc,
                 child: Text('굿즈 많은순'),
               ),
+              PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
             ],
             icon: const Icon(Icons.sort),
           ),
@@ -747,6 +751,7 @@ class _FolderTopActionBarFixed extends StatelessWidget {
                 value: FolderSortType.goodsCountDesc,
                 child: Text('굿즈 많은순'),
               ),
+              PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
             ],
             icon: const Icon(Icons.sort),
           ),
@@ -823,6 +828,8 @@ class _FoldersCollectionView extends StatelessWidget {
         return '이름순';
       case FolderSortType.goodsCountDesc:
         return '굿즈 많은순';
+      case FolderSortType.custom:
+        return '커스텀';
     }
   }
 
@@ -853,6 +860,8 @@ class _FoldersCollectionView extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = theme.extension<DeokivePalette>();
     final visibleFolders = selectedFolder == null ? topFolders : childFolders;
+    final manualSort =
+        appState.folderSortType == FolderSortType.custom && !selectionMode;
     final totalGoods = appState.totalGoodsCount;
     final purchases = folderPurchases(appState, selectedFolder?.id);
 
@@ -935,6 +944,8 @@ class _FoldersCollectionView extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
               ],
+              if (manualSort && visibleFolders.length > 1)
+                const ManualSortHint(),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -966,7 +977,7 @@ class _FoldersCollectionView extends StatelessWidget {
                       : '${appState.goodsCountForFolder(folder.id)}개';
                   final isSelected = selectedFolderIds.contains(folder.id);
 
-                  return _FolderGridCard(
+                  final card = _FolderGridCard(
                     folder: folder,
                     subtitle: subtitle,
                     selectionMode: selectionMode,
@@ -974,6 +985,15 @@ class _FoldersCollectionView extends StatelessWidget {
                     onTap: () => onOpenFolder(folder),
                     onEdit: () => onOpenFolderEditor(folder),
                     onDelete: () => onDeleteFolder(folder),
+                  );
+                  if (!manualSort) return card;
+                  return ManualSortTile(
+                    key: ValueKey('manual-folder-${folder.id}'),
+                    scope: 'folders:${selectedFolder?.id ?? "root"}',
+                    itemId: folder.id,
+                    onMove: (from, to) =>
+                        appState.reorderFolders(selectedFolder?.id, from, to),
+                    child: card,
                   );
                 },
               ),
@@ -1149,6 +1169,7 @@ class _FolderSortChip extends StatelessWidget {
           value: FolderSortType.goodsCountDesc,
           child: Text('굿즈 많은순'),
         ),
+        PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1666,7 +1687,10 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final items = appState.goodsForFolder(group.id);
+    final items = appState.sortGoods(
+        appState.goodsForFolder(group.id), appState.defaultGoodsSortType);
+    final manualSort = appState.defaultGoodsSortType == GoodsSortType.custom &&
+        !_selectionMode;
     // Prune stale ids in case parent rebuild dropped some.
     _selectedIds.removeWhere((id) => !items.any((it) => it.id == id));
     return Column(
@@ -1709,6 +1733,13 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                   onPressed: () => setState(() => _selectionMode = true),
                   child: const Text('선택'),
                 ),
+              PopupMenuButton<GoodsSortType>(
+                tooltip: '굿즈 정렬',
+                initialValue: appState.defaultGoodsSortType,
+                onSelected: appState.setDefaultGoodsSortType,
+                itemBuilder: goodsSortMenuItems,
+                icon: const Icon(Icons.sort),
+              ),
             ],
           ],
         ),
@@ -1737,6 +1768,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
             ],
           ),
         ],
+        if (manualSort && items.length > 1) const ManualSortHint(),
         const SizedBox(height: 12),
         if (items.isEmpty)
           Container(
@@ -1779,14 +1811,16 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
             itemBuilder: (context, index) {
               final item = items[index];
               final selected = _selectedIds.contains(item.id);
-              return InkWell(
+              final card = InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onLongPress: () {
-                  setState(() {
-                    _selectionMode = true;
-                    _selectedIds.add(item.id);
-                  });
-                },
+                onLongPress: manualSort
+                    ? null
+                    : () {
+                        setState(() {
+                          _selectionMode = true;
+                          _selectedIds.add(item.id);
+                        });
+                      },
                 onTap: () {
                   if (_selectionMode) {
                     _toggleSelect(item.id);
@@ -1910,6 +1944,14 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                     ],
                   ),
                 ),
+              );
+              if (!manualSort) return card;
+              return ManualSortTile(
+                key: ValueKey('manual-goods-${item.id}'),
+                scope: 'goods:${group.id}',
+                itemId: item.id,
+                onMove: (from, to) => appState.reorderGoods(group.id, from, to),
+                child: card,
               );
             },
           ),

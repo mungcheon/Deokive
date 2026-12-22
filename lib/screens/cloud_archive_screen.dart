@@ -52,7 +52,9 @@ class _CloudArchiveProfileGateState extends State<CloudArchiveProfileGate> {
   void initState() {
     super.initState();
     _client = widget.client ??
-        (CloudArchiveConfig.configured ? cloud.Supabase.instance.client : null);
+        (CloudArchiveConfig.initialized
+            ? cloud.Supabase.instance.client
+            : null);
     _user = _client?.auth.currentUser;
     _subscription = _client?.auth.onAuthStateChange.listen(
       (_) => _refreshAccount(),
@@ -93,6 +95,9 @@ class _CloudArchiveProfileGateState extends State<CloudArchiveProfileGate> {
   @override
   Widget build(BuildContext context) {
     final client = _client;
+    if (_user == null && context.watch<AppState>().isDeviceGuest) {
+      return widget.child;
+    }
     if (_user == null || client == null) return WelcomeScreen(client: client);
     if (_accountNickname(_user) == null) {
       return CloudArchiveScreen(
@@ -193,13 +198,13 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
     ));
   }
 
-  Future<void> _reload(AppState app) async {
+  Future<bool> _confirm(String title, String description) async {
     final l = AppStrings.translations(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l.cloudReload),
-        content: Text(l.cloudReloadWarning),
+        title: Text(title),
+        content: Text(description),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -212,7 +217,35 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) await _run(app.reloadCloudAccount);
+    return confirmed == true && mounted;
+  }
+
+  void _backupMessage(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _backup(AppState app) async {
+    final l = AppStrings.translations(context);
+    if (!await _confirm(l.cloudUpload,
+        app.hasCloudBackup ? l.cloudReplaceBackup : l.cloudFirstSave)) return;
+    await _run(() async {
+      final saved = await app.backupCloudAccount();
+      _backupMessage(saved ? l.cloudSaved : l.cloudActionError);
+    });
+  }
+
+  Future<void> _reload(AppState app) async {
+    final l = AppStrings.translations(context);
+    if (!await _confirm(l.cloudRestorePrompt, l.cloudReplaceDevice)) return;
+    await _run(() async {
+      final restored = await app.reloadCloudAccount();
+      _backupMessage(restored
+          ? l.cloudRestored
+          : (!app.hasCloudBackup ? l.cloudNoBackup : l.cloudActionError));
+    });
   }
 
   Future<void> _signOut(AppState app) async {
@@ -227,7 +260,7 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
   Widget build(BuildContext context) {
     final l = AppStrings.translations(context);
     final app = context.watch<AppState>();
-    final configured = widget.client != null || CloudArchiveConfig.configured;
+    final configured = widget.client != null || CloudArchiveConfig.initialized;
     final user = configured ? _client.auth.currentUser : null;
     final nickname = _accountNickname(user);
     final photo = user == null ? null : _accountPhoto(user);
@@ -294,15 +327,28 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
               userId: user.id,
               onChanged: app.setCloudAccountTag,
             ),
-            if (status == CloudArchiveStatus.unavailable)
+            if (app.isCloudAccount) ...[
+              const SizedBox(height: 16),
+              Text(l.cloudBackup,
+                  style: Theme.of(context).textTheme.titleMedium),
+              if (!app.hasCloudBackup) Text(l.cloudNoBackup),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _backup(app),
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: Text(l.cloudUpload),
+              ),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _reload(app),
+                icon: const Icon(Icons.cloud_download_outlined),
+                label: Text(l.cloudDownload),
+              ),
+            ],
+            if (status == CloudArchiveStatus.unavailable &&
+                app.cloudHasPendingChanges)
               OutlinedButton(
                 onPressed: _busy ? null : () => _run(app.syncCloudAccount),
                 child: Text(l.retry),
-              ),
-            if (status == CloudArchiveStatus.conflict)
-              OutlinedButton(
-                onPressed: _busy ? null : () => _reload(app),
-                child: Text(l.cloudReload),
               ),
           ],
           if (user != null)

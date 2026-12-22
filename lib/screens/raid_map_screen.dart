@@ -12,6 +12,26 @@ import '../widgets/deokive_header_title.dart';
 
 const _googleMapsKey = String.fromEnvironment('DEOKIVE_GOOGLE_MAPS_EMBED_KEY');
 
+Uri raidGoogleMapUri(RaidMapRegion region, RaidMapPlace? place,
+    {String apiKey = _googleMapsKey}) {
+  final center = place?.point ?? region.center;
+  final point = '${center.latitude},${center.longitude}';
+  final zoom = '${place == null ? region.zoom.round() : 17}';
+  if (apiKey.trim().isEmpty) {
+    return Uri.https('www.google.com', '/maps', {
+      'q': point,
+      'z': zoom,
+      'output': 'embed',
+    });
+  }
+  return Uri.https(
+      'www.google.com', '/maps/embed/v1/${place == null ? 'view' : 'place'}', {
+    'key': apiKey,
+    if (place == null) 'center': point else 'q': point,
+    'zoom': zoom,
+  });
+}
+
 const _tileUrl = String.fromEnvironment(
   'DEOKIVE_MAP_TILE_URL',
   defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -104,8 +124,7 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   RaidMapPlace? _googlePlace;
   bool _preferGoogle = true;
 
-  bool get _hasGoogleMap =>
-      kIsWeb && _googleMapsKey.isNotEmpty && widget.tileProvider == null;
+  bool get _hasGoogleMap => kIsWeb && widget.tileProvider == null;
   bool get _usingGoogleMap => _hasGoogleMap && _preferGoogle;
 
   @override
@@ -257,20 +276,41 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                 ],
               ),
             ),
-            if (_hasGoogleMap)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => _preferGoogle = !_preferGoogle),
-                    icon: const Icon(Icons.layers_outlined, size: 18),
-                    label:
-                        Text(_usingGoogleMap ? 'OpenStreetMap' : 'Google Maps'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  const SizedBox(width: 4),
+                  Expanded(
+                      child: Text(
+                    _usingGoogleMap ? 'Google Maps' : 'OpenStreetMap',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium,
+                  )),
+                  TextButton.icon(
+                    onPressed: _hasGoogleMap
+                        ? () => setState(() => _preferGoogle = !_preferGoogle)
+                        : () =>
+                            _openLink(Uri.https('www.google.com', '/maps/@', {
+                              'api': '1',
+                              'map_action': 'map',
+                              'center':
+                                  '${_region.center.latitude},${_region.center.longitude}',
+                              'zoom': '${_region.zoom.round()}',
+                            })),
+                    icon: Icon(
+                        _hasGoogleMap
+                            ? Icons.layers_outlined
+                            : Icons.open_in_new,
+                        size: 18),
+                    label: Text(_hasGoogleMap
+                        ? (_usingGoogleMap ? 'OpenStreetMap' : 'Google Maps')
+                        : labels.openMap),
                   ),
-                ),
+                ],
               ),
+            ),
             Expanded(
                 flex: 3,
                 child: _usingGoogleMap ? _buildGoogleMap() : _buildMap(places)),
@@ -315,15 +355,7 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   }
 
   Widget _buildGoogleMap() {
-    final place = _googlePlace;
-    final center = place?.point ?? _region.center;
-    final point = '${center.latitude},${center.longitude}';
-    final uri = Uri.https('www.google.com',
-        '/maps/embed/v1/${place == null ? 'view' : 'place'}', {
-      'key': _googleMapsKey,
-      if (place == null) 'center': point else 'q': point,
-      'zoom': '${place == null ? _region.zoom.round() : 17}',
-    });
+    final uri = raidGoogleMapUri(_region, _googlePlace);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ClipRRect(

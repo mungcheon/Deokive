@@ -49,7 +49,7 @@ class BuildFieldUpdateWorkPacksTests(unittest.TestCase):
         self.assertEqual(1, len(packs))
         self.assertEqual("source_url", packs[0]["field"])
         self.assertEqual(1, packs[0]["rows"])
-        self.assertEqual("data/intake/field_updates/incoming", packs[0]["output_contract"]["intake_dir"])
+        self.assertEqual("_local/data/intake/field_updates/incoming", packs[0]["output_contract"]["intake_dir"])
         self.assertFalse(packs[0]["auto_apply_enabled"])
         self.assertIn("tools/import_agent_catalog_field_updates.py", packs[0]["verification_commands"][1])
         self.assertEqual(

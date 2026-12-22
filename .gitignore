@@ -1,32 +1,73 @@
-# Local editor/agent settings
+# 비공개 작업 자료 및 인증정보
+/_local/
+.env
+.env.*
+!.env.example
+/env.json
+/env.*.json
+!/env.example.json
+*.local.json
+*.local.yaml
+*.local.yml
+credentials.json
+service-account*.json
+firebase-adminsdk*.json
+secrets.json
+secrets.*.json
+.secrets/
+.netrc
+/.vscode/*
+!/.vscode/launch.json
+/config.local.json
+/android/local.properties
+/android/key.properties
+/android/app/google-services.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p8
+*.key
+*.pem
+/supabase/.temp/
+
+# 개인 편집기와 도구 설정
 .claude/settings.local.json
 .idea/
 *.iml
 
-# Flutter and local browser/dev-server state
+# Flutter·Gradle 캐시 및 브라우저 개발 프로필
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
 build/
 .last_build_id
+android/.gradle/
+android/.kotlin/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+windows/flutter/ephemeral/
 
-# Generated local browser profiles can include cookies, history, and storage.
 chrome-device/
 
-# Local databases and screenshots
+# 로컬 DB, 충돌 로그 및 임시 이미지
 *.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
 tmp-*.png
 tmp-*.jpg
 tmp-*.jpeg
+/.DS_Store
+Thumbs.db
 
-# Keep the two intentional catalog asset roots tracked:
-#   assets/catalog_images/
-#   assets/assets/catalog_images/
-# Ignore accidental nested copies from repeated asset mirroring.
+# 기존 Pages가 사용하는 카탈로그 에셋 경로 두 곳 유지
 assets/assets/assets/
 
-# Flutter web build duplicates generated under already-tracked public roots.
+# 웹 빌드를 여러 번 복사하며 생기는 중첩 산출물
 assets/assets/AssetManifest.*
 assets/assets/FontManifest.json
 assets/assets/NOTICES
@@ -36,48 +77,17 @@ assets/assets/shaders/
 canvaskit/canvaskit/
 icons/icons/
 
-# Generated iOS/Flutter platform glue
+# iOS Flutter 자동 생성 설정
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh
 ios/Flutter/ephemeral/
 ios/Runner/GeneratedPluginRegistrant.*
 
-# Local-only source/image discovery caches and dry-run scratch reports
-server/
-server/.catalog_image_cache/
-server/*.csv
-server/*.html
-server/*.json
-server/*.md
-server/*.jpg
-server/*.jpeg
-server/*.png
-server/*.txt
-server/agent_*
-server/*_dryrun.json
-server/*_probe.json
-server/*_recheck*.json
-server/*_candidates*.json
-server/*_audit.json
-server/*_audit.md
-server/*_current*.json
-server/*_current*.md
-server/*_backlog.json
-server/*_backlog.md
-server/*_report*.json
-server/*_report*.md
-server/*_queue*.csv
-server/*_queue*.html
-server/*_queue*.json
-server/*_queue*.md
-server/*_write.json
-server/*_write.md
-server/chiikawa_gotouchi_jp_api_image_report.json
-server/store_source_netloc_audit.json
-server/store_source_netloc_audit.md
+# 기존 로컬 도구가 생성하는 작업 보고서 및 내부 시안
+/server/
+/design/
 
-# Public data root: keep one published DB plus small site metadata.
-# Agent/raw submissions belong under data/intake/.
+# data/에는 공개 카탈로그, 문서, 스키마와 템플릿을 포함
 data/*
 !data/
 !data/catalog_public.json
@@ -85,19 +95,19 @@ data/*
 !data/site_status_public.json
 !data/README.md
 !data/intake/
-!data/intake/**
+data/intake/**
+!data/intake/**/
+!data/intake/README.md
+!data/intake/agent_goods_intake.schema.json
+!data/intake/templates/agent_goods_intake.template.json
+!data/intake/image_updates/agent_catalog_image_update.schema.json
+!data/intake/image_updates/templates/agent_catalog_image_update.template.json
+!data/intake/field_updates/agent_catalog_field_update.schema.json
+!data/intake/field_updates/templates/agent_catalog_field_update.template.json
+!data/intake/**/incoming/.gitkeep
+!data/intake/**/processed/.gitkeep
+!data/intake/**/rejected/.gitkeep
 
-# Python caches
+# Python 캐시
 __pycache__/
 *.py[cod]
-
-# 로컬 Flutter 환경과 비공개 파일
-/_local/
-/linux/flutter/ephemeral/
-/macos/Flutter/ephemeral/
-/windows/flutter/ephemeral/
-/ios/Flutter/ephemeral/
-/android/local.properties
-/android/key.properties
-/android/app/google-services.json
-*.log

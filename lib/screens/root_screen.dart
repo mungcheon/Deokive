@@ -56,7 +56,8 @@ class _RootScreenState extends State<RootScreen> {
         content: Text(status == CloudArchiveStatus.conflict
             ? l.cloudConflictBody
             : l.cloudSyncPending),
-        action: status == CloudArchiveStatus.unavailable
+        action: status == CloudArchiveStatus.unavailable &&
+                app.cloudHasPendingChanges
             ? SnackBarAction(label: l.retry, onPressed: app.syncCloudAccount)
             : null,
       ));
@@ -158,7 +159,6 @@ class _RootScreenState extends State<RootScreen> {
           const SettingsScreen(),
         ];
         final theme = Theme.of(context);
-        final palette = theme.extension<DeokivePalette>()!;
         final strings = AppStrings.of(appState.appLanguage);
         final items = [
           _BottomTabItem(
@@ -227,44 +227,8 @@ class _RootScreenState extends State<RootScreen> {
                 ),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Row(children: [
-                        for (final index in [1, 2])
-                          _buildDestination(
-                              context, appState, items[index], index),
-                      ]),
-                    ),
-                    Semantics(
-                      selected: appState.currentTabIndex == 0,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: IconButton.filled(
-                          tooltip: strings.home,
-                          style: IconButton.styleFrom(
-                            fixedSize: const Size.square(48),
-                            shape: const CircleBorder(),
-                            backgroundColor: palette.primary,
-                            foregroundColor:
-                                ThemeData.estimateBrightnessForColor(
-                                            palette.primary) ==
-                                        Brightness.dark
-                                    ? Colors.white
-                                    : Colors.black87,
-                          ),
-                          icon: Icon(appState.currentTabIndex == 0
-                              ? Icons.home_rounded
-                              : Icons.home_outlined),
-                          onPressed: () => _onDestinationSelected(appState, 0),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Row(children: [
-                        for (final index in [3, 4])
-                          _buildDestination(
-                              context, appState, items[index], index),
-                      ]),
-                    ),
+                    for (final index in [1, 2, 0, 3, 4])
+                      _buildDestination(context, appState, items[index], index),
                   ],
                 ),
               ),

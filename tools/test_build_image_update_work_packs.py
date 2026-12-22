@@ -38,7 +38,7 @@ class BuildImageUpdateWorkPacksTests(unittest.TestCase):
         self.assertEqual(1, packs[1]["rows"])
         self.assertEqual([1, 2], [row["catalog_index"] for row in packs[0]["target_rows"]])
         self.assertEqual(3, packs[1]["target_rows"][0]["catalog_index"])
-        self.assertEqual("data/intake/image_updates/incoming", packs[0]["output_contract"]["intake_dir"])
+        self.assertEqual("_local/data/intake/image_updates/incoming", packs[0]["output_contract"]["intake_dir"])
         self.assertEqual("confirmed", packs[0]["output_contract"]["allowed_confidence_for_import"])
         self.assertFalse(packs[0]["auto_apply_enabled"])
         self.assertIn("validate_agent_catalog_image_updates.py", packs[0]["verification_commands"][0])

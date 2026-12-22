@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 import '../models/folder_item.dart';
 import '../models/goods_catalog_entry.dart';
@@ -36,34 +37,45 @@ Future<bool> showCatalogGoodsImportFlowForEntry(
   BuildContext context, {
   required GoodsCatalogEntry entry,
   FolderItem? initialFolder,
+}) =>
+    showCatalogGoodsImportFlowForEntries(
+      context,
+      entries: [entry],
+      initialFolder: initialFolder,
+    );
+
+Future<bool> showCatalogGoodsImportFlowForEntries(
+  BuildContext context, {
+  required List<GoodsCatalogEntry> entries,
+  FolderItem? initialFolder,
 }) async {
+  if (entries.isEmpty) return false;
   final appState = context.read<AppState>();
 
   final shouldContinue =
-      await _confirmDuplicateImport(context, appState, entry);
+      await _confirmDuplicateImport(context, appState, entries);
   if (!shouldContinue || !context.mounted) return false;
 
   final destination = await _pickDestinationForCatalogImport(
     context,
     appState,
     initialFolder: initialFolder,
+    entryCount: entries.length,
   );
   if (destination == null || !context.mounted) return false;
 
   try {
-    final item = goodsItemFromCatalogEntry(
-      appState: appState,
-      entry: entry,
-      folder: destination.folder,
-      addToWishlist: destination.addToWishlist,
-      wishlistTargetFolder: destination.wishlistTargetFolder,
-    );
-    appState.addGoods(item);
-    final added =
-        appState.goodsItems.any((savedItem) => savedItem.id == item.id);
-    if (!added) {
-      throw StateError('저장 목록에 반영되지 않았어요.');
-    }
+    final items = [
+      for (final entry in entries)
+        goodsItemFromCatalogEntry(
+          appState: appState,
+          entry: entry,
+          folder: destination.folder,
+          addToWishlist: destination.addToWishlist,
+          wishlistTargetFolder: destination.wishlistTargetFolder,
+        ),
+    ];
+    appState.addGoodsBatch(items);
   } catch (error) {
     if (!context.mounted) return false;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -72,12 +84,15 @@ Future<bool> showCatalogGoodsImportFlowForEntry(
     return false;
   }
 
+  final addedLabel = entries.length == 1
+      ? "'${entries.single.nameKo}'을(를)"
+      : '굿즈 ${entries.length}개를';
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
         destination.addToWishlist
-            ? "'${entry.nameKo}'을(를) 위시리스트에 추가했어요."
-            : "'${entry.nameKo}'을(를) ${destination.folder.name}에 추가했어요.",
+            ? '$addedLabel 위시리스트에 추가했어요.'
+            : '$addedLabel ${destination.folder.name}에 추가했어요.',
       ),
       action: SnackBarAction(
         label: '폴더 보기',
@@ -94,32 +109,39 @@ Future<bool> showCatalogGoodsImportFlowForEntry(
 Future<bool> _confirmDuplicateImport(
   BuildContext context,
   AppState appState,
-  GoodsCatalogEntry entry,
+  List<GoodsCatalogEntry> entries,
 ) async {
-  final pickedName = entry.nameKo.trim();
-  if (pickedName.isEmpty) return true;
-  final matches = matchingCatalogGoodsItems(
-    goodsItems: appState.goodsItems,
-    entry: entry,
-  );
-  if (matches.isEmpty) return true;
-
   final folderNameById = {
     for (final folder in appState.folders) folder.id: folder.name,
   };
-  final folderLines = matches
-      .map((item) => folderNameById[item.folderId] ?? '알 수 없는 폴더')
-      .toSet()
-      .join(', ');
+  final duplicates = <String>[];
+  for (final entry in entries) {
+    final matches = matchingCatalogGoodsItems(
+      goodsItems: appState.goodsItems,
+      entry: entry,
+    );
+    if (matches.isEmpty) continue;
+    final folderNames = matches
+        .map((item) => folderNameById[item.folderId] ?? '알 수 없는 폴더')
+        .toSet()
+        .join(', ');
+    duplicates.add('"${entry.nameKo}" ($folderNames)');
+  }
+  if (duplicates.isEmpty) return true;
+  final duplicatePreview = duplicates.take(5).join('\n');
+  final remaining = duplicates.length - 5;
 
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
         title: const Text('이미 보유 중인 굿즈예요'),
-        content: Text(
-          '"$pickedName"이(가) 이미 $folderLines에 있어요.\n그래도 하나 더 추가할까요?',
-        ),
+        scrollable: true,
+        content: Text(entries.length == 1
+            ? '${duplicates.single}에 이미 있어요.\n그래도 하나 더 추가할까요?'
+            : '선택한 굿즈 중 ${duplicates.length}개를 이미 보유하고 있어요.\n\n'
+                '$duplicatePreview${remaining > 0 ? '\n외 $remaining개' : ''}\n\n'
+                '선택한 굿즈 ${entries.length}개를 모두 추가할까요?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -140,6 +162,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
   BuildContext context,
   AppState appState, {
   FolderItem? initialFolder,
+  int entryCount = 1,
 }) async {
   final folders = _sortedImportTargetFolders(appState, initialFolder);
   if (folders.isEmpty) {
@@ -194,9 +217,11 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'DB 굿즈 추가 위치',
-                        style: TextStyle(
+                      Text(
+                        entryCount == 1
+                            ? 'DB 굿즈 추가 위치'
+                            : '굿즈 $entryCount개 추가 위치',
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                         ),
@@ -348,7 +373,9 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                             key: const Key(
                               'catalog-import-destination-add-button',
                             ),
-                            label: label,
+                            label: entryCount == 1
+                                ? label
+                                : '$label ($entryCount개)',
                             icon: Icons.add_rounded,
                             onPressed: canImport
                                 ? () => Navigator.pop(
@@ -593,7 +620,7 @@ GoodsItem goodsItemFromCatalogEntry({
       : entry.normalizedCategory.trim();
 
   return GoodsItem(
-    id: appState.makeId(),
+    id: const Uuid().v4(),
     folderId: folder.id,
     name: entry.nameKo.trim(),
     category: category,

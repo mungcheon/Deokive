@@ -9,7 +9,43 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get deviceSignIn => 'この端末で始める';
+  String get badgeEmptySlot => '空きスロット';
+
+  @override
+  String get badgeChooseOwned => '装着するバッジを選択';
+
+  @override
+  String get badgeNoAvailable => '装着できる獲得済みバッジがありません。';
+
+  @override
+  String get badgeRemove => 'バッジを外す';
+
+  @override
+  String get badgeShowcaseBackground => 'バッジ展示背景';
+
+  @override
+  String get badgeBackgroundOff => 'オフ';
+
+  @override
+  String get badgeBackgroundLinen => 'リネン';
+
+  @override
+  String get badgeBackgroundCloud => '雲';
+
+  @override
+  String get badgeBackgroundPetal => '花びら';
+
+  @override
+  String get badgeBackgroundWave => '波';
+
+  @override
+  String get badgeBackgroundStars => '星明かり';
+
+  @override
+  String get badgeBackgroundHint => '5レベルごとに新しいバッジ展示背景が解放されます。';
+
+  @override
+  String get deviceSignIn => 'この端末でゲストとして始める';
 
   @override
   String get home => 'ホーム';
@@ -694,13 +730,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudQuotaTitle => '無料ストレージの上限に達しました';
 
   @override
-  String get cloudQuotaBody => 'アカウントの上限 256 KiB に達したため、最後に保存した記録に戻しました。';
+  String get cloudQuotaBody =>
+      'アカウントの保存上限 256 KiB を超えました。端末の記録と以前のバックアップは保持されます。';
 
   @override
   String get cloudConflictTitle => '別の端末でバックアップが変更されました';
 
   @override
-  String get cloudConflictBody => '設定のアカウントから最新の記録を読み込み直せます。';
+  String get cloudConflictBody => '別の端末でバックアップが変更されました。設定のアカウントを確認してください。';
 
   @override
   String get cloudConnectionError => 'クラウドに接続できません';
@@ -1049,10 +1086,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudSyncSaving => 'アカウントに保存中…';
 
   @override
-  String get cloudSyncReady => '変更はこのアカウントに自動保存されます。';
+  String get cloudSyncReady => 'プロフィールはアカウントに自動保存され、記録はこの端末に保存されます。';
 
   @override
-  String get cloudSyncPending => '未保存の変更があります。接続を確認して再試行してください。';
+  String get cloudSyncPending => 'プロフィールまたはバックアップを保存できませんでした。接続を確認してください。';
 
   @override
   String get cloudReload => '保存済みの記録を読み込む';

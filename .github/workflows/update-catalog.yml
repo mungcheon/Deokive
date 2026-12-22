@@ -1,9 +1,9 @@
-name: Update public catalog DB
+name: 공개 굿즈 카탈로그 갱신
 
 on:
   workflow_dispatch:
   schedule:
-    # Daily 04:20 KST
+    # 매일 오전 4시 20분, 한국 시간
     - cron: "20 19 * * *"
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify catalog tooling
+      - name: 카탈로그 도구 검사
         run: |
           python -X utf8 -m unittest \
             tools.test_update_workflow_integrity \
@@ -49,7 +49,7 @@ jobs:
             tools.test_build_ensky_cache_candidate_action_queue_public \
             tools.test_sync_missing_image_work_queue_public
 
-      - name: Publish 1-minute update notice
+      - name: 업데이트 1분 전 안내 게시
         run: |
           git config user.name "deokive-catalog-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -69,14 +69,14 @@ jobs:
           PY
           git add data/site_status_public.json
           if git diff --cached --quiet; then
-            echo "Update notice already published."
+            echo "업데이트 안내가 이미 게시되어 있습니다."
           else
-            git commit -m "chore: announce public catalog update"
+            git commit -m "공개 카탈로그 업데이트 예고"
             git push
           fi
           sleep 60
 
-      - name: Mark site updating
+      - name: 업데이트 중 상태 표시
         run: |
           python - <<'PY'
           import json
@@ -94,20 +94,14 @@ jobs:
           PY
           git add data/site_status_public.json
           if git diff --cached --quiet; then
-            echo "Public site is already marked updating."
+            echo "이미 업데이트 중으로 표시되어 있습니다."
           else
-            git commit -m "chore: mark public catalog updating"
+            git commit -m "공개 카탈로그 업데이트 시작"
             git push
           fi
 
-      - name: Refresh public catalog DB
+      - name: 검수 완료 카탈로그 갱신
         run: |
-          python tools/validate_agent_goods_intake.py data/intake/incoming
-          python tools/import_agent_goods_intake.py data/intake/incoming --write
-          python tools/validate_agent_catalog_image_updates.py data/intake/image_updates/incoming
-          python tools/import_agent_catalog_image_updates.py data/intake/image_updates/incoming --write
-          python tools/validate_agent_catalog_field_updates.py data/intake/field_updates/incoming
-          python tools/import_agent_catalog_field_updates.py data/intake/field_updates/incoming --write
           python tools/catalog_quality_report.py
           python tools/build_catalog_field_enrichment_queue.py
           python tools/build_field_update_work_packs.py
@@ -128,7 +122,7 @@ jobs:
           python tools/audit_flutter_seed_matches_public.py
           python tools/audit_public_data_layout.py
 
-      - name: Commit public DB updates
+      - name: 공개 카탈로그 결과 반영
         run: |
           git config user.name "deokive-catalog-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -136,18 +130,17 @@ jobs:
             data/catalog_public.json \
             data/catalog_public_meta.json \
             data/site_status_public.json \
-            data/intake \
             lib/data/catalog/seed_catalog.dart \
             assets/catalog_images \
             assets/assets/catalog_images
           if git diff --cached --quiet; then
-            echo "No public catalog DB changes."
+            echo "변경된 공개 카탈로그 데이터가 없습니다."
           else
-            git commit -m "chore: refresh public catalog DB"
+            git commit -m "공개 굿즈 카탈로그 갱신"
             git push
           fi
 
-      - name: Reopen public site
+      - name: 공개 사이트 상태 복구
         if: always()
         run: |
           git config user.name "deokive-catalog-bot"
@@ -164,8 +157,8 @@ jobs:
           PY
           git add data/site_status_public.json
           if git diff --cached --quiet; then
-            echo "Public site status already normal."
+            echo "공개 사이트 상태가 이미 정상입니다."
           else
-            git commit -m "chore: reopen public site"
+            git commit -m "공개 사이트 상태 정상화"
             git push
           fi

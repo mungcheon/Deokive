@@ -1,0 +1,76 @@
+name: Flutter Web Pages 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['공개 굿즈 카탈로그 갱신']
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deokive-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'refs/heads/main' || github.sha }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.4'
+      - run: flutter pub get --enforce-lockfile
+      - name: Build with browser-public configuration
+        env:
+          DEOKIVE_ACCOUNT_SIGN_IN: ${{ vars.DEOKIVE_ACCOUNT_SIGN_IN || 'true' }}
+          DEOKIVE_SUPABASE_URL: ${{ secrets.DEOKIVE_SUPABASE_URL }}
+          DEOKIVE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEOKIVE_SUPABASE_PUBLISHABLE_KEY }}
+          DEOKIVE_GOOGLE_MAPS_EMBED_KEY: ${{ vars.DEOKIVE_GOOGLE_MAPS_EMBED_KEY }}
+        run: |
+          if [[ "$DEOKIVE_ACCOUNT_SIGN_IN" == true && ! "$DEOKIVE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]; then
+            echo '::error::Configure DEOKIVE_SUPABASE_URL with the HTTPS Supabase project URL.'
+            exit 1
+          fi
+          if [[ "$DEOKIVE_ACCOUNT_SIGN_IN" == true && ! "$DEOKIVE_SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
+            echo '::error::Configure DEOKIVE_SUPABASE_PUBLISHABLE_KEY with the Supabase publishable key.'
+            exit 1
+          fi
+          sed -i "s/flutter_bootstrap\.js?v=[a-zA-Z0-9-]*/flutter_bootstrap.js?v=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/" web/index.html
+          flutter build web --no-pub --release --base-href / \
+            --dart-define=DEOKIVE_STATIC_SITE=true \
+            --dart-define=DEOKIVE_ACCOUNT_SIGN_IN="$DEOKIVE_ACCOUNT_SIGN_IN" \
+            --dart-define=DEOKIVE_SUPABASE_URL="$DEOKIVE_SUPABASE_URL" \
+            --dart-define=DEOKIVE_SUPABASE_PUBLISHABLE_KEY="$DEOKIVE_SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=DEOKIVE_GOOGLE_MAPS_EMBED_KEY="$DEOKIVE_GOOGLE_MAPS_EMBED_KEY"
+      - name: Include public catalog files
+        run: |
+          touch build/web/.nojekyll
+          cp 404.html catalog.html build/web/
+          mkdir -p build/web/data
+          cp data/catalog_public.json data/catalog_public_meta.json data/site_status_public.json build/web/data/
+          cp -R assets/catalog_images build/web/assets/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

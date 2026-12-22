@@ -283,7 +283,7 @@ class BuildCatalogUpdateBacklogTest(unittest.TestCase):
         self.assertEqual(1, len(result["field_focus_packs"]))
         self.assertEqual(1, sum(1 for item in result["field_focus_packs"] if item["automation_candidate"]))
         self.assertEqual(1, len(result["field_update_work_packs"]))
-        self.assertEqual("data/intake/field_updates/incoming", result["field_update_work_packs"][0]["intake_dir"])
+        self.assertEqual("_local/data/intake/field_updates/incoming", result["field_update_work_packs"][0]["intake_dir"])
         self.assertEqual("tools/import_agent_catalog_field_updates.py", result["field_update_work_packs"][0]["import_tool"])
         self.assertEqual(result["priority_goods_summary"]["danganronpa"]["incomplete_rows"], 1)
         self.assertEqual(result["priority_goods_incomplete_samples"][0]["focus"], "danganronpa")
@@ -477,7 +477,7 @@ class BuildCatalogUpdateBacklogTest(unittest.TestCase):
                     "work_order_id": "catalog-operator-001-image_from_known_source",
                     "label": "출처가 있는 사진부터 검수",
                     "row_count": 2,
-                    "intake_dir": "data/intake/image_updates/incoming",
+                    "intake_dir": "_local/data/intake/image_updates/incoming",
                     "tool": "tools/import_agent_catalog_image_updates.py",
                     "sample_rows": [{"name_ko": "샘플"}],
                 }

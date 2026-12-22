@@ -59,6 +59,12 @@ class UpdateWorkflowIntegrityTests(unittest.TestCase):
         for index, block in enumerate(blocks, start=1):
             compile(block, f"update-catalog.yml python block {index}", "exec")
 
+    def test_workflow_does_not_import_or_stage_private_intake(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.assertNotIn("data/intake", text)
+        self.assertNotIn("_local/", text)
+        self.assertFalse(any("import_agent_" in tool for tool in workflow_tool_calls(text)))
+
     def test_embedded_site_status_blocks_write_valid_status_json(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         blocks = workflow_python_blocks(text)

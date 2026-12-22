@@ -25,6 +25,9 @@ class CatalogDatabaseScreen extends StatefulWidget {
 class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
   final TextEditingController _searchController = TextEditingController();
   final Set<String> _importingEntryKeys = {};
+  final Map<String, GoodsCatalogEntry> _selectedEntries = {};
+  bool _selecting = false;
+  bool _batchImporting = false;
   String _query = '';
   String? _category;
 
@@ -54,6 +57,38 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
       if (mounted) {
         setState(() => _importingEntryKeys.remove(key));
       }
+    }
+  }
+
+  void _toggleSelection(GoodsCatalogEntry entry) {
+    if (_batchImporting) return;
+    final key = _identityKey(entry);
+    setState(() {
+      if (_selectedEntries.containsKey(key)) {
+        _selectedEntries.remove(key);
+      } else {
+        _selectedEntries[key] = entry;
+      }
+    });
+  }
+
+  Future<void> _addSelectedEntries() async {
+    if (_batchImporting || _selectedEntries.isEmpty) return;
+    setState(() => _batchImporting = true);
+    try {
+      final added = await showCatalogGoodsImportFlowForEntries(
+        context,
+        entries: _selectedEntries.values.toList(),
+        initialFolder: widget.initialFolder,
+      );
+      if (added && mounted) {
+        setState(() {
+          _selectedEntries.clear();
+          _selecting = false;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _batchImporting = false);
     }
   }
 
@@ -425,6 +460,34 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                     ],
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      if (_selecting)
+                        Text('${_selectedEntries.length}개 선택됨',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: palette.primary,
+                              fontWeight: FontWeight.w800,
+                            )),
+                      const Spacer(),
+                      TextButton.icon(
+                        key: const Key('catalog-multi-select'),
+                        onPressed:
+                            _batchImporting || _importingEntryKeys.isNotEmpty
+                                ? null
+                                : () => setState(() {
+                                      _selecting = !_selecting;
+                                      _selectedEntries.clear();
+                                    }),
+                        icon: Icon(_selecting
+                            ? Icons.close_rounded
+                            : Icons.checklist_rounded),
+                        label: Text(_selecting ? '선택 취소' : '여러 개 선택'),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Expanded(
                   child: entries.isEmpty
@@ -445,6 +508,12 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                               ownedCount: ownedCount,
                               isAdding: _importingEntryKeys
                                   .contains(_identityKey(entry)),
+                              isSelecting: _selecting,
+                              isSelected: _selectedEntries
+                                  .containsKey(_identityKey(entry)),
+                              onSelect: _batchImporting
+                                  ? null
+                                  : () => _toggleSelection(entry),
                               onPreview: () =>
                                   _showAddSheet(context, appState, entry),
                               onAdd: () => _addEntryFromList(context, entry),
@@ -455,6 +524,22 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
               ],
             ),
           ),
+          bottomNavigationBar: _selecting
+              ? SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: FilledButton.icon(
+                    key: const Key('catalog-add-selected'),
+                    onPressed: _batchImporting || _selectedEntries.isEmpty
+                        ? null
+                        : _addSelectedEntries,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(_batchImporting
+                        ? '추가 중'
+                        : '선택한 ${_selectedEntries.length}개 추가'),
+                  ),
+                )
+              : null,
         );
       },
     );
@@ -465,6 +550,9 @@ class _CatalogListTile extends StatelessWidget {
   final GoodsCatalogEntry entry;
   final int ownedCount;
   final bool isAdding;
+  final bool isSelecting;
+  final bool isSelected;
+  final VoidCallback? onSelect;
   final VoidCallback onPreview;
   final Future<void> Function() onAdd;
 
@@ -472,6 +560,9 @@ class _CatalogListTile extends StatelessWidget {
     required this.entry,
     required this.ownedCount,
     required this.isAdding,
+    required this.isSelecting,
+    required this.isSelected,
+    required this.onSelect,
     required this.onPreview,
     required this.onAdd,
   });
@@ -480,6 +571,7 @@ class _CatalogListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = theme.extension<DeokivePalette>()!;
+    final onTap = isSelecting ? onSelect : onPreview;
     return Material(
       color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(18),
@@ -488,23 +580,25 @@ class _CatalogListTile extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: ownedCount > 0
-                ? palette.primary.withValues(alpha: 0.32)
-                : theme.colorScheme.outline.withValues(alpha: 0.5),
+            color: isSelected
+                ? palette.primary
+                : ownedCount > 0
+                    ? palette.primary.withValues(alpha: 0.32)
+                    : theme.colorScheme.outline.withValues(alpha: 0.5),
           ),
         ),
         child: Row(
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: onPreview,
+              onTap: onTap,
               child: _CatalogImage(entry: entry, size: 58),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: onPreview,
+                onTap: onTap,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Column(
@@ -546,13 +640,20 @@ class _CatalogListTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _CatalogAddButton(
-              key: const Key('catalog-add-list-button'),
-              label: isAdding ? '추가 중' : '추가하기',
-              icon: isAdding ? Icons.more_horiz_rounded : Icons.add_rounded,
-              disabled: isAdding,
-              onPressed: () async => onAdd(),
-            ),
+            if (isSelecting)
+              Checkbox(
+                key: const Key('catalog-entry-checkbox'),
+                value: isSelected,
+                onChanged: onSelect == null ? null : (_) => onSelect!(),
+              )
+            else
+              _CatalogAddButton(
+                key: const Key('catalog-add-list-button'),
+                label: isAdding ? '추가 중' : '추가하기',
+                icon: isAdding ? Icons.more_horiz_rounded : Icons.add_rounded,
+                disabled: isAdding,
+                onPressed: () async => onAdd(),
+              ),
           ],
         ),
       ),

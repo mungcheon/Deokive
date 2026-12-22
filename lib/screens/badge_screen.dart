@@ -2,11 +2,87 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/badge_definitions.dart';
+import '../l10n/app_strings.dart';
 import '../models/badge_item.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/showcase_background.dart';
 import '../widgets/deokive_header_title.dart';
+
+Future<void> showOwnedBadgePicker(
+    BuildContext context, AppState app, int slot) {
+  final l = AppStrings.translations(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (sheetContext) => FractionallySizedBox(
+      heightFactor: .65,
+      child: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          listenable: app,
+          builder: (context, _) {
+            final progress = app.badgeProgress;
+            final badges = allBadges
+                .where((badge) =>
+                    progress.isUnlocked(badge.id) &&
+                    !app.isBadgeEquipped(badge.id))
+                .toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(l.badgeChooseOwned,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+                Expanded(
+                  child: badges.isEmpty
+                      ? Center(
+                          child: Text(l.badgeNoAvailable,
+                              textAlign: TextAlign.center))
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          itemCount: badges.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 6),
+                          itemBuilder: (context, index) {
+                            final badge = badges[index];
+                            return Card(
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor:
+                                      badge.color.withValues(alpha: .18),
+                                  child: Icon(badge.icon,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface),
+                                ),
+                                title: Text(badge.title),
+                                subtitle: Text(badge.description),
+                                trailing: const Icon(Icons.add_circle_outline),
+                                onTap: () {
+                                  if (app.equipBadgeInSlot(slot, badge.id))
+                                    Navigator.pop(sheetContext);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
 
 class BadgeScreen extends StatefulWidget {
   const BadgeScreen({super.key});
@@ -26,6 +102,7 @@ class _BadgeScreenState extends State<BadgeScreen> {
       builder: (context, appState, _) {
         final progress = appState.badgeProgress;
         final theme = Theme.of(context);
+        final slots = appState.equippedBadgeSlots;
 
         return Scaffold(
           appBar: deokiveAppBar(screenTitle: '배지 컬렉션'),
@@ -48,23 +125,47 @@ class _BadgeScreenState extends State<BadgeScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 10,
-                            children:
-                                List.generate(appState.maxBadgeSlots, (index) {
-                              if (index < appState.equippedBadges.length) {
-                                final badge = appState.equippedBadges[index];
-                                return _EquippedBadgeChip(
-                                  title: badge.title,
-                                  icon: badge.icon,
-                                  color: badge.color,
-                                  onRemove: () =>
-                                      appState.toggleEquipBadge(badge.id),
-                                );
-                              }
-                              return const _EmptyBadgeSlot();
-                            }),
+                          BadgeShowcaseBackground(
+                            tier: appState.effectiveShowcaseBgTier(
+                                appState.totalUnlockedBadgeLevel),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: SizedBox(
+                                  height: 84,
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (final (index, badge)
+                                          in slots.indexed) ...[
+                                        if (index > 0) const SizedBox(width: 6),
+                                        Expanded(
+                                          key: ValueKey(
+                                              'equipped-badge-slot-$index'),
+                                          child: badge == null
+                                              ? _EmptyBadgeSlot(
+                                                  onTap: () =>
+                                                      showOwnedBadgePicker(
+                                                          context,
+                                                          appState,
+                                                          index))
+                                              : _EquippedBadgeChip(
+                                                  title: badge.title,
+                                                  icon: badge.icon,
+                                                  color: badge.color,
+                                                  onRemove: () =>
+                                                      appState.toggleEquipBadge(
+                                                          badge.id),
+                                                ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -391,34 +492,53 @@ class _EquippedBadgeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: color.withValues(alpha: 0.12),
         border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Stack(
         children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: color,
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 18, 4, 6),
+              child: Tooltip(
+                message: title,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon,
+                        size: 24,
+                        color: Theme.of(context).colorScheme.onSurface),
+                    const SizedBox(height: 5),
+                    Flexible(
+                        child: Text(title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(fontWeight: FontWeight.w700))),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: 6),
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-            onPressed: onRemove,
-            style: IconButton.styleFrom(
-              backgroundColor: color.withValues(alpha: 0.18),
-              shape: const CircleBorder(),
+          PositionedDirectional(
+            top: 3,
+            end: 3,
+            child: IconButton(
+              tooltip: AppStrings.translations(context).badgeRemove,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 26, height: 26),
+              onPressed: onRemove,
+              style: IconButton.styleFrom(
+                backgroundColor: color.withValues(alpha: 0.18),
+                shape: const CircleBorder(),
+              ),
+              icon: Icon(Icons.close,
+                  size: 14, color: Theme.of(context).colorScheme.onSurface),
             ),
-            icon: Icon(Icons.close, size: 14, color: color),
           ),
         ],
       ),
@@ -427,24 +547,39 @@ class _EquippedBadgeChip extends StatelessWidget {
 }
 
 class _EmptyBadgeSlot extends StatelessWidget {
-  const _EmptyBadgeSlot();
+  const _EmptyBadgeSlot({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = theme.extension<DeokivePalette>()!;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        color: palette.softSurface,
-        border: Border.all(color: theme.colorScheme.outline),
-      ),
-      child: Text(
-        '빈 슬롯',
-        style: theme.textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w700,
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: palette.softSurface.withValues(alpha: .72),
+            border: Border.all(color: theme.colorScheme.outline),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_rounded,
+                  color: palette.text.withValues(alpha: .55)),
+              const SizedBox(height: 5),
+              Text(AppStrings.translations(context).badgeEmptySlot,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       ),
     );
@@ -453,7 +588,7 @@ class _EmptyBadgeSlot extends StatelessWidget {
 
 class _ShowcaseBackgroundPickerCard extends StatelessWidget {
   final int profileLevel;
-  final int selected; // -1 = off, else 0..7
+  final int selected; // -1 = off, else 0..4
   final ValueChanged<int> onPick;
 
   const _ShowcaseBackgroundPickerCard({
@@ -467,6 +602,7 @@ class _ShowcaseBackgroundPickerCard extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = theme.extension<DeokivePalette>()!;
     final maxUnlocked = unlockedShowcaseTier(profileLevel);
+    final l = AppStrings.translations(context);
     final effective = selected < 0 ? -1 : selected.clamp(0, maxUnlocked);
 
     return Card(
@@ -481,7 +617,7 @@ class _ShowcaseBackgroundPickerCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '진열장 배경',
+                    l.badgeShowcaseBackground,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
@@ -498,7 +634,7 @@ class _ShowcaseBackgroundPickerCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '5레벨마다 새 배경이 열려요. 잠긴 배경은 레벨이 더 필요해요.',
+              l.badgeBackgroundHint,
               style: TextStyle(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 fontSize: 12.5,
@@ -573,7 +709,7 @@ class _BgTierTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final unlockAt = tier * 5;
-    final label = tier < 0 ? '해제' : showcaseTierLabel(tier);
+    final label = showcaseTierLabel(context, tier);
 
     return Material(
       color: Colors.transparent,
@@ -602,6 +738,9 @@ class _BgTierTile extends StatelessWidget {
                             tier: tier,
                             primary: primary,
                             accent: accent,
+                            background: Theme.of(context)
+                                .extension<DeokivePalette>()!
+                                .background,
                           ),
                         ),
                 ),

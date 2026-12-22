@@ -104,10 +104,82 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
+  /// No description provided for @badgeEmptySlot.
+  ///
+  /// In ko, this message translates to:
+  /// **'빈 슬롯'**
+  String get badgeEmptySlot;
+
+  /// No description provided for @badgeChooseOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착할 배지 선택'**
+  String get badgeChooseOwned;
+
+  /// No description provided for @badgeNoAvailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착할 수 있는 획득 배지가 없어요.'**
+  String get badgeNoAvailable;
+
+  /// No description provided for @badgeRemove.
+  ///
+  /// In ko, this message translates to:
+  /// **'배지 장착 해제'**
+  String get badgeRemove;
+
+  /// No description provided for @badgeShowcaseBackground.
+  ///
+  /// In ko, this message translates to:
+  /// **'배지 전시대 배경'**
+  String get badgeShowcaseBackground;
+
+  /// No description provided for @badgeBackgroundOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'해제'**
+  String get badgeBackgroundOff;
+
+  /// No description provided for @badgeBackgroundLinen.
+  ///
+  /// In ko, this message translates to:
+  /// **'린넨'**
+  String get badgeBackgroundLinen;
+
+  /// No description provided for @badgeBackgroundCloud.
+  ///
+  /// In ko, this message translates to:
+  /// **'구름'**
+  String get badgeBackgroundCloud;
+
+  /// No description provided for @badgeBackgroundPetal.
+  ///
+  /// In ko, this message translates to:
+  /// **'꽃잎'**
+  String get badgeBackgroundPetal;
+
+  /// No description provided for @badgeBackgroundWave.
+  ///
+  /// In ko, this message translates to:
+  /// **'물결'**
+  String get badgeBackgroundWave;
+
+  /// No description provided for @badgeBackgroundStars.
+  ///
+  /// In ko, this message translates to:
+  /// **'별빛'**
+  String get badgeBackgroundStars;
+
+  /// No description provided for @badgeBackgroundHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'5레벨마다 새 배지 전시대 배경이 열려요.'**
+  String get badgeBackgroundHint;
+
   /// No description provided for @deviceSignIn.
   ///
   /// In ko, this message translates to:
-  /// **'이 기기에서 시작'**
+  /// **'이 기기에서 게스트로 시작하기'**
   String get deviceSignIn;
 
   /// No description provided for @home.
@@ -1457,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudQuotaBody.
   ///
   /// In ko, this message translates to:
-  /// **'계정당 256 KiB 한도를 다 써서 추가 변경을 저장할 수 없어요. 마지막으로 저장한 계정 기록을 보여드려요.'**
+  /// **'계정의 256 KiB 저장 한도를 초과했어요. 이 기기의 기록과 이전 백업은 유지돼요.'**
   String get cloudQuotaBody;
 
   /// No description provided for @cloudConflictTitle.
@@ -1469,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudConflictBody.
   ///
   /// In ko, this message translates to:
-  /// **'설정의 계정 메뉴에서 최신 기록을 다시 불러올 수 있어요.'**
+  /// **'다른 기기에서 백업이 변경됐어요. 계정 메뉴에서 다시 확인해 주세요.'**
   String get cloudConflictBody;
 
   /// No description provided for @cloudConnectionError.
@@ -2153,13 +2225,13 @@ abstract class AppLocalizations {
   /// No description provided for @cloudSyncReady.
   ///
   /// In ko, this message translates to:
-  /// **'변경 사항은 이 계정에 자동 저장됩니다.'**
+  /// **'프로필은 계정에 자동 저장되고, 내역은 이 기기에 저장됩니다.'**
   String get cloudSyncReady;
 
   /// No description provided for @cloudSyncPending.
   ///
   /// In ko, this message translates to:
-  /// **'아직 계정에 저장되지 않은 변경이 있어요. 연결을 확인하고 다시 시도해 주세요.'**
+  /// **'프로필 또는 클라우드 백업을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.'**
   String get cloudSyncPending;
 
   /// No description provided for @cloudReload.

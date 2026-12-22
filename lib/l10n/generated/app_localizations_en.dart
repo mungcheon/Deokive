@@ -9,7 +9,44 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get deviceSignIn => 'Continue on this device';
+  String get badgeEmptySlot => 'Empty slot';
+
+  @override
+  String get badgeChooseOwned => 'Choose an earned badge';
+
+  @override
+  String get badgeNoAvailable => 'No earned badges are available to equip.';
+
+  @override
+  String get badgeRemove => 'Remove badge';
+
+  @override
+  String get badgeShowcaseBackground => 'Badge showcase background';
+
+  @override
+  String get badgeBackgroundOff => 'Off';
+
+  @override
+  String get badgeBackgroundLinen => 'Linen';
+
+  @override
+  String get badgeBackgroundCloud => 'Clouds';
+
+  @override
+  String get badgeBackgroundPetal => 'Petals';
+
+  @override
+  String get badgeBackgroundWave => 'Waves';
+
+  @override
+  String get badgeBackgroundStars => 'Starlight';
+
+  @override
+  String get badgeBackgroundHint =>
+      'A new badge showcase background unlocks every five levels.';
+
+  @override
+  String get deviceSignIn => 'Continue as a guest on this device';
 
   @override
   String get home => 'Home';
@@ -708,14 +745,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudQuotaBody =>
-      'This account has reached its 256 KiB limit. The most recently saved records have been restored.';
+      'The account\'s 256 KiB storage limit has been exceeded. Device records and the previous backup are kept.';
 
   @override
   String get cloudConflictTitle => 'Your backup changed on another device';
 
   @override
   String get cloudConflictBody =>
-      'Open Account in Settings to reload the latest records.';
+      'The backup changed on another device. Check Account in Settings and try again.';
 
   @override
   String get cloudConnectionError => 'Could not connect to the cloud';
@@ -1074,11 +1111,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudSyncReady =>
-      'Changes are automatically saved to this account.';
+      'Profile changes sync to your account. Records are stored on this device.';
 
   @override
   String get cloudSyncPending =>
-      'Some changes are still unsaved. Check your connection and try again.';
+      'The profile or cloud backup could not be saved. Check your connection and try again.';
 
   @override
   String get cloudReload => 'Reload saved records';

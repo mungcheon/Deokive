@@ -110,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
             genre: genre,
             onAvatar: () => _open(const AvatarEditorScreen()),
             onBadges: () => _open(const BadgeScreen()),
+            onEmptyBadge: (slot) => showOwnedBadgePicker(context, app, slot),
             onCustomize: () =>
                 _homeSheet<void>(context, const _ProfileStyles()),
           ),

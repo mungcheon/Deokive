@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUEUE = ROOT / "server" / "catalog_image_enrichment_queue_current.json"
 DEFAULT_OUTPUT_DIR = ROOT / "server" / "image_update_work_packs"
 DEFAULT_MANIFEST = DEFAULT_OUTPUT_DIR / "manifest.json"
-IMAGE_UPDATE_INTAKE_DIR = "data/intake/image_updates/incoming"
+IMAGE_UPDATE_INTAKE_DIR = "_local/data/intake/image_updates/incoming"
 IMAGE_UPDATE_SCHEMA = "data/intake/image_updates/agent_catalog_image_update.schema.json"
 IMAGE_UPDATE_TEMPLATE = "data/intake/image_updates/templates/agent_catalog_image_update.template.json"
 

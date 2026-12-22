@@ -1,341 +1,216 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// Tier-based showcase background.
-///
-/// The user's profile level determines the highest tier they have *unlocked*
-/// (one tier per 5 levels, 0..4). Within the unlocked range the user can
-/// freely pick any earlier tier as their preferred showcase look.
+import '../l10n/app_strings.dart';
+import '../theme/deokive_palette.dart';
+
 const int kMaxShowcaseBackgroundTier = 4;
 
 int unlockedShowcaseTier(int profileLevel) =>
     (profileLevel ~/ 5).clamp(0, kMaxShowcaseBackgroundTier);
 
-String showcaseTierLabel(int tier) {
-  switch (tier) {
-    case 0:
-      return '무색';
-    case 1:
-      return '아이언';
-    case 2:
-      return '브론즈';
-    case 3:
-      return '실버';
-    case 4:
-      return '골드';
-    default:
-      return '배경';
+String showcaseTierLabel(BuildContext context, int tier) {
+  final l = AppStrings.translations(context);
+  return switch (tier) {
+    0 => l.badgeBackgroundLinen,
+    1 => l.badgeBackgroundCloud,
+    2 => l.badgeBackgroundPetal,
+    3 => l.badgeBackgroundWave,
+    4 => l.badgeBackgroundStars,
+    _ => l.badgeBackgroundOff,
+  };
+}
+
+class BadgeShowcaseBackground extends StatelessWidget {
+  const BadgeShowcaseBackground(
+      {super.key, required this.tier, required this.child});
+
+  final int tier;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tier < 0) return child;
+    final palette = Theme.of(context).extension<DeokivePalette>()!;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: CustomPaint(
+        painter: ShowcaseTierBackgroundPainter(
+          tier: tier,
+          primary: palette.primary,
+          accent: palette.accent,
+          background: palette.background,
+        ),
+        child: child,
+      ),
+    );
   }
 }
 
-/// Painter that draws the tier-N decorative background.
+/// Decorative patterns using the active app palette, drawn behind badges.
 class ShowcaseTierBackgroundPainter extends CustomPainter {
-  final int tier; // -1..4
-  final Color primary;
-  final Color accent;
-
-  ShowcaseTierBackgroundPainter({
+  const ShowcaseTierBackgroundPainter({
     required this.tier,
     required this.primary,
     required this.accent,
+    required this.background,
   });
+
+  final int tier;
+  final Color primary;
+  final Color accent;
+  final Color background;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (tier < 0) return;
+    if (tier < 0 || size.isEmpty) return;
     final rect = Offset.zero & size;
-    final style = _rankStyle(tier);
+    final level = tier.clamp(0, kMaxShowcaseBackgroundTier);
+    final base = Color.alphaBlend(
+        primary.withValues(alpha: .12 + level * .035), background);
+    final end = Color.alphaBlend(
+        accent.withValues(alpha: .08 + level * .035), background);
+    canvas.save();
+    canvas.clipRect(rect);
+    canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [base, end],
+          ).createShader(rect));
+    switch (level) {
+      case 0:
+        _linen(canvas, size);
+      case 1:
+        _clouds(canvas, size);
+      case 2:
+        _petals(canvas, size);
+      case 3:
+        _waves(canvas, size);
+      case 4:
+        _stars(canvas, size);
+    }
+    canvas.restore();
+  }
 
-    final base = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          style.backdropTop,
-          style.backdropBottom,
-        ],
-      ).createShader(rect);
-    canvas.drawRect(rect, base);
+  void _linen(Canvas canvas, Size size) {
+    final grid = Paint()
+      ..color = primary.withValues(alpha: .16)
+      ..strokeWidth = .8;
+    const gap = 12.0;
+    for (double x = 0; x < size.width; x += gap) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
+    }
+    for (double y = 0; y < size.height; y += gap) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
+    }
+  }
 
-    final vignette = Paint()
-      ..shader = RadialGradient(
-        center: Alignment.topCenter,
-        radius: 1.0,
-        colors: [
-          style.glow.withValues(alpha: 0.34),
-          style.backdropBottom.withValues(alpha: 0.06),
-          Colors.black.withValues(alpha: 0.10),
-        ],
-        stops: const [0, 0.48, 1],
-      ).createShader(rect);
-    canvas.drawRect(rect, vignette);
-
-    _drawRankBeams(canvas, size, style);
-    _drawSideBlades(canvas, size, style);
-    _drawCentralCrest(canvas, size, style);
-    _drawBadgeShelf(canvas, size, style);
-
-    if (tier >= 3) {
-      final sparkle = Paint()
-        ..color = style.highlight.withValues(alpha: tier >= 6 ? 0.70 : 0.48);
-      const spots = [
-        Offset(0.13, 0.26),
-        Offset(0.30, 0.18),
-        Offset(0.70, 0.18),
-        Offset(0.87, 0.27),
-        Offset(0.22, 0.78),
-        Offset(0.78, 0.78),
-      ];
-      for (final s in spots) {
-        _drawSparkle(
-          canvas,
-          Offset(size.width * s.dx, size.height * s.dy),
-          2.4,
-          sparkle,
-        );
+  void _clouds(Canvas canvas, Size size) {
+    final paint = Paint()..color = background.withValues(alpha: .74);
+    for (final position in [
+      const Offset(.08, .24),
+      const Offset(.76, .14),
+      const Offset(.88, .82)
+    ]) {
+      final center =
+          Offset(size.width * position.dx, size.height * position.dy);
+      final radius = size.shortestSide * .20;
+      for (final (dx, dy, scale) in [
+        (-.65, .2, .72),
+        (0.0, -.32, 1.0),
+        (.75, .13, .82)
+      ]) {
+        canvas.drawCircle(
+            center + Offset(dx * radius, dy * radius), radius * scale, paint);
       }
     }
   }
 
-  void _drawRankBeams(Canvas canvas, Size size, _RankTierStyle style) {
-    final center = Offset(size.width / 2, size.height * 0.46);
-    final beamPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          style.glow.withValues(alpha: 0.18),
-          style.glow.withValues(alpha: 0.04),
-          Colors.transparent,
-        ],
-      ).createShader(
-          Rect.fromCircle(center: center, radius: size.width * 0.62));
-    canvas.drawCircle(center, size.width * 0.62, beamPaint);
-
-    final linePaint = Paint()
-      ..color = style.highlight.withValues(alpha: 0.15)
-      ..strokeWidth = 1.1;
-    for (var i = 0; i < 7; i++) {
-      final x = size.width * (i + 0.5) / 7;
-      canvas.drawLine(
-        Offset(x, size.height * 0.12),
-        Offset(size.width / 2, size.height * 0.88),
-        linePaint,
-      );
+  void _petals(Canvas canvas, Size size) {
+    final radius = size.shortestSide * .075;
+    final petal = Paint()..color = accent.withValues(alpha: .34);
+    final centerPaint = Paint()..color = primary.withValues(alpha: .48);
+    for (final point in [
+      const Offset(.10, .18),
+      const Offset(.86, .25),
+      const Offset(.16, .84),
+      const Offset(.90, .77)
+    ]) {
+      canvas.save();
+      canvas.translate(size.width * point.dx, size.height * point.dy);
+      for (var i = 0; i < 6; i++) {
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(0, -radius),
+                width: radius * 1.08,
+                height: radius * 1.7),
+            petal);
+        canvas.rotate(math.pi / 3);
+      }
+      canvas.drawCircle(Offset.zero, radius * .36, centerPaint);
+      canvas.restore();
     }
   }
 
-  void _drawSideBlades(Canvas canvas, Size size, _RankTierStyle style) {
-    final bladePaint = Paint()..color = style.darkMetal.withValues(alpha: 0.22);
-    final edgePaint = Paint()
-      ..color = style.highlight.withValues(alpha: 0.26)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    for (final side in [-1, 1]) {
-      final leftSide = side < 0;
-      final x0 = leftSide ? 0.0 : size.width;
-      final path = Path()
-        ..moveTo(x0, size.height * 0.18)
-        ..lineTo(x0 + side * size.width * -0.16, size.height * 0.05)
-        ..lineTo(x0 + side * size.width * -0.27, size.height * 0.46)
-        ..lineTo(x0 + side * size.width * -0.12, size.height * 0.92)
-        ..lineTo(x0, size.height * 0.76)
+  void _waves(Canvas canvas, Size size) {
+    for (final (height, color) in [
+      (.62, accent.withValues(alpha: .28)),
+      (.78, primary.withValues(alpha: .24))
+    ]) {
+      final y = size.height * height;
+      final wave = Path()
+        ..moveTo(0, y)
+        ..cubicTo(size.width * .24, y - size.height * .35, size.width * .68,
+            y + size.height * .28, size.width, y - size.height * .12)
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
         ..close();
-      canvas.drawPath(path, bladePaint);
-      canvas.drawPath(path, edgePaint);
-
-      if (style.tier >= 4) {
-        final wingPaint = Paint()..color = style.accent.withValues(alpha: 0.20);
-        for (var i = 0; i < 3; i++) {
-          final y = size.height * (0.30 + i * 0.16);
-          final feather = Path()
-            ..moveTo(x0, y)
-            ..quadraticBezierTo(
-              x0 + side * size.width * -0.20,
-              y + size.height * 0.02,
-              x0 + side * size.width * -0.30,
-              y + size.height * 0.10,
-            )
-            ..quadraticBezierTo(
-              x0 + side * size.width * -0.12,
-              y + size.height * 0.09,
-              x0,
-              y + size.height * 0.15,
-            )
-            ..close();
-          canvas.drawPath(feather, wingPaint);
-        }
-      }
+      canvas.drawPath(wave, Paint()..color = color);
     }
   }
 
-  void _drawCentralCrest(Canvas canvas, Size size, _RankTierStyle style) {
-    final centerX = size.width / 2;
-    final top = size.height * 0.12;
-    final width = size.width * (0.30 + style.tier * 0.012);
-    final height = size.height * 0.56;
-
-    final shadow = Paint()
-      ..color = Colors.black.withValues(alpha: 0.16)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-    final shadowPath = _crestPath(centerX, top + 5, width, height);
-    canvas.drawPath(shadowPath, shadow);
-
-    final crestPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          style.highlight.withValues(alpha: 0.90),
-          style.accent.withValues(alpha: 0.72),
-          style.darkMetal.withValues(alpha: 0.88),
-        ],
-        stops: const [0, 0.56, 1],
-      ).createShader(Rect.fromLTWH(centerX - width, top, width * 2, height));
-    final crest = _crestPath(centerX, top, width, height);
-    canvas.drawPath(crest, crestPaint);
-
-    final outline = Paint()
-      ..color = style.highlight.withValues(alpha: 0.80)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8;
-    canvas.drawPath(crest, outline);
-
-    final inner = _crestPath(centerX, top + 10, width * 0.62, height * 0.62);
-    canvas.drawPath(
-      inner,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.10)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-  }
-
-  Path _crestPath(double centerX, double top, double width, double height) {
-    return Path()
-      ..moveTo(centerX, top)
-      ..lineTo(centerX + width * 0.82, top + height * 0.18)
-      ..lineTo(centerX + width * 0.64, top + height * 0.66)
-      ..lineTo(centerX, top + height)
-      ..lineTo(centerX - width * 0.64, top + height * 0.66)
-      ..lineTo(centerX - width * 0.82, top + height * 0.18)
-      ..close();
-  }
-
-  void _drawBadgeShelf(Canvas canvas, Size size, _RankTierStyle style) {
-    final shelfRect = Rect.fromLTWH(
-      size.width * 0.12,
-      size.height * 0.66,
-      size.width * 0.76,
-      size.height * 0.13,
-    );
-    final shelfPaint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          style.darkMetal.withValues(alpha: 0.12),
-          style.highlight.withValues(alpha: 0.34),
-          style.darkMetal.withValues(alpha: 0.12),
-        ],
-      ).createShader(shelfRect);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(shelfRect, const Radius.circular(999)),
-      shelfPaint,
-    );
-
-    final line = Paint()
-      ..color = style.highlight.withValues(alpha: 0.50)
-      ..strokeWidth = 1.4;
-    canvas.drawLine(
-      Offset(shelfRect.left + 8, shelfRect.center.dy),
-      Offset(shelfRect.right - 8, shelfRect.center.dy),
-      line,
-    );
-  }
-
-  void _drawSparkle(Canvas canvas, Offset c, double r, Paint paint) {
-    final path = Path()
-      ..moveTo(c.dx, c.dy - r * 2)
-      ..lineTo(c.dx + r * 0.5, c.dy - r * 0.5)
-      ..lineTo(c.dx + r * 2, c.dy)
-      ..lineTo(c.dx + r * 0.5, c.dy + r * 0.5)
-      ..lineTo(c.dx, c.dy + r * 2)
-      ..lineTo(c.dx - r * 0.5, c.dy + r * 0.5)
-      ..lineTo(c.dx - r * 2, c.dy)
-      ..lineTo(c.dx - r * 0.5, c.dy - r * 0.5)
-      ..close();
-    canvas.drawPath(path, paint);
+  void _stars(Canvas canvas, Size size) {
+    final paint = Paint()..color = primary.withValues(alpha: .44);
+    final glow = Paint()..color = background.withValues(alpha: .82);
+    final radius = size.shortestSide * .034;
+    const points = [
+      Offset(.08, .18),
+      Offset(.22, .13),
+      Offset(.84, .12),
+      Offset(.92, .42),
+      Offset(.08, .71),
+      Offset(.25, .89),
+      Offset(.74, .83),
+      Offset(.93, .90)
+    ];
+    for (var i = 0; i < points.length; i++) {
+      final c = Offset(size.width * points[i].dx, size.height * points[i].dy);
+      if (i.isEven) {
+        canvas.drawCircle(c, radius * .52, glow);
+      } else {
+        final star = Path()
+          ..moveTo(c.dx, c.dy - radius * 2)
+          ..lineTo(c.dx + radius * .5, c.dy - radius * .5)
+          ..lineTo(c.dx + radius * 2, c.dy)
+          ..lineTo(c.dx + radius * .5, c.dy + radius * .5)
+          ..lineTo(c.dx, c.dy + radius * 2)
+          ..lineTo(c.dx - radius * .5, c.dy + radius * .5)
+          ..lineTo(c.dx - radius * 2, c.dy)
+          ..lineTo(c.dx - radius * .5, c.dy - radius * .5)
+          ..close();
+        canvas.drawPath(star, paint);
+      }
+    }
   }
 
   @override
   bool shouldRepaint(covariant ShowcaseTierBackgroundPainter old) =>
-      old.tier != tier || old.primary != primary || old.accent != accent;
-}
-
-class _RankTierStyle {
-  final int tier;
-  final Color backdropTop;
-  final Color backdropBottom;
-  final Color darkMetal;
-  final Color accent;
-  final Color highlight;
-  final Color glow;
-
-  const _RankTierStyle({
-    required this.tier,
-    required this.backdropTop,
-    required this.backdropBottom,
-    required this.darkMetal,
-    required this.accent,
-    required this.highlight,
-    required this.glow,
-  });
-}
-
-_RankTierStyle _rankStyle(int tier) {
-  const styles = [
-    _RankTierStyle(
-      tier: 0,
-      backdropTop: Color(0xFFF7F8FA),
-      backdropBottom: Color(0xFFE8EBEF),
-      darkMetal: Color(0xFF9AA1AA),
-      accent: Color(0xFFCDD3DA),
-      highlight: Color(0xFFFFFFFF),
-      glow: Color(0xFFE9EEF4),
-    ),
-    _RankTierStyle(
-      tier: 1,
-      backdropTop: Color(0xFFE8EBEF),
-      backdropBottom: Color(0xFF8D949B),
-      darkMetal: Color(0xFF444A50),
-      accent: Color(0xFF6F7780),
-      highlight: Color(0xFFC8CED5),
-      glow: Color(0xFF9CA5AF),
-    ),
-    _RankTierStyle(
-      tier: 2,
-      backdropTop: Color(0xFFFFE8D1),
-      backdropBottom: Color(0xFFD09A6A),
-      darkMetal: Color(0xFF6B3F26),
-      accent: Color(0xFFC17B42),
-      highlight: Color(0xFFFFD0A0),
-      glow: Color(0xFFFFAA68),
-    ),
-    _RankTierStyle(
-      tier: 3,
-      backdropTop: Color(0xFFF7FAFC),
-      backdropBottom: Color(0xFFB9C4CF),
-      darkMetal: Color(0xFF5B6670),
-      accent: Color(0xFFCBD5DF),
-      highlight: Color(0xFFFFFFFF),
-      glow: Color(0xFFDCE8F3),
-    ),
-    _RankTierStyle(
-      tier: 4,
-      backdropTop: Color(0xFFFFF2B8),
-      backdropBottom: Color(0xFFE0AE3C),
-      darkMetal: Color(0xFF725314),
-      accent: Color(0xFFE3B94A),
-      highlight: Color(0xFFFFF1A6),
-      glow: Color(0xFFFFD85C),
-    ),
-  ];
-  return styles[tier.clamp(0, kMaxShowcaseBackgroundTier)];
+      old.tier != tier ||
+      old.primary != primary ||
+      old.accent != accent ||
+      old.background != background;
 }

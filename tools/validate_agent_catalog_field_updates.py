@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INTAKE = ROOT / "data" / "intake" / "field_updates" / "incoming"
+DEFAULT_INTAKE = ROOT / "_local" / "data" / "intake" / "field_updates" / "incoming"
 DEFAULT_CATALOG = ROOT / "data" / "catalog_public.json"
 
 CONFIDENCE_VALUES = {"confirmed", "candidate", "needs_review"}

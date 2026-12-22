@@ -19,7 +19,27 @@ class PublicDataLayoutAuditTests(unittest.TestCase):
         self.assertEqual("pass", summary["status"])
         self.assertEqual(1, summary["public_database_files"])
         self.assertGreater(summary["catalog_rows"], 0)
-        self.assertIn("ichiban_kuji_campaigns.json", summary["source_lists"])
+
+    def test_reads_campaign_sources_from_private_folder(self) -> None:
+        self.assertEqual(
+            target.ROOT / "_local" / "data" / "intake" / "sources",
+            target.SOURCES,
+        )
+
+    def test_can_audit_a_public_checkout_without_private_folders(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            incoming = Path(tmp) / "absent"
+            with patch.multiple(
+                target,
+                INCOMING=incoming,
+                IMAGE_UPDATES_INCOMING=incoming,
+                FIELD_UPDATES_INCOMING=incoming,
+            ):
+                errors: list[str] = []
+                self.assertEqual(0, target.audit_goods_intake_records(errors)["incoming_files"])
+                self.assertEqual(0, target.audit_image_update_records(errors)["image_update_incoming_files"])
+                self.assertEqual(0, target.audit_field_update_records(errors)["field_update_incoming_files"])
+                self.assertEqual([], errors)
 
     def test_rejects_unexpected_tracked_data_root_file(self) -> None:
         errors: list[str] = []
@@ -45,10 +65,12 @@ class PublicDataLayoutAuditTests(unittest.TestCase):
 
         self.assertTrue(any("exactly one database file" in error for error in errors))
 
-    def test_allows_agent_intake_records_in_staging_dirs(self) -> None:
-        self.assertTrue(target.is_allowed_data_path("data/intake/incoming/agent-run.json"))
-        self.assertTrue(target.is_allowed_data_path("data/intake/processed/agent-run.json"))
-        self.assertTrue(target.is_allowed_data_path("data/intake/rejected/agent-run.json"))
+    def test_rejects_private_intake_records_in_public_data(self) -> None:
+        self.assertFalse(target.is_allowed_data_path("data/intake/incoming/agent-run.json"))
+        self.assertFalse(target.is_allowed_data_path("data/intake/processed/agent-run.json"))
+        self.assertFalse(target.is_allowed_data_path("data/intake/rejected/agent-run.json"))
+        self.assertFalse(target.is_allowed_data_path("data/intake/sources/ichiban_kuji_campaigns.json"))
+        self.assertTrue(target.is_allowed_data_path("data/intake/incoming/.gitkeep"))
 
     def test_rejects_tracked_server_artifacts(self) -> None:
         errors: list[str] = []

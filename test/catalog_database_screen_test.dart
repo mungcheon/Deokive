@@ -1,5 +1,6 @@
 import 'package:deokive/data/catalog/all.dart';
 import 'package:deokive/models/folder_item.dart';
+import 'package:deokive/models/goods_catalog_entry.dart';
 import 'package:deokive/screens/catalog_database_screen.dart';
 import 'package:deokive/state/app_state.dart';
 import 'package:deokive/theme/deokive_palette.dart';
@@ -8,6 +9,84 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets(
+      'catalog multi-select keeps choices across searches and saves to one folder',
+      (tester) async {
+    const target = FolderItem(
+      id: 'target',
+      name: 'Target',
+      icon: Icons.folder_rounded,
+      color: Colors.blue,
+    );
+    final appState = _SmallCatalogState()
+      ..folders.addAll([
+        const FolderItem(
+          id: 'other',
+          name: 'Other',
+          icon: Icons.folder_rounded,
+          color: Colors.blue,
+        ),
+        target,
+      ]);
+    final palette = paletteSpecFor(AppPalette.zeroTwoPink);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppState>.value(
+        value: appState,
+        child: MaterialApp(
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
+            extensions: [
+              DeokivePalette(
+                primary: palette.primary,
+                accent: palette.accent,
+                background: palette.background,
+                text: palette.text,
+                softSurface: Colors.white,
+              )
+            ],
+          ),
+          home: const CatalogDatabaseScreen(initialFolder: target),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('catalog-multi-select')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '포토카드');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('catalog-entry-checkbox')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '아크릴');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('catalog-entry-checkbox')));
+    await tester.pumpAndSettle();
+    expect(find.text('2개 선택됨'), findsOneWidget);
+
+    final addSelected = find.byKey(const Key('catalog-add-selected'));
+    final addDestination =
+        find.byKey(const Key('catalog-import-destination-add-button'));
+    await tester.tap(addSelected);
+    await tester.pumpAndSettle();
+    expect(find.text('굿즈 2개 추가 위치'), findsOneWidget);
+    // Closing the destination sheet leaves the selections available to retry.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('2개 선택됨'), findsOneWidget);
+    expect(appState.goodsItems, isEmpty);
+    await tester.tap(addSelected);
+    await tester.pumpAndSettle();
+    await tester.tap(addDestination);
+    await tester.pumpAndSettle();
+
+    expect(appState.goodsItems, hasLength(2));
+    expect(
+        appState.goodsItems.map((item) => item.folderId).toSet(), {'target'});
+    expect(appState.goodsItems.map((item) => item.id).toSet(), hasLength(2));
+    expect(
+        appState.goodsItems.map((item) => item.name).toSet(), {'포토카드', '아크릴'});
+    expect(find.text('여러 개 선택'), findsOneWidget);
+  });
+
   testWidgets(
       'catalog database add flow keeps a live context after sheet close',
       (tester) async {
@@ -419,4 +498,14 @@ void main() {
     expect(appState.goodsItems, hasLength(1));
     expect(appState.goodsItems.single.folderId, 'default-folder');
   });
+}
+
+class _SmallCatalogState extends AppState {
+  @override
+  List<GoodsCatalogEntry> get curatedCatalogEntries => const [
+        GoodsCatalogEntry(
+            nameKo: '포토카드', category: '카드', characterName: '하치와레'),
+        GoodsCatalogEntry(
+            nameKo: '아크릴', category: '아크릴 스탠드', characterName: '하치와레'),
+      ];
 }

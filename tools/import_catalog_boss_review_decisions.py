@@ -238,9 +238,9 @@ def build_rework_queue(catalog_path: Path, ledger: dict[str, Any]) -> dict[str, 
                 "next_step": (
                     "Submit confirmed image and field fixes through the matching data/intake incoming folders."
                     if {"image_error", "content_error"}.issubset(set(statuses))
-                    else "Submit a confirmed image fix through data/intake/image_updates/incoming/."
+                    else "Submit a confirmed image fix through _local/data/intake/image_updates/incoming/."
                     if "image_error" in statuses
-                    else "Submit a confirmed field correction through data/intake/field_updates/incoming/."
+                    else "Submit a confirmed field correction through _local/data/intake/field_updates/incoming/."
                 ),
             }
         )

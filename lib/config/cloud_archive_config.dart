@@ -5,7 +5,10 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CloudArchiveConfig {
-  static const signInEnabled = bool.fromEnvironment('DEOKIVE_ACCOUNT_SIGN_IN');
+  static const signInEnabled =
+      bool.fromEnvironment('DEOKIVE_ACCOUNT_SIGN_IN', defaultValue: true);
+  static bool _initialized = false;
+  static bool get initialized => _initialized;
 
   static const _url = String.fromEnvironment(
     'DEOKIVE_SUPABASE_URL',
@@ -56,7 +59,12 @@ class CloudArchiveConfig {
 
   static Future<void> initialize() async {
     if (!configured) return;
-    await Supabase.initialize(url: _url, publishableKey: _key);
+    try {
+      await Supabase.initialize(url: _url, publishableKey: _key);
+      _initialized = true;
+    } catch (_) {
+      debugPrint('Could not initialize account sign-in.');
+    }
   }
 
   static PostgrestClient accountRest(String accessToken) => PostgrestClient(

@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INTAKE = ROOT / "data" / "intake" / "incoming"
+DEFAULT_INTAKE = ROOT / "_local" / "data" / "intake" / "incoming"
 
 CONFIDENCE_VALUES = {"confirmed", "candidate", "needs_review"}
 EVIDENCE_TYPES = {"official", "trusted", "manual"}
@@ -338,7 +338,7 @@ def main() -> int:
         nargs="*",
         type=Path,
         default=[DEFAULT_INTAKE],
-        help="Intake JSON file(s) or directories. Defaults to data/intake/incoming.",
+        help="Intake JSON file(s) or directories. Defaults to _local/data/intake/incoming.",
     )
     args = parser.parse_args()
 

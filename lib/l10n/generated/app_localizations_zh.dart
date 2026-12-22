@@ -9,7 +9,43 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get deviceSignIn => '在此设备上开始';
+  String get badgeEmptySlot => '空槽';
+
+  @override
+  String get badgeChooseOwned => '选择要装备的徽章';
+
+  @override
+  String get badgeNoAvailable => '没有可以装备的已获得徽章。';
+
+  @override
+  String get badgeRemove => '卸下徽章';
+
+  @override
+  String get badgeShowcaseBackground => '徽章展示背景';
+
+  @override
+  String get badgeBackgroundOff => '关闭';
+
+  @override
+  String get badgeBackgroundLinen => '亚麻';
+
+  @override
+  String get badgeBackgroundCloud => '云朵';
+
+  @override
+  String get badgeBackgroundPetal => '花瓣';
+
+  @override
+  String get badgeBackgroundWave => '波浪';
+
+  @override
+  String get badgeBackgroundStars => '星光';
+
+  @override
+  String get badgeBackgroundHint => '每五级解锁一个新的徽章展示背景。';
+
+  @override
+  String get deviceSignIn => '在此设备上以访客身份开始';
 
   @override
   String get home => '首页';
@@ -692,13 +728,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '此账号已达到 256 KiB 的容量上限，已恢复上次保存的记录。';
+  String get cloudQuotaBody => '账户存储空间已超过 256 KiB。本设备的记录和以前的备份会保留。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
 
   @override
-  String get cloudConflictBody => '请在设置的账户菜单中重新加载最新记录。';
+  String get cloudConflictBody => '备份已在其他设备上更改。请在设置的账户菜单中检查。';
 
   @override
   String get cloudConnectionError => '无法连接云端';
@@ -1046,10 +1082,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudSyncSaving => '正在保存到账号…';
 
   @override
-  String get cloudSyncReady => '所有更改将自动保存到此账号。';
+  String get cloudSyncReady => '个人资料会自动同步到账号，记录保存在当前设备。';
 
   @override
-  String get cloudSyncPending => '有些更改尚未保存，请检查连接后重试。';
+  String get cloudSyncPending => '无法保存个人资料或云备份，请检查连接后重试。';
 
   @override
   String get cloudReload => '重新加载已保存的记录';
@@ -1063,7 +1099,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
-  String get deviceSignIn => '在此设备上开始';
+  String get badgeEmptySlot => '空槽';
+
+  @override
+  String get badgeChooseOwned => '选择要装备的徽章';
+
+  @override
+  String get badgeNoAvailable => '没有可以装备的已获得徽章。';
+
+  @override
+  String get badgeRemove => '卸下徽章';
+
+  @override
+  String get badgeShowcaseBackground => '徽章展示背景';
+
+  @override
+  String get badgeBackgroundOff => '关闭';
+
+  @override
+  String get badgeBackgroundLinen => '亚麻';
+
+  @override
+  String get badgeBackgroundCloud => '云朵';
+
+  @override
+  String get badgeBackgroundPetal => '花瓣';
+
+  @override
+  String get badgeBackgroundWave => '波浪';
+
+  @override
+  String get badgeBackgroundStars => '星光';
+
+  @override
+  String get badgeBackgroundHint => '每五级解锁一个新的徽章展示背景。';
+
+  @override
+  String get deviceSignIn => '在此设备上以访客身份开始';
 
   @override
   String get home => '首页';
@@ -1746,13 +1818,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '此账号已达到 256 KiB 的容量上限，已恢复上次保存的记录。';
+  String get cloudQuotaBody => '账户存储空间已超过 256 KiB。本设备的记录和以前的备份会保留。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
 
   @override
-  String get cloudConflictBody => '请在设置的账户菜单中重新加载最新记录。';
+  String get cloudConflictBody => '备份已在其他设备上更改。请在设置的账户菜单中检查。';
 
   @override
   String get cloudConnectionError => '无法连接云端';
@@ -2100,10 +2172,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudSyncSaving => '正在保存到账号…';
 
   @override
-  String get cloudSyncReady => '所有更改将自动保存到此账号。';
+  String get cloudSyncReady => '个人资料会自动同步到账号，记录保存在当前设备。';
 
   @override
-  String get cloudSyncPending => '有些更改尚未保存，请检查连接后重试。';
+  String get cloudSyncPending => '无法保存个人资料或云备份，请检查连接后重试。';
 
   @override
   String get cloudReload => '重新加载已保存的记录';
@@ -2117,7 +2189,43 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get deviceSignIn => '在此裝置上開始';
+  String get badgeEmptySlot => '空欄位';
+
+  @override
+  String get badgeChooseOwned => '選擇要裝備的徽章';
+
+  @override
+  String get badgeNoAvailable => '沒有可裝備的已獲得徽章。';
+
+  @override
+  String get badgeRemove => '卸下徽章';
+
+  @override
+  String get badgeShowcaseBackground => '徽章展示背景';
+
+  @override
+  String get badgeBackgroundOff => '關閉';
+
+  @override
+  String get badgeBackgroundLinen => '亞麻';
+
+  @override
+  String get badgeBackgroundCloud => '雲朵';
+
+  @override
+  String get badgeBackgroundPetal => '花瓣';
+
+  @override
+  String get badgeBackgroundWave => '波浪';
+
+  @override
+  String get badgeBackgroundStars => '星光';
+
+  @override
+  String get badgeBackgroundHint => '每五級解鎖一個新的徽章展示背景。';
+
+  @override
+  String get deviceSignIn => '在此裝置上以訪客身分開始';
 
   @override
   String get home => '首頁';
@@ -2800,13 +2908,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudQuotaTitle => '已達免費儲存上限';
 
   @override
-  String get cloudQuotaBody => '此帳號已達 256 KiB 的容量上限，已恢復上次儲存的紀錄。';
+  String get cloudQuotaBody => '帳戶儲存空間已超過 256 KiB。本裝置的紀錄和之前的備份會保留。';
 
   @override
   String get cloudConflictTitle => '其他裝置已更新備份';
 
   @override
-  String get cloudConflictBody => '請在設定的帳戶選單中重新載入最新紀錄。';
+  String get cloudConflictBody => '備份已在其他裝置上變更。請在設定的帳戶選單中檢查。';
 
   @override
   String get cloudConnectionError => '無法連接雲端';
@@ -3154,10 +3262,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudSyncSaving => '正在儲存至帳號…';
 
   @override
-  String get cloudSyncReady => '所有變更將自動儲存到此帳號。';
+  String get cloudSyncReady => '個人資料會自動同步到帳號，紀錄儲存在目前裝置。';
 
   @override
-  String get cloudSyncPending => '有些變更尚未儲存，請檢查連線後再試一次。';
+  String get cloudSyncPending => '無法儲存個人資料或雲端備份，請檢查連線後再試一次。';
 
   @override
   String get cloudReload => '重新載入已儲存的紀錄';

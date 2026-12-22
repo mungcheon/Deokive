@@ -47,7 +47,7 @@ class CatalogOperationsDashboardTests(unittest.TestCase):
                                 "label": "출처가 있는 사진부터 검수",
                                 "row_count": 23,
                                 "next_action": "confirm exact source-page images",
-                                "intake_dir": "data/intake/image_updates/incoming",
+                                "intake_dir": "_local/data/intake/image_updates/incoming",
                                 "tool": "tools/import_agent_catalog_image_updates.py",
                             },
                             {
@@ -56,7 +56,7 @@ class CatalogOperationsDashboardTests(unittest.TestCase):
                                 "label": "사진 없는 항목의 출처 먼저 찾기",
                                 "row_count": 759,
                                 "next_action": "find exact source URLs",
-                                "intake_dir": "data/intake/field_updates/incoming",
+                                "intake_dir": "_local/data/intake/field_updates/incoming",
                                 "tool": "tools/import_agent_catalog_field_updates.py",
                             },
                         ],
@@ -996,7 +996,7 @@ class CatalogOperationsDashboardTests(unittest.TestCase):
         self.assertEqual(operator_board["quick_win_metric"], 2)
         self.assertEqual(operator_board["status"], "ready_for_agents")
         self.assertEqual(operator_board["first_work_order_lane"], "image_from_known_source")
-        self.assertEqual(operator_board["first_work_order_intake_dir"], "data/intake/image_updates/incoming")
+        self.assertEqual(operator_board["first_work_order_intake_dir"], "_local/data/intake/image_updates/incoming")
         self.assertEqual(operator_board["top_work_orders"][1]["row_count"], 759)
         storefront_board = next(item for item in payload["workboards"] if item["area"] == "Storefront candidates")
         self.assertEqual(storefront_board["ambiguous_metric"], 17)

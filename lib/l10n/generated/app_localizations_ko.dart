@@ -9,7 +9,43 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get deviceSignIn => '이 기기에서 시작';
+  String get badgeEmptySlot => '빈 슬롯';
+
+  @override
+  String get badgeChooseOwned => '장착할 배지 선택';
+
+  @override
+  String get badgeNoAvailable => '장착할 수 있는 획득 배지가 없어요.';
+
+  @override
+  String get badgeRemove => '배지 장착 해제';
+
+  @override
+  String get badgeShowcaseBackground => '배지 전시대 배경';
+
+  @override
+  String get badgeBackgroundOff => '해제';
+
+  @override
+  String get badgeBackgroundLinen => '린넨';
+
+  @override
+  String get badgeBackgroundCloud => '구름';
+
+  @override
+  String get badgeBackgroundPetal => '꽃잎';
+
+  @override
+  String get badgeBackgroundWave => '물결';
+
+  @override
+  String get badgeBackgroundStars => '별빛';
+
+  @override
+  String get badgeBackgroundHint => '5레벨마다 새 배지 전시대 배경이 열려요.';
+
+  @override
+  String get deviceSignIn => '이 기기에서 게스트로 시작하기';
 
   @override
   String get home => '홈';
@@ -695,13 +731,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cloudQuotaBody =>
-      '계정당 256 KiB 한도를 다 써서 추가 변경을 저장할 수 없어요. 마지막으로 저장한 계정 기록을 보여드려요.';
+      '계정의 256 KiB 저장 한도를 초과했어요. 이 기기의 기록과 이전 백업은 유지돼요.';
 
   @override
   String get cloudConflictTitle => '다른 기기에서 백업이 바뀌었어요';
 
   @override
-  String get cloudConflictBody => '설정의 계정 메뉴에서 최신 기록을 다시 불러올 수 있어요.';
+  String get cloudConflictBody => '다른 기기에서 백업이 변경됐어요. 계정 메뉴에서 다시 확인해 주세요.';
 
   @override
   String get cloudConnectionError => '클라우드에 연결할 수 없어요';
@@ -1052,10 +1088,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudSyncSaving => '계정에 저장하는 중…';
 
   @override
-  String get cloudSyncReady => '변경 사항은 이 계정에 자동 저장됩니다.';
+  String get cloudSyncReady => '프로필은 계정에 자동 저장되고, 내역은 이 기기에 저장됩니다.';
 
   @override
-  String get cloudSyncPending => '아직 계정에 저장되지 않은 변경이 있어요. 연결을 확인하고 다시 시도해 주세요.';
+  String get cloudSyncPending =>
+      '프로필 또는 클라우드 백업을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
 
   @override
   String get cloudReload => '서버 기록 다시 불러오기';

@@ -28,8 +28,8 @@ except Exception:
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "data" / "catalog_public.json"
 DEFAULT_META = ROOT / "data" / "catalog_public_meta.json"
-DEFAULT_INCOMING = ROOT / "data" / "intake" / "incoming"
-DEFAULT_PROCESSED = ROOT / "data" / "intake" / "processed"
+DEFAULT_INCOMING = ROOT / "_local" / "data" / "intake" / "incoming"
+DEFAULT_PROCESSED = ROOT / "_local" / "data" / "intake" / "processed"
 DEFAULT_REPORT = ROOT / "server" / "agent_goods_intake_import_report.json"
 
 CATALOG_FIELDS = [

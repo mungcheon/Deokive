@@ -6,10 +6,33 @@ import '../models/folder_item.dart';
 import '../models/goods_item.dart';
 import '../state/app_state.dart';
 import '../widgets/goods_item_image.dart';
+import '../widgets/manual_sort_tile.dart';
 import 'add_goods_screen.dart';
 import 'goods_detail_screen.dart';
 import 'goods_search_screen.dart';
 import 'ledger_screen.dart';
+
+List<PopupMenuEntry<GoodsSortType>> goodsSortMenuItems(BuildContext context) =>
+    const [
+      PopupMenuItem(value: GoodsSortType.nameAsc, child: Text('이름순')),
+      PopupMenuItem(value: GoodsSortType.seriesAsc, child: Text('시리즈순')),
+      PopupMenuItem(value: GoodsSortType.characterAsc, child: Text('캐릭터순')),
+      PopupMenuItem(value: GoodsSortType.categoryAsc, child: Text('카테고리순')),
+      PopupMenuItem(value: GoodsSortType.priceAsc, child: Text('가격 낮은 순')),
+      PopupMenuItem(value: GoodsSortType.priceDesc, child: Text('가격 높은 순')),
+      PopupMenuItem(value: GoodsSortType.quantityDesc, child: Text('수량 많은 순')),
+      PopupMenuItem(
+          value: GoodsSortType.purchaseDateNewest, child: Text('구매일 최신순')),
+      PopupMenuItem(
+          value: GoodsSortType.purchaseDateOldest, child: Text('구매일 오래된 순')),
+      PopupMenuItem(
+          value: GoodsSortType.releaseDateNewest, child: Text('발매일 최신순')),
+      PopupMenuItem(
+          value: GoodsSortType.releaseDateOldest, child: Text('발매일 오래된 순')),
+      PopupMenuItem(
+          value: GoodsSortType.favoritesFirst, child: Text('즐겨찾기 우선')),
+      PopupMenuItem(value: GoodsSortType.custom, child: Text('커스텀')),
+    ];
 
 class FolderDetailContent extends StatefulWidget {
   final FolderItem? folder;
@@ -187,6 +210,27 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
 
         final appliedSort = sortType ?? appState.defaultGoodsSortType;
         items = appState.sortGoods(items, appliedSort);
+        final manualSort =
+            appliedSort == GoodsSortType.custom && !selectionMode;
+
+        Widget sortableCard(GoodsItem item, Widget card) {
+          if (!manualSort) return card;
+          return ManualSortTile(
+            key: ValueKey('manual-goods-${item.id}'),
+            scope: widget.favoritesOnly
+                ? 'favorites'
+                : 'goods:${widget.folder!.id}',
+            itemId: item.id,
+            onMove: (from, to) {
+              if (widget.favoritesOnly) {
+                appState.reorderFavorites(from, to);
+              } else {
+                appState.reorderGoods(widget.folder!.id, from, to);
+              }
+            },
+            child: card,
+          );
+        }
 
         return Column(
           children: [
@@ -265,56 +309,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                         });
                         appState.setDefaultGoodsSortType(value);
                       },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: GoodsSortType.nameAsc,
-                          child: Text('이름순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.seriesAsc,
-                          child: Text('시리즈순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.characterAsc,
-                          child: Text('캐릭터순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.categoryAsc,
-                          child: Text('카테고리순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.priceAsc,
-                          child: Text('가격 낮은 순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.priceDesc,
-                          child: Text('가격 높은 순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.quantityDesc,
-                          child: Text('수량 많은 순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.purchaseDateNewest,
-                          child: Text('구매일 최신순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.purchaseDateOldest,
-                          child: Text('구매일 오래된 순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.releaseDateNewest,
-                          child: Text('발매일 최신순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.releaseDateOldest,
-                          child: Text('발매일 오래된 순'),
-                        ),
-                        PopupMenuItem(
-                          value: GoodsSortType.favoritesFirst,
-                          child: Text('즐겨찾기 우선'),
-                        ),
-                      ],
+                      itemBuilder: goodsSortMenuItems,
                       icon: const Icon(Icons.sort),
                     ),
                   if (selectionMode) ...[
@@ -358,6 +353,11 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                 ],
               ),
             ),
+            if (manualSort && items.length > 1)
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: ManualSortHint(),
+              ),
             Expanded(
               child: items.isEmpty
                   ? const Center(
@@ -375,7 +375,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                           itemBuilder: (context, index) {
                             final item = items[index];
                             final selected = selectedIds.contains(item.id);
-                            return _GoodsListRow(
+                            final card = _GoodsListRow(
                               item: item,
                               selected: selected,
                               selectionMode: selectionMode,
@@ -397,6 +397,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                               onFavoriteTap: () =>
                                   appState.toggleFavorite(item.id),
                             );
+                            return sortableCard(item, card);
                           },
                         )
                       : Center(
@@ -416,7 +417,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                                 final item = items[index];
                                 final selected = selectedIds.contains(item.id);
 
-                                return InkWell(
+                                final card = InkWell(
                                   borderRadius: BorderRadius.circular(18),
                                   onTap: () {
                                     if (selectionMode) {
@@ -548,6 +549,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                                     ),
                                   ),
                                 );
+                                return sortableCard(item, card);
                               },
                             ),
                           ),

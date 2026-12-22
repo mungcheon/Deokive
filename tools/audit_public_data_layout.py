@@ -9,30 +9,26 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from validate_agent_goods_intake import iter_input_files, load_json, validate_payload
+    from validate_agent_goods_intake import load_json, validate_payload
 except ImportError:
-    from tools.validate_agent_goods_intake import iter_input_files, load_json, validate_payload
+    from tools.validate_agent_goods_intake import load_json, validate_payload
 try:
     from validate_agent_catalog_image_updates import (
-        iter_input_files as iter_image_update_files,
         load_json as load_image_update_json,
         validate_payload as validate_image_update_payload,
     )
 except ImportError:
     from tools.validate_agent_catalog_image_updates import (
-        iter_input_files as iter_image_update_files,
         load_json as load_image_update_json,
         validate_payload as validate_image_update_payload,
     )
 try:
     from validate_agent_catalog_field_updates import (
-        iter_input_files as iter_field_update_files,
         load_json as load_field_update_json,
         validate_payload as validate_field_update_payload,
     )
 except ImportError:
     from tools.validate_agent_catalog_field_updates import (
-        iter_input_files as iter_field_update_files,
         load_json as load_field_update_json,
         validate_payload as validate_field_update_payload,
     )
@@ -47,7 +43,7 @@ DATA = ROOT / "data"
 CATALOG = DATA / "catalog_public.json"
 CATALOG_META = DATA / "catalog_public_meta.json"
 SITE_STATUS = DATA / "site_status_public.json"
-INTAKE = DATA / "intake"
+INTAKE = ROOT / "_local" / "data" / "intake"
 INCOMING = INTAKE / "incoming"
 PROCESSED = INTAKE / "processed"
 REJECTED = INTAKE / "rejected"
@@ -82,21 +78,7 @@ ALLOWED_DATA_FILES = {
     "data/intake/incoming/.gitkeep",
     "data/intake/processed/.gitkeep",
     "data/intake/rejected/.gitkeep",
-    "data/intake/sources/anymy_kuji_campaigns.json",
-    "data/intake/sources/chiikawa_online_kuji_campaigns.json",
-    "data/intake/sources/ichiban_kuji_campaigns.json",
     "data/intake/templates/agent_goods_intake.template.json",
-}
-ALLOWED_INTAKE_RECORD_DIRS = {
-    "data/intake/incoming",
-    "data/intake/processed",
-    "data/intake/rejected",
-    "data/intake/image_updates/incoming",
-    "data/intake/image_updates/processed",
-    "data/intake/image_updates/rejected",
-    "data/intake/field_updates/incoming",
-    "data/intake/field_updates/processed",
-    "data/intake/field_updates/rejected",
 }
 
 REQUIRED_ITEM_FIELDS = {
@@ -133,16 +115,7 @@ def iter_data_filesystem_files() -> list[str]:
 
 
 def is_allowed_data_path(path: str) -> bool:
-    normalized = path.replace("\\", "/")
-    if normalized in ALLOWED_DATA_FILES:
-        return True
-    candidate = Path(normalized)
-    parent = candidate.parent.as_posix()
-    return (
-        parent in ALLOWED_INTAKE_RECORD_DIRS
-        and candidate.suffix.lower() == ".json"
-        and candidate.name != ".gitkeep"
-    )
+    return path.replace("\\", "/") in ALLOWED_DATA_FILES
 
 
 def is_valid_intake_record_name(path: Path) -> bool:
@@ -301,7 +274,7 @@ def audit_intake_sources(errors: list[str]) -> dict[str, int]:
 
 
 def _audit_goods_intake_dir(path: Path, label: str, errors: list[str]) -> dict[str, int]:
-    files = iter_input_files([path])
+    files = sorted(path.glob("*.json"))
     item_count = 0
     for file_path in files:
         if not is_valid_intake_record_name(file_path):
@@ -330,7 +303,7 @@ def _audit_image_update_dir(
     errors: list[str],
     catalog_rows: dict[int, dict[str, Any]] | None,
 ) -> dict[str, int]:
-    files = iter_image_update_files([path])
+    files = sorted(path.glob("*.json"))
     update_count = 0
     for file_path in files:
         if not is_valid_intake_record_name(file_path):
@@ -373,7 +346,7 @@ def _audit_field_update_dir(
     errors: list[str],
     catalog_rows: dict[int, dict[str, Any]] | None,
 ) -> dict[str, int]:
-    files = iter_field_update_files([path])
+    files = sorted(path.glob("*.json"))
     update_count = 0
     for file_path in files:
         if not is_valid_intake_record_name(file_path):

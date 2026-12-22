@@ -55,7 +55,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final l = AppStrings.translations(context);
     setState(() => _starting = true);
     try {
-      if (!await app.startWithAutoNickname() && mounted) {
+      final success = widget.deviceOnly
+          ? await app.startWithAutoNickname()
+          : await app.startDeviceGuest();
+      if (!success && mounted) {
         await _notice(l.cloudActionError, l.retry);
       }
     } finally {
@@ -236,6 +239,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
+                                const SizedBox(height: 14),
+                                TextButton(
+                                  onPressed: _starting ? null : _startOnDevice,
+                                  child: Text(l.deviceSignIn),
+                                ),
                               ],
                               const SizedBox(height: 10),
                             ],
