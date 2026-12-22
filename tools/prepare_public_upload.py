@@ -1,14 +1,14 @@
-"""Prepare a GitHub Desktop upload archive without local settings or Git history."""
+"""Prepare a GitHub Desktop upload folder without local settings or Git history."""
 
 from __future__ import annotations
 
 import base64
 import json
 import re
+import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,27 +91,24 @@ def main() -> None:
     paths = public_files()
     verify_no_secrets(paths)
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    destination = ROOT / "_local" / f"public-upload-{timestamp}.zip"
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination = ROOT / "_local" / f"public-upload-{timestamp}"
+    destination.mkdir(parents=True, exist_ok=False)
     total_bytes = 0
-    with ZipFile(destination, mode="x", compression=ZIP_DEFLATED, compresslevel=1) as archive:
-        for relative in paths:
-            source = ROOT / relative
-            size = source.stat().st_size
-            if size > 100 * 1024 * 1024:
-                raise SystemExit(f"GitHub 파일 크기 제한을 확인하세요: {relative}")
-            archive.write(source, relative.as_posix())
-            total_bytes += size
-
-    with ZipFile(destination) as archive:
-        expected = [path.as_posix() for path in paths]
-        if archive.namelist() != expected or archive.testzip() is not None:
-            raise SystemExit("공개 ZIP 검증에 실패했습니다. 이 파일을 업로드에 사용하지 마세요.")
+    for relative in paths:
+        source = ROOT / relative
+        target = destination / relative
+        if source.stat().st_size > 100 * 1024 * 1024:
+            raise SystemExit(f"GitHub 파일 크기 제한을 확인하세요: {relative}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        if target.stat().st_size != source.stat().st_size:
+            raise SystemExit(f"복사된 파일의 크기가 다릅니다: {relative}")
+        total_bytes += target.stat().st_size
 
     manifest = destination.with_suffix(".txt")
     manifest.write_text("\n".join(path.as_posix() for path in paths) + "\n", encoding="utf-8")
     print(f"{len(paths):,}개 공개 파일 ({total_bytes / 1024 / 1024:,.1f} MiB) 준비 완료")
-    print(f"업로드용 ZIP: {destination}")
+    print(f"업로드용 폴더: {destination}")
     print(f"파일 목록: {manifest}")
 
 
