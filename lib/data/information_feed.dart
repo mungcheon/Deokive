@@ -66,6 +66,7 @@ class OfficialXAccount {
   final accounts = <String, OfficialXAccount>{};
   final posts = <String, BoardPost>{};
   final titles = data['titles'];
+  final titleTranslations = data['titleTranslations'];
   final photos = data['photos'];
   final accountNames = data['accountNames'];
   final maximumDate = DateTime.now().toUtc().add(const Duration(days: 1));
@@ -99,6 +100,8 @@ class OfficialXAccount {
         xPostId: id,
         tag: BoardPostTag.info,
         title: title is String ? title.trim() : '',
+        titleTranslations: readBoardTitleTranslations(
+            titleTranslations is Map ? titleTranslations[id] : null),
         summary: '',
         content: '',
         author: '@$key',
@@ -184,6 +187,7 @@ List<BoardPost> parsePublishedInformation(String source) {
       tag: category == 'notice' ? BoardPostTag.notice : BoardPostTag.info,
       informationGenre: genre?.name,
       title: title.trim(),
+      titleTranslations: readBoardTitleTranslations(item['titleTranslations']),
       summary:
           item['summary'] is String ? (item['summary'] as String).trim() : '',
       content: content.trim(),

@@ -31,7 +31,13 @@ class OfficialXFeedTests(unittest.TestCase):
         previous = {'posts': {'MARKET': ['2130000000000000000', '2131000000000000000', '2132000000000000000'],
                               'else': ['2134000000000000000']},
                     'titles': {'2130000000000000000': 'Previous heading',
+                               '2132000000000000000': 'Old article heading',
                                '2134000000000000000': 'Unlisted heading'},
+                    'titleTranslations': {
+                        '2130000000000000000': {'ko': '이전 제목'},
+                        '2132000000000000000': {'ko': '오래된 제목'},
+                        '2134000000000000000': {'ko': '외부 계정 제목'},
+                    },
                     'photos': {'2130000000000000000': 'https://pbs.twimg.com/media/previous.jpg',
                                '2131000000000000000': 'https://pbs.twimg.com/media/sensitive.jpg',
                                '2134000000000000000': 'https://pbs.twimg.com/media/unlisted.jpg'}}
@@ -41,6 +47,9 @@ class OfficialXFeedTests(unittest.TestCase):
         ]})
         self.assertEqual(result['titles'], {'2132000000000000000': 'Article heading',
                                             '2130000000000000000': 'Previous heading'})
+        self.assertEqual(result['titleTranslations'], {
+            '2130000000000000000': {'ko': '이전 제목'},
+        })
         self.assertEqual(result['photos'], {
             '2132000000000000000': 'https://pbs.twimg.com/media/first.jpg',
             '2130000000000000000': 'https://pbs.twimg.com/media/previous.jpg',

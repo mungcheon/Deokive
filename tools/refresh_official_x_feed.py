@@ -134,9 +134,28 @@ def merge_references(config, payload, previous=None):
     posts = {handle: sorted(ids, key=int, reverse=True)[:RETAIN_PER_ACCOUNT]
              for handle, ids in refs.items() if ids}
     retained_ids = [post_id for ids in posts.values() for post_id in ids]
+    retained = set(retained_ids)
+    translations = {}
+    for source in (previous or {}, config):
+        stored_titles = source.get('titles', {})
+        stored_translations = source.get('titleTranslations')
+        if not isinstance(stored_translations, dict):
+            continue
+        for post_id, labels in stored_translations.items():
+            if (post_id not in retained or post_id not in titles
+                    or stored_titles.get(post_id) != titles[post_id]
+                    or not isinstance(labels, dict)):
+                continue
+            translations.setdefault(post_id, {}).update({
+                language: name.strip()
+                for language, name in labels.items()
+                if language in ('ko', 'en', 'ja', 'zh_Hans', 'zh_Hant')
+                and isinstance(name, str) and name.strip()
+            })
     return dict(config, posts=posts,
                 titles={post_id: titles[post_id] for post_id in retained_ids if post_id in titles},
-                photos={post_id: photos[post_id] for post_id in retained_ids if post_id in photos})
+                photos={post_id: photos[post_id] for post_id in retained_ids if post_id in photos},
+                titleTranslations=translations)
 
 
 def main():

@@ -126,12 +126,14 @@ enum AuthProviderType {
 /// Cached translation/processing result for a board post in one target
 /// language. Stored under `appState.postTranslations[postId][langCode]`.
 class ProcessedTranslation {
+  final String? sourceTitle;
   final String title;
   final String summary;
   final String content;
   final DateTime translatedAt;
 
   const ProcessedTranslation({
+    this.sourceTitle,
     required this.title,
     required this.summary,
     required this.content,
@@ -139,6 +141,7 @@ class ProcessedTranslation {
   });
 
   Map<String, dynamic> toJson() => {
+        if (sourceTitle != null) 'sourceTitle': sourceTitle,
         'title': title,
         'summary': summary,
         'content': content,
@@ -147,6 +150,7 @@ class ProcessedTranslation {
 
   factory ProcessedTranslation.fromJson(Map<String, dynamic> json) {
     return ProcessedTranslation(
+      sourceTitle: json['sourceTitle'] as String?,
       title: json['title'] as String? ?? '',
       summary: json['summary'] as String? ?? '',
       content: json['content'] as String? ?? '',
@@ -433,10 +437,6 @@ class AppState extends ChangeNotifier {
         if (!cloudOnly) await _refreshAdminModeFromServer();
         unawaited(syncBoardFromServer());
         unawaited(syncCatalogFromServer());
-      } else {
-        // Background-fill cached translations for any pre-existing posts that
-        // don't have one yet (seed notices, posts added before this version).
-        unawaited(_backfillBoardTranslations());
       }
     } catch (error, stackTrace) {
       if (kDebugMode) {
@@ -449,6 +449,7 @@ class AppState extends ChangeNotifier {
       await Future.wait([_loadPublishedInformation(), _loadOfficialXFeed()]);
       startupResolved = true;
       notifyListeners();
+      unawaited(_backfillBoardTranslations());
     }
   }
 
@@ -461,8 +462,12 @@ class AppState extends ChangeNotifier {
     // Snapshot so concurrent edits don't break the iteration.
     final snapshot = List<BoardPost>.from(boardPosts);
     for (final post in snapshot) {
-      if (post.xPostId != null) continue;
-      if (cachedTranslationFor(post.id, code) != null) continue;
+      if (appLanguage.translationCode != code) return;
+      if (post.xPostId != null &&
+          (post.title.isEmpty || post.titleTranslations.containsKey(code))) {
+        continue;
+      }
+      if (cachedTranslationFor(post, code) != null) continue;
       if (post.title.trim().isEmpty && post.content.trim().isEmpty) continue;
       try {
         await translateBoardPost(post, code);
@@ -2002,6 +2007,7 @@ class AppState extends ChangeNotifier {
     appLanguage = language;
     _persistStorageValues();
     notifyListeners();
+    unawaited(_backfillBoardTranslations());
   }
 
   /// Sign in AS a local account that has [account]'s email linked. Both
@@ -2441,6 +2447,16 @@ class AppState extends ChangeNotifier {
         raw = await rootBundle.loadString(asset, cache: !refresh);
       }
       final feed = parseOfficialXFeed(raw);
+      final previousTitles = {
+        for (final post in boardPosts)
+          if (post.xPostId != null) post.id: post.title,
+      };
+      for (final post in feed.posts) {
+        final previous = previousTitles[post.id];
+        if (previous != null && previous != post.title) {
+          postTranslations.remove(post.id);
+        }
+      }
       officialXAccounts = feed.accounts;
       boardPosts.removeWhere((post) => post.id.startsWith(officialXPostPrefix));
       boardPosts.addAll(feed.posts);
@@ -2455,6 +2471,7 @@ class AppState extends ChangeNotifier {
       _loadPublishedInformation(refresh: true),
       _loadOfficialXFeed(refresh: true)
     ]);
+    unawaited(_backfillBoardTranslations());
     if (!readOnlyPublicSite) await syncBoardFromServer(force: true);
   }
 
@@ -3632,8 +3649,11 @@ class AppState extends ChangeNotifier {
     await _storageBox!.put(_postTranslationsKey, serialized);
   }
 
-  ProcessedTranslation? cachedTranslationFor(String postId, String langCode) {
-    return postTranslations[postId]?[langCode];
+  ProcessedTranslation? cachedTranslationFor(BoardPost post, String langCode) {
+    final cached = postTranslations[post.id]?[langCode];
+    // A feed update can change a headline while the app is closed.
+    if (post.xPostId != null && cached?.sourceTitle != post.title) return null;
+    return cached;
   }
 
   /// Translate a board post into [langCode] using the **free** Google
@@ -3644,7 +3664,7 @@ class AppState extends ChangeNotifier {
     BoardPost post,
     String langCode,
   ) async {
-    final existing = cachedTranslationFor(post.id, langCode);
+    final existing = cachedTranslationFor(post, langCode);
     if (existing != null) {
       if (kDebugMode) debugPrint('🌐 translate[${post.id}] cache HIT');
       return existing;
@@ -3662,18 +3682,34 @@ class AppState extends ChangeNotifier {
     try {
       final svc = FreeTranslationService();
       try {
-        final result = await svc.process(
-          rawTitle: post.title,
-          rawSummary: post.summary,
-          rawContent: post.content,
-          targetLanguageCode: langCode,
-        );
-        final entry = ProcessedTranslation(
-          title: result.title.isEmpty ? post.title : result.title,
-          summary: result.summary.isEmpty ? post.summary : result.summary,
-          content: result.content.isEmpty ? post.content : result.content,
-          translatedAt: DateTime.now(),
-        );
+        final ProcessedTranslation entry;
+        if (post.xPostId != null) {
+          final title = (await svc.translateText(post.title, langCode)).trim();
+          if (title.isEmpty ||
+              !boardPosts.any((p) => p.id == post.id && p.title == post.title)) {
+            return null;
+          }
+          entry = ProcessedTranslation(
+            sourceTitle: post.title,
+            title: title,
+            summary: post.summary,
+            content: post.content,
+            translatedAt: DateTime.now(),
+          );
+        } else {
+          final result = await svc.process(
+            rawTitle: post.title,
+            rawSummary: post.summary,
+            rawContent: post.content,
+            targetLanguageCode: langCode,
+          );
+          entry = ProcessedTranslation(
+            title: result.title.isEmpty ? post.title : result.title,
+            summary: result.summary.isEmpty ? post.summary : result.summary,
+            content: result.content.isEmpty ? post.content : result.content,
+            translatedAt: DateTime.now(),
+          );
+        }
         final bucket = postTranslations.putIfAbsent(post.id, () => {});
         bucket[langCode] = entry;
         await _persistPostTranslations();
@@ -3738,7 +3774,7 @@ class AppState extends ChangeNotifier {
           final tx = FreeTranslationService();
           try {
             for (final post in fresh) {
-              if (cachedTranslationFor(post.id, langCode) != null) continue;
+              if (cachedTranslationFor(post, langCode) != null) continue;
               try {
                 final result = await tx.process(
                   rawTitle: post.title,

@@ -33,6 +33,7 @@ class BoardPost {
   final String id;
   final BoardPostTag tag;
   final String title;
+  final Map<String, String> titleTranslations;
   final String summary;
   final String content;
   final DateTime date;
@@ -53,6 +54,7 @@ class BoardPost {
     required this.id,
     required this.tag,
     required this.title,
+    this.titleTranslations = const {},
     required this.summary,
     required this.content,
     required this.date,
@@ -93,6 +95,8 @@ class BoardPost {
       id: id ?? this.id,
       tag: tag ?? this.tag,
       title: title ?? this.title,
+      titleTranslations:
+          title == null || title == this.title ? titleTranslations : const {},
       summary: summary ?? this.summary,
       content: content ?? this.content,
       date: date ?? this.date,
@@ -115,6 +119,8 @@ class BoardPost {
         'id': id,
         'tag': tag.name,
         'title': title,
+        if (titleTranslations.isNotEmpty)
+          'titleTranslations': titleTranslations,
         'summary': summary,
         'content': content,
         'date': date.toIso8601String(),
@@ -147,6 +153,7 @@ class BoardPost {
         orElse: () => BoardPostTag.info,
       ),
       title: json['title'] as String? ?? '',
+      titleTranslations: readBoardTitleTranslations(json['titleTranslations']),
       summary: json['summary'] as String? ?? '',
       content: json['content'] as String? ?? '',
       date: DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
@@ -164,6 +171,15 @@ class BoardPost {
       xPostId: json['xPostId'] as String?,
     );
   }
+}
+
+Map<String, String> readBoardTitleTranslations(Object? value) {
+  if (value is! Map) return const {};
+  return Map.unmodifiable({
+    for (final language in ['ko', 'en', 'ja', 'zh_Hans', 'zh_Hant'])
+      if (value[language] case final String title when title.trim().isNotEmpty)
+        language: title.trim(),
+  });
 }
 
 class InfoBot {

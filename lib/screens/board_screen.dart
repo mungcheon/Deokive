@@ -22,6 +22,15 @@ String _xSourceName(BoardPost post, AppState app) {
       post.author;
 }
 
+String _postTitle(BoardPost post, AppState app, AppLocalizations l) {
+  final language = app.appLanguage.translationCode;
+  return post.titleTranslations[language] ??
+      app.cachedTranslationFor(post, language)?.title ??
+      (post.title.isEmpty && post.xPostId != null
+          ? l.officialXPost
+          : post.title);
+}
+
 class InformationScreen extends StatefulWidget {
   const InformationScreen(
       {super.key, this.initialCategory = BoardPostTag.info});
@@ -48,12 +57,14 @@ class _InformationScreenState extends State<InformationScreen> {
     final query = _search.text.trim().toLowerCase();
     if (query.isEmpty) return true;
     final translated =
-        app.cachedTranslationFor(post.id, app.appLanguage.translationCode);
+        app.cachedTranslationFor(post, app.appLanguage.translationCode);
     final searchable = [
       post.title,
       post.summary,
       post.content,
-      translated?.title ?? '',
+      post.titleTranslations[app.appLanguage.translationCode] ??
+          translated?.title ??
+          '',
       translated?.summary ?? '',
       translated?.content ?? '',
       if (post.xPostId != null) ...[post.author, _xSourceName(post, app)],
@@ -245,13 +256,9 @@ class _InformationScreenState extends State<InformationScreen> {
                     }
                     final post = posts[index];
                     final translation = app.cachedTranslationFor(
-                        post.id, app.appLanguage.translationCode);
+                        post, app.appLanguage.translationCode);
                     final summary = translation?.summary ?? post.summary;
-                    final title = post.xPostId == null
-                        ? translation?.title ?? post.title
-                        : post.title.isEmpty
-                            ? l.officialXPost
-                            : post.title;
+                    final title = _postTitle(post, app, l);
                     return Card(
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -315,6 +322,12 @@ class _InformationScreenState extends State<InformationScreen> {
                                   ),
                                   const SizedBox(height: 5),
                                   _PostDate(post),
+                                  if (post.xPostId != null)
+                                    Text(
+                                      l.officialXSource(
+                                          _xSourceName(post, app)),
+                                      style: theme.textTheme.labelMedium,
+                                    ),
                                   if (summary.isNotEmpty)
                                     Text(summary,
                                         maxLines: 2,
@@ -402,14 +415,10 @@ class _InformationDetail extends StatelessWidget {
             .firstOrNull ??
         post;
     final translation =
-        app.cachedTranslationFor(current.id, app.appLanguage.translationCode);
+        app.cachedTranslationFor(current, app.appLanguage.translationCode);
     final source = Uri.tryParse(current.sourceUrl ?? '');
     final isXPost = current.xPostId != null;
-    final title = isXPost
-        ? current.title.isEmpty
-            ? l.officialXPost
-            : current.title
-        : translation?.title ?? current.title;
+    final title = _postTitle(current, app, l);
     return Scaffold(
       appBar: deokiveAppBar(
         screenTitle: current.tag == BoardPostTag.notice
