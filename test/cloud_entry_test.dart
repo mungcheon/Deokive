@@ -1,13 +1,17 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:deokive/l10n/generated/app_localizations.dart';
 import 'package:deokive/models/folder_item.dart';
 import 'package:deokive/models/goods_item.dart';
 import 'package:deokive/screens/cloud_archive_screen.dart';
+import 'package:deokive/screens/device_backup_screen.dart';
 import 'package:deokive/screens/welcome_screen.dart';
 import 'package:deokive/services/cloud_account_archive.dart';
 import 'package:deokive/state/app_state.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -77,7 +81,7 @@ void main() {
     await app.connectCloudAccount(account, nickname: 'Account');
     expect(app.isDeviceGuest, isFalse);
     expect(app.goodsItems, isEmpty);
-    expect(await app.reloadCloudAccount(), isTrue);
+    expect(await app.recoverOldCloudBackup(), isTrue);
     expect(app.goodsItems.map((item) => item.name), ['cloud merch']);
     expect(app.isPostBookmarked('device-bookmark'), isFalse);
     app.disconnectCloudAccount();
@@ -106,25 +110,33 @@ void main() {
         contains('previous merch'));
   });
 
-  test('profile syncs while records require an explicit backup and restore',
+  test(
+      'profile syncs, while record files move between devices without Supabase',
       () async {
     final app = AppState(cloudOnly: true);
-    final a = _Store('cloud-a', 'A');
-    final b = _Store('cloud-b', 'B');
+    final a = _Store('cloud-a', 'Old online backup');
+    final b = _Store('cloud-b', null);
     await app.connectCloudAccount(a, nickname: 'First');
     expect(app.displayName, 'First');
     expect(app.tag, '@deokive1');
     expect(app.goodsItems, isEmpty);
-    app.addGoods(_good('A purchase'));
+    app.addGoods(_good('A purchase').copyWith(
+      imageBytesList: [
+        Uint8List.fromList([1, 2, 3])
+      ],
+    ));
     await app.syncCloudAccount();
     expect(a.revisions, isEmpty);
     app.setFavoriteGenre('Animation');
     await app.syncCloudAccount();
-    expect(a.savedNames, ['A']);
+    expect(a.lastProfile!.keys, unorderedEquals(['profile', 'profileStyle']));
     expect(a.revisions, [1]);
     expect(app.equipBadgeInSlot(2, 'count_01'), isTrue);
-    expect(await app.backupCloudAccount(), isTrue);
-    expect(a.savedNames, ['A purchase']);
+    app.togglePostBookmark('post-1');
+    final file = jsonEncode(app.createDeviceBackup());
+    expect(file, isNot(contains('First')));
+    expect(file, isNot(contains('cloud-a')));
+
     await app.connectCloudAccount(b, nickname: 'Second');
     expect(app.goodsItems, isEmpty);
     await app.connectCloudAccount(a, nickname: 'First');
@@ -140,25 +152,32 @@ void main() {
     await secondDevice.connectCloudAccount(a, nickname: 'First');
     expect(secondDevice.homeProfile.favoriteGenre, 'Animation');
     expect(secondDevice.goodsItems, isEmpty);
-    expect(await secondDevice.reloadCloudAccount(), isTrue);
+    await secondDevice
+        .restoreDeviceBackup(jsonDecode(file) as Map<String, dynamic>);
     expect(secondDevice.goodsItems.map((item) => item.name), ['A purchase']);
+    expect(secondDevice.goodsItems.single.imageBytes, orderedEquals([1, 2, 3]));
     expect(secondDevice.equippedBadgeSlots.map((badge) => badge?.id),
         [null, null, 'count_01']);
+    expect(secondDevice.isPostBookmarked('post-1'), isTrue);
+    expect(a.revisions, [1]);
+    secondDevice.disconnectCloudAccount();
+    await secondDevice.connectCloudAccount(a, nickname: 'First');
+    expect(secondDevice.goodsItems.single.imageBytes, orderedEquals([1, 2, 3]));
+    expect(secondDevice.isPostBookmarked('post-1'), isTrue);
   });
 
-  test('a profile-only archive is not treated as a backup', () async {
+  test('a malformed backup leaves current device records intact', () async {
     final app = AppState(cloudOnly: true);
-    final store = _Store('new-account', null);
-    await app.connectCloudAccount(store, nickname: 'First');
+    await app.connectCloudAccount(_Store('new-account', null),
+        nickname: 'First');
     app.addGoods(_good('local item'));
-    app.setFavoriteGenre('Animation');
-    await app.syncCloudAccount();
-    expect(app.hasCloudBackup, isFalse);
-    expect(await app.reloadCloudAccount(), isFalse);
+    await expectLater(
+        app.restoreDeviceBackup({
+          ...app.createDeviceBackup(),
+          'goodsItems': 'invalid',
+        }),
+        throwsFormatException);
     expect(app.goodsItems.map((item) => item.name), ['local item']);
-    expect(await app.backupCloudAccount(), isTrue);
-    expect(app.hasCloudBackup, isTrue);
-    expect(store.savedNames, ['local item']);
   });
 
   test('manual folder, goods and favorite order survive backup restore',
@@ -179,14 +198,14 @@ void main() {
     app.reorderFolders(null, 'folder-a', 'folder-b');
     app.reorderGoods('default-folder', 'good-a', 'good-b');
     app.reorderFavorites('good-b', 'good-a');
-    expect(await app.backupCloudAccount(), isTrue);
+    final file = app.createDeviceBackup();
 
     app.reorderFolders(null, 'folder-b', 'folder-a');
     app.reorderGoods('default-folder', 'good-b', 'good-a');
     app.reorderFavorites('good-a', 'good-b');
     app.setFolderSortType(FolderSortType.nameAsc);
     app.setDefaultGoodsSortType(GoodsSortType.nameAsc);
-    expect(await app.reloadCloudAccount(), isTrue);
+    await app.restoreDeviceBackup(file);
     expect(app.folderSortType, FolderSortType.custom);
     expect(app.defaultGoodsSortType, GoodsSortType.custom);
     expect(
@@ -199,73 +218,88 @@ void main() {
     expect(app.favoriteGoods().map((item) => item.id), ['good-a', 'good-b']);
   });
 
-  test('profile edits preserve a backup that another device just updated',
-      () async {
+  test('legacy backup remains available after a profile write', () async {
     final app = AppState(cloudOnly: true);
     final store = _Store('shared-backup', 'initial backup');
     await app.connectCloudAccount(store, nickname: 'First');
-    await store.save({
-      'version': 1,
-      'backupAvailable': true,
-      'goodsItems': [_good('new remote backup').toJson()],
-    }, 1);
     app.setShowcaseBgTier(0);
     await app.syncCloudAccount();
-    expect(store.savedNames, ['new remote backup']);
     expect(app.goodsItems, isEmpty);
-    app.disconnectCloudAccount();
-    await app.connectCloudAccount(store, nickname: 'First');
+    expect(await app.recoverOldCloudBackup(), isTrue);
+    expect(app.goodsItems.map((item) => item.name), ['initial backup']);
     expect(app.selectedShowcaseBgTier, 0);
-    expect(app.goodsItems, isEmpty);
-    expect(await app.reloadCloudAccount(), isTrue);
-    expect(app.goodsItems.map((item) => item.name), ['new remote backup']);
   });
 
-  test('a late manual backup cannot alter the next account', () async {
-    final app = AppState(cloudOnly: true);
-    final a = _Store('cloud-a', 'A')..delayed = Completer<int>();
-    final b = _Store('cloud-b', 'B');
-    await app.connectCloudAccount(a, nickname: 'First');
-    app.addGoods(_good('pending A'));
-    final oldWrite = app.backupCloudAccount();
-    await a.saveStarted.future;
-    await app.connectCloudAccount(b, nickname: 'Second');
-    a.delayed!.complete(2);
-    await oldWrite;
-    app.addGoods(_good('only B'));
-    expect(await app.backupCloudAccount(), isTrue);
-    expect(b.savedNames, ['only B']);
-    expect(b.revisions, [1]);
-  });
-
-  test('backup quota leaves local records and previous backup intact',
+  test('local records can open and transfer when the profile service fails',
       () async {
     final app = AppState(cloudOnly: true);
-    final store = _Store('cloud-a', 'A');
+    final store = _Store('offline-account', null)..unavailable = true;
     await app.connectCloudAccount(store, nickname: 'First');
+    expect(app.isCloudAccount, isTrue);
+    expect(app.cloudArchiveStatus, CloudArchiveStatus.unavailable);
     app.addGoods(_good('x' * 270000));
-    expect(await app.backupCloudAccount(), isFalse);
-    expect(app.cloudArchiveStatus, CloudArchiveStatus.quota);
+    final backup = app.createDeviceBackup();
+    expect(jsonEncode(backup).length, greaterThan(256 * 1024));
+    await app.restoreDeviceBackup(backup);
     expect(app.goodsItems.single.name.length, 270000);
     expect(store.revisions, isEmpty);
-    expect(app.cloudHasPendingChanges, isFalse);
-    expect(await app.reloadCloudAccount(), isTrue);
-    expect(app.goodsItems.map((item) => item.name), ['A']);
+    app.disconnectCloudAccount();
+    await app.connectCloudAccount(store, nickname: 'First');
+    expect(app.goodsItems.single.name.length, 270000);
   });
 
-  test('manual backup conflict never silently overwrites the server', () async {
+  test('guest backup can be imported to a signed-in account', () async {
     final app = AppState(cloudOnly: true);
-    final store = _Store('cloud-a', 'A')..rejectConflict = true;
-    await app.connectCloudAccount(store, nickname: 'First');
-    app.addGoods(_good('client only'));
-    expect(await app.backupCloudAccount(), isFalse);
-    expect(app.cloudArchiveStatus, CloudArchiveStatus.conflict);
-    expect(app.goodsItems.map((item) => item.name), ['client only']);
-    expect(app.cloudHasPendingChanges, isFalse);
-    await app.syncCloudAccount();
-    expect(store.revisions, [1]);
-    expect(await app.reloadCloudAccount(), isTrue);
-    expect(app.goodsItems.map((item) => item.name), ['A']);
+    expect(await app.startDeviceGuest(), isTrue);
+    app.addGoods(_good('guest merch'));
+    final file = app.createDeviceBackup();
+    final store = _Store('account-receiving-guest-data', null);
+    await app.connectCloudAccount(store, nickname: 'Account');
+    await app.restoreDeviceBackup(file);
+    expect(app.goodsItems.single.name, 'guest merch');
+    expect(app.displayName, 'Account');
+    expect(store.revisions, isEmpty);
+  });
+
+  testWidgets('backup screen saves a file and asks before replacing records',
+      (tester) async {
+    final app = AppState(cloudOnly: true);
+    final picker = _BackupFilePicker();
+    FilePicker? previous;
+    try {
+      previous = FilePicker.platform;
+    } catch (_) {
+      // The mobile plugin is not registered in the widget runner.
+    }
+    FilePicker.platform = picker;
+    addTearDown(() {
+      if (previous != null) FilePicker.platform = previous;
+    });
+    await tester.runAsync(() async {
+      await app.connectCloudAccount(_Store('backup-screen', null),
+          nickname: 'Collector');
+    });
+    await tester.pumpWidget(ChangeNotifierProvider<AppState>.value(
+      value: app,
+      child: MaterialApp(
+        locale: const Locale('ko'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const DeviceBackupScreen(),
+      ),
+    ));
+    await tester.tap(find.text('백업 파일 저장'));
+    await tester.pumpAndSettle();
+    expect(picker.name, endsWith('.json'));
+    expect(jsonDecode(utf8.decode(picker.bytes!))['format'],
+        'deokive-device-backup');
+    await tester.tap(find.text('백업 파일 불러오기'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('취소'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }
 
@@ -275,52 +309,86 @@ GoodsItem _good(String name) => GoodsItem.fromJson({
       'folderId': 'default-folder',
     });
 
-class _Store implements CloudAccountArchiveStore {
+class _Store implements CloudAccountArchiveStore, LegacyCloudBackupStore {
   _Store(this.userId, this.name) : _savedRevision = name == null ? 0 : 1;
 
   @override
   final String userId;
   final String? name;
   final revisions = <int>[];
-  List<String>? savedNames;
-  Map<String, dynamic>? _savedArchive;
+  Map<String, dynamic>? lastProfile;
   int _savedRevision;
-  final saveStarted = Completer<void>();
-  Completer<int>? delayed;
-  bool rejectConflict = false;
+  bool unavailable = false;
 
   @override
-  Future<CloudAccountArchive> load() async => CloudAccountArchive(
-        revision: _savedRevision,
-        tag: 'deokive1',
-        data: _savedArchive ??
-            (name == null
-                ? null
-                : {
-                    'version': 1,
-                    'folders': [],
-                    'goodsItems': [_good(name!).toJson()],
-                    'calendarEvents': [],
-                  }),
-      );
+  Future<CloudAccountArchive> load() async {
+    if (unavailable) throw Exception('Profile storage unavailable');
+    return CloudAccountArchive(
+        revision: _savedRevision, tag: 'deokive1', data: lastProfile);
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadLegacyBackup() async => name == null
+      ? null
+      : {
+          'version': 1,
+          'folders': [],
+          'goodsItems': [_good(name!).toJson()],
+          'calendarEvents': [],
+        };
 
   @override
   Future<int> save(Map<String, dynamic> archive, int expectedRevision) async {
     revisions.add(expectedRevision);
-    if (!saveStarted.isCompleted) saveStarted.complete();
-    if (rejectConflict || expectedRevision != _savedRevision) {
+    if (expectedRevision != _savedRevision) {
       throw const cloud.PostgrestException(
           message: 'Revision conflict', code: 'PT409');
     }
-    final goods = (archive['goodsItems'] as List<dynamic>?) ?? [];
-    savedNames = goods.map((item) => (item as Map)['name'] as String).toList();
-    _savedRevision = await delayed?.future ?? expectedRevision + 1;
-    _savedArchive = archive;
-    return _savedRevision;
+    lastProfile = archive;
+    return ++_savedRevision;
   }
 
   @override
   Future<void> updateNickname(String nickname) async {}
+}
+
+class _BackupFilePicker extends FilePicker {
+  Uint8List? bytes;
+  String? name;
+
+  @override
+  Future<String?> saveFile({
+    String? dialogTitle,
+    String? fileName,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Uint8List? bytes,
+    bool lockParentWindow = false,
+  }) async {
+    this.bytes = bytes;
+    name = fileName;
+    return fileName;
+  }
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = false,
+    int compressionQuality = 0,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async =>
+      FilePickerResult([
+        PlatformFile(name: name!, size: bytes!.length, bytes: bytes),
+      ]);
 }
 
 class _SignedOutClient extends Fake implements cloud.SupabaseClient {

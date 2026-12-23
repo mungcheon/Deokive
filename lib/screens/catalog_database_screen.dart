@@ -97,7 +97,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
     final seenKeys = <String>{};
 
     for (final entry in appState.curatedCatalogEntries) {
-      if (_isExampleEntry(entry)) continue;
+      if (entry.isCollectionParent || _isExampleEntry(entry)) continue;
 
       final key = _identityKey(entry);
       if (seenKeys.add(key)) {
@@ -108,10 +108,11 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
     return uniqueEntries;
   }
 
-  List<GoodsCatalogEntry> _filteredEntries(AppState appState) {
+  List<GoodsCatalogEntry> _filteredEntries(
+      List<GoodsCatalogEntry> source, String locale) {
     final normalizedQuery = _query.trim().toLowerCase();
     final normalizedCategory = _category?.trim();
-    final entries = _displayEntries(appState).where((entry) {
+    final entries = source.where((entry) {
       if (normalizedCategory != null &&
           normalizedCategory.isNotEmpty &&
           entry.normalizedCategory != normalizedCategory) {
@@ -120,9 +121,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
 
       if (normalizedQuery.isEmpty) return true;
       final target = [
-        entry.nameKo,
-        entry.nameJa ?? '',
-        entry.nameEn ?? '',
+        ...entry.searchNames,
         entry.normalizedCategory,
         entry.characterName,
         entry.affiliation,
@@ -130,6 +129,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
         entry.subSeries ?? '',
         entry.sourceStore,
         entry.barcode ?? '',
+        entry.collectionBarcode ?? '',
       ].join(' ').toLowerCase();
       return target.contains(normalizedQuery);
     }).toList();
@@ -137,14 +137,16 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
     entries.sort((a, b) {
       final bySeries = (a.seriesName ?? '').compareTo(b.seriesName ?? '');
       if (bySeries != 0) return bySeries;
-      return a.nameKo.compareTo(b.nameKo);
+      return a
+          .displayName(locale: locale)
+          .compareTo(b.displayName(locale: locale));
     });
     return entries;
   }
 
-  List<String> _displayCategories(AppState appState) {
+  List<String> _displayCategories(List<GoodsCatalogEntry> source) {
     final categories = <String>{};
-    for (final entry in _displayEntries(appState)) {
+    for (final entry in source) {
       final category = entry.normalizedCategory.trim();
       if (category.isNotEmpty) categories.add(category);
     }
@@ -153,6 +155,9 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
   }
 
   static String _identityKey(GoodsCatalogEntry entry) {
+    if (entry.variantGroupKey != null && entry.variantIndex != null) {
+      return 'variant:${entry.variantGroupKey}:${entry.variantIndex}';
+    }
     final barcode = entry.barcode?.trim() ?? '';
     if (barcode.isNotEmpty) return 'barcode:$barcode';
 
@@ -177,9 +182,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
 
   static bool _isExampleEntry(GoodsCatalogEntry entry) {
     final values = [
-      entry.nameKo,
-      entry.nameJa ?? '',
-      entry.nameEn ?? '',
+      ...entry.localizedNames,
       entry.category,
       entry.characterName,
       entry.affiliation,
@@ -255,14 +258,41 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _CatalogImage(entry: entry, size: 72),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: entry.displayImagePath == null
+                            ? null
+                            : () {
+                                showDialog<void>(
+                                  context: sheetContext,
+                                  builder: (imageContext) => Dialog(
+                                    insetPadding: const EdgeInsets.all(20),
+                                    child: ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxWidth: 420),
+                                      child: LayoutBuilder(
+                                        builder: (context, constraints) =>
+                                            InteractiveViewer(
+                                          child: _CatalogImage(
+                                              entry: entry,
+                                              size: constraints.maxWidth),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                        child: _CatalogImage(entry: entry, size: 100),
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              entry.nameKo,
+                              entry.displayName(
+                                  locale: Localizations.localeOf(context)
+                                      .toLanguageTag()),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -280,6 +310,23 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                                     .withValues(alpha: 0.62),
                               ),
                             ),
+                            if (entry.isMachineTranslated(
+                                    Localizations.localeOf(context)
+                                        .toLanguageTag()) &&
+                                entry.originalName != null) ...[
+                              const SizedBox(height: 5),
+                              Text(
+                                '${_originalLabel(context)} ${entry.originalName}',
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                            if (!entry.hasMainImage) ...[
+                              const SizedBox(height: 5),
+                              Text(_imageStatus(context, entry),
+                                  style: theme.textTheme.bodySmall),
+                            ],
                           ],
                         ),
                       ),
@@ -387,9 +434,11 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
       builder: (context, appState, _) {
         final theme = Theme.of(context);
         final palette = theme.extension<DeokivePalette>()!;
-        final entries = _filteredEntries(appState);
-        final totalDisplayCount = _displayEntries(appState).length;
-        final categories = _displayCategories(appState).take(18).toList();
+        final displayEntries = _displayEntries(appState);
+        final entries = _filteredEntries(
+            displayEntries, Localizations.localeOf(context).toLanguageTag());
+        final totalDisplayCount = displayEntries.length;
+        final categories = _displayCategories(displayEntries).take(18).toList();
 
         return Scaffold(
           appBar: deokiveAppBar(
@@ -592,7 +641,7 @@ class _CatalogListTile extends StatelessWidget {
             InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
-              child: _CatalogImage(entry: entry, size: 58),
+              child: _CatalogImage(entry: entry, size: 66),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -605,7 +654,9 @@ class _CatalogListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.nameKo,
+                        entry.displayName(
+                            locale: Localizations.localeOf(context)
+                                .toLanguageTag()),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -623,6 +674,15 @@ class _CatalogListTile extends StatelessWidget {
                               .withValues(alpha: 0.58),
                         ),
                       ),
+                      if (entry.imageRole == 'reference' ||
+                          entry.imageRole == 'unverified') ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          _imageStatus(context, entry),
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: palette.primary),
+                        ),
+                      ],
                       if (ownedCount > 0) ...[
                         const SizedBox(height: 7),
                         Text(
@@ -852,4 +912,25 @@ String _entrySubtitle(GoodsCatalogEntry entry) {
       .toList();
   if (parts.isEmpty) return '상세 정보 없음';
   return parts.join(' · ');
+}
+
+String _originalLabel(BuildContext context) {
+  return switch (Localizations.localeOf(context).languageCode) {
+    'en' => 'Original name (machine translation)',
+    'ja' => '元の商品名（自動翻訳）',
+    'zh' => '原商品名（机器翻译）',
+    _ => '원문 (자동 번역)',
+  };
+}
+
+String _imageStatus(BuildContext context, GoodsCatalogEntry entry) {
+  final reference = entry.isReferenceImage;
+  return switch (Localizations.localeOf(context).languageCode) {
+    'en' => reference
+        ? 'Collection reference image'
+        : 'Individual product photo pending',
+    'ja' => reference ? '集合参考画像' : '個別商品写真確認中',
+    'zh' => reference ? '系列参考图片' : '商品单品图待确认',
+    _ => reference ? '공통 참고 이미지' : '개별 상품 사진 확인 중',
+  };
 }

@@ -36,6 +36,13 @@ class AgentGoodsIntakeValidationTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual(1, summary["items"])
 
+    def test_version_two_requires_four_localized_names(self) -> None:
+        path = ROOT / "data" / "intake" / "templates" / "agent_goods_intake.template.json"
+        payload = target.load_json(path)
+        del payload["items"][0]["name_zh"]
+        errors, _ = target.validate_payload(path, payload)
+        self.assertTrue(any("name_zh" in error for error in errors))
+
     def test_official_price_requires_currency(self) -> None:
         payload = {
             "schema_version": 1,

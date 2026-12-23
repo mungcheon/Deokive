@@ -691,6 +691,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get colorMint => '민트';
 
   @override
+  String get deviceBackupTitle => '백업 및 기기 이동';
+
+  @override
+  String get deviceBackupDescription =>
+      '굿즈, 폴더, 사진, 개인 일정, 가계부를 백업 파일로 옮길 수 있어요. 다른 기기에서 이 화면을 열고 받은 파일을 불러오세요. 개인 기록이 들어 있으니 파일은 안전한 곳에 보관하세요.';
+
+  @override
+  String get deviceBackupSave => '백업 파일 저장';
+
+  @override
+  String get deviceBackupShare => '다른 기기로 보내기';
+
+  @override
+  String get deviceBackupRestore => '백업 파일 불러오기';
+
+  @override
+  String get deviceBackupReplace =>
+      '이 기기의 현재 기록을 백업의 기록으로 교체해요. 지금 기록도 보관하려면 먼저 백업 파일을 저장하세요.';
+
+  @override
+  String get deviceBackupFileSaved => '백업 파일을 저장했어요.';
+
+  @override
+  String get deviceBackupInvalidFile => '덕카이브 백업 파일을 확인해 주세요.';
+
+  @override
+  String get deviceBackupError =>
+      '백업 작업을 완료하지 못했어요. 파일과 기기의 저장 공간을 확인하고, 이전 온라인 백업이라면 인터넷 연결을 확인해 주세요.';
+
+  @override
+  String get deviceBackupRecoverLegacy => '이전 온라인 백업 복구';
+
+  @override
   String get cloudBackup => '계정 백업';
 
   @override
@@ -731,7 +764,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cloudQuotaBody =>
-      '계정의 256 KiB 저장 한도를 초과했어요. 이 기기의 기록과 이전 백업은 유지돼요.';
+      '계정 프로필을 저장하지 못했어요. 이 기기의 기록과 백업 파일은 계속 사용할 수 있어요.';
 
   @override
   String get cloudConflictTitle => '다른 기기에서 백업이 바뀌었어요';
@@ -1085,14 +1118,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cloudAccountTitle => '계정';
 
   @override
-  String get cloudSyncSaving => '계정에 저장하는 중…';
+  String get cloudSyncSaving => '프로필을 계정에 저장하는 중…';
 
   @override
   String get cloudSyncReady => '프로필은 계정에 자동 저장되고, 내역은 이 기기에 저장됩니다.';
 
   @override
-  String get cloudSyncPending =>
-      '프로필 또는 클라우드 백업을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+  String get cloudSyncPending => '계정 프로필을 동기화하지 못했어요. 이 기기의 기록은 계속 사용할 수 있어요.';
 
   @override
   String get cloudReload => '서버 기록 다시 불러오기';

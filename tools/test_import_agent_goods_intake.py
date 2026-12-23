@@ -24,6 +24,15 @@ def intake_payload(*items: dict[str, object]) -> dict[str, object]:
 
 
 class ImportAgentGoodsIntakeTests(unittest.TestCase):
+    def test_catalog_identity_recognizes_previous_language_alias(self) -> None:
+        saved = {"name_ko": "포토카드", "name_ja": "フォトカード", "name_en": "Photocard",
+                 "name_zh": "小卡", "name_aliases": ["旧商品名"], "category": "카드",
+                 "source_store": "Official", "source_url": "https://example.com/item",
+                 "character_name": "Character", "series_name": "Series"}
+        candidate = {**saved, "name_ko": "旧商品名", "name_ja": None, "name_en": None,
+                     "name_zh": None, "name_aliases": [], "series_name": "Other localized title"}
+        self.assertTrue(target.catalog_identities(saved) & target.catalog_identities(candidate))
+
     def test_import_adds_validated_item_with_jpy_price(self) -> None:
         catalog = {
             "meta": {"generated_at": "2026-07-27T00:00:00Z"},

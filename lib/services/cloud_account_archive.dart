@@ -20,8 +20,15 @@ abstract interface class CloudAccountArchiveStore {
   Future<void> updateNickname(String nickname);
 }
 
-class SupabaseAccountArchiveStore implements CloudAccountArchiveStore {
+abstract interface class LegacyCloudBackupStore {
+  Future<Map<String, dynamic>?> loadLegacyBackup();
+}
+
+class SupabaseAccountArchiveStore
+    implements CloudAccountArchiveStore, LegacyCloudBackupStore {
   const SupabaseAccountArchiveStore(this.client, this.userId);
+
+  static const _profileKey = 'deokive_profile';
 
   final SupabaseClient client;
   @override
@@ -40,14 +47,26 @@ class SupabaseAccountArchiveStore implements CloudAccountArchiveStore {
 
   @override
   Future<CloudAccountArchive> load() async {
+    final user = _session.user;
     final rest = _rest;
-    final row = await rest
-        .from('account_archives')
-        .select('archive, revision')
-        .eq('user_id', userId)
-        .maybeSingle()
-        .timeout(const Duration(seconds: 10));
+    final metadata = user.userMetadata?[_profileKey];
+    Map<String, dynamic>? data =
+        metadata is Map ? Map<String, dynamic>.from(metadata) : null;
     String? accountTag;
+    if (data == null) {
+      try {
+        final oldProfile = await rest
+            .from('account_archives')
+            .select(
+                'profile:archive->profile,profileStyle:archive->profileStyle')
+            .eq('user_id', userId)
+            .maybeSingle()
+            .timeout(const Duration(seconds: 4));
+        if (oldProfile != null) data = oldProfile;
+      } on Exception {
+        // A cached session can still open this device's collection.
+      }
+    }
     try {
       final profile = await rest
           .from('account_profiles')
@@ -60,22 +79,38 @@ class SupabaseAccountArchiveStore implements CloudAccountArchiveStore {
       // Older databases can have archives before the tag migration is applied.
     }
     return CloudAccountArchive(
-      revision: (row?['revision'] as num?)?.toInt() ?? 0,
-      data:
-          row == null ? null : Map<String, dynamic>.from(row['archive'] as Map),
+      data: data,
       tag: accountTag,
     );
   }
 
   @override
   Future<int> save(Map<String, dynamic> archive, int expectedRevision) async {
-    // Pin this request to this user's access token even if the app signs
-    // out or switches to another account while the request is in flight.
-    final value = await _rest.rpc<num>('save_account_archive', params: {
-      'p_archive': archive,
-      'p_expected_revision': expectedRevision,
-    }).timeout(const Duration(seconds: 12));
-    return value.toInt();
+    _session;
+    await client.auth
+        .updateUser(UserAttributes(data: {
+          _profileKey: {
+            'profile': archive['profile'],
+            'profileStyle': archive['profileStyle'],
+          },
+        }))
+        .timeout(const Duration(seconds: 12));
+    return 0;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> loadLegacyBackup() async {
+    final row = await _rest
+        .from('account_archives')
+        .select('archive')
+        .eq('user_id', userId)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+    final archive = row?['archive'];
+    if (archive is! Map ||
+        archive['backupAvailable'] == false ||
+        archive['goodsItems'] is! List) return null;
+    return Map<String, dynamic>.from(archive);
   }
 
   @override

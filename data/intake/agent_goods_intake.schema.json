@@ -8,7 +8,7 @@
   "properties": {
     "schema_version": {
       "type": "integer",
-      "const": 1
+      "enum": [1, 2]
     },
     "agent": {
       "type": "object",
@@ -46,6 +46,8 @@
           "name_ko": { "type": "string" },
           "name_ja": { "type": "string" },
           "name_en": { "type": "string" },
+          "name_zh": { "type": "string", "description": "Simplified Chinese name of this same product." },
+          "name_zh_hant": { "type": "string", "description": "Traditional Chinese name, when available." },
           "affiliation": { "type": "string" },
           "category": { "type": "string", "minLength": 1 },
           "series_name": { "type": "string", "minLength": 1 },
@@ -53,12 +55,16 @@
           "character_name": { "type": "string" },
           "source_store": { "type": "string", "minLength": 1 },
           "source_url": { "type": "string", "format": "uri" },
-          "image_url": { "type": "string", "format": "uri" },
+          "image_url": { "type": "string", "format": "uri", "description": "Official primary image of this exact product or variant; use an individual product photo rather than a campaign banner or lineup image." },
           "release_date": {
             "type": "string",
             "description": "YYYY-MM-DD, YYYY-MM, or empty when unknown."
           },
           "barcode": { "type": ["string", "null"] },
+          "variant_group_key": { "type": "string", "description": "Stable official product/lineup identifier shared by all individual variants." },
+          "variant_index": { "type": "integer", "minimum": 1 },
+          "variant_count": { "type": "integer", "minimum": 2 },
+          "collection_barcode": { "type": ["string", "null"], "description": "Common blind-box barcode; never copy it into each variant's individual barcode." },
           "official_price": { "type": ["integer", "null"], "minimum": 0 },
           "official_price_currency": {
             "type": ["string", "null"],
@@ -90,5 +96,13 @@
         }
       }
     }
-  }
+  },
+  "if": { "properties": { "schema_version": { "const": 2 } } },
+  "then": { "properties": { "items": { "items": {
+    "required": ["name_ko", "name_ja", "name_en", "name_zh"],
+    "properties": {
+      "name_ko": { "minLength": 1 }, "name_ja": { "minLength": 1 },
+      "name_en": { "minLength": 1 }, "name_zh": { "minLength": 1 }
+    }
+  } } } }
 }

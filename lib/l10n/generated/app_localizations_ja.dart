@@ -691,6 +691,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get colorMint => 'ミント';
 
   @override
+  String get deviceBackupTitle => 'バックアップと端末移行';
+
+  @override
+  String get deviceBackupDescription =>
+      'グッズ、フォルダ、写真、個人の予定、支出記録をバックアップファイルで移行できます。移行先の端末でこの画面を開き、受け取ったファイルを選んでください。バックアップは安全な場所に保管してください。';
+
+  @override
+  String get deviceBackupSave => 'バックアップファイルを保存';
+
+  @override
+  String get deviceBackupShare => '別の端末へ送信';
+
+  @override
+  String get deviceBackupRestore => 'バックアップファイルを復元';
+
+  @override
+  String get deviceBackupReplace =>
+      'この端末の現在の記録をバックアップで置き換えます。現在の記録も残す場合は先にバックアップを保存してください。';
+
+  @override
+  String get deviceBackupFileSaved => 'バックアップファイルを保存しました。';
+
+  @override
+  String get deviceBackupInvalidFile => '有効なDeokiveのバックアップファイルを選んでください。';
+
+  @override
+  String get deviceBackupError =>
+      'バックアップ処理に失敗しました。ファイルと空き容量をご確認ください。旧オンラインバックアップの場合は通信状況をご確認ください。';
+
+  @override
+  String get deviceBackupRecoverLegacy => '旧オンラインバックアップを復元';
+
+  @override
   String get cloudBackup => 'アカウントバックアップ';
 
   @override
@@ -730,8 +763,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudQuotaTitle => '無料ストレージの上限に達しました';
 
   @override
-  String get cloudQuotaBody =>
-      'アカウントの保存上限 256 KiB を超えました。端末の記録と以前のバックアップは保持されます。';
+  String get cloudQuotaBody => 'プロフィールを保存できませんでした。端末の記録とバックアップファイルは引き続き使えます。';
 
   @override
   String get cloudConflictTitle => '別の端末でバックアップが変更されました';
@@ -1083,13 +1115,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cloudAccountTitle => 'アカウント';
 
   @override
-  String get cloudSyncSaving => 'アカウントに保存中…';
+  String get cloudSyncSaving => 'プロフィールをアカウントに保存中…';
 
   @override
   String get cloudSyncReady => 'プロフィールはアカウントに自動保存され、記録はこの端末に保存されます。';
 
   @override
-  String get cloudSyncPending => 'プロフィールまたはバックアップを保存できませんでした。接続を確認してください。';
+  String get cloudSyncPending => 'プロフィールを同期できませんでした。端末の記録は引き続き使えます。';
 
   @override
   String get cloudReload => '保存済みの記録を読み込む';

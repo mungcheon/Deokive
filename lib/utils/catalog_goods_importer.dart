@@ -51,6 +51,7 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
 }) async {
   if (entries.isEmpty) return false;
   final appState = context.read<AppState>();
+  final locale = Localizations.localeOf(context).toLanguageTag();
 
   final shouldContinue =
       await _confirmDuplicateImport(context, appState, entries);
@@ -71,6 +72,7 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
           appState: appState,
           entry: entry,
           folder: destination.folder,
+          locale: locale,
           addToWishlist: destination.addToWishlist,
           wishlistTargetFolder: destination.wishlistTargetFolder,
         ),
@@ -85,7 +87,7 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
   }
 
   final addedLabel = entries.length == 1
-      ? "'${entries.single.nameKo}'을(를)"
+      ? "'${entries.single.displayName(locale: locale)}'을(를)"
       : '굿즈 ${entries.length}개를';
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
@@ -125,7 +127,8 @@ Future<bool> _confirmDuplicateImport(
         .map((item) => folderNameById[item.folderId] ?? '알 수 없는 폴더')
         .toSet()
         .join(', ');
-    duplicates.add('"${entry.nameKo}" ($folderNames)');
+    duplicates.add(
+        '"${entry.displayName(locale: Localizations.localeOf(context).toLanguageTag())}" ($folderNames)');
   }
   if (duplicates.isEmpty) return true;
   final duplicatePreview = duplicates.take(5).join('\n');
@@ -606,6 +609,7 @@ GoodsItem goodsItemFromCatalogEntry({
   required AppState appState,
   required GoodsCatalogEntry entry,
   required FolderItem folder,
+  String locale = 'ko',
   bool addToWishlist = false,
   FolderItem? wishlistTargetFolder,
   Uint8List? imageBytes,
@@ -622,7 +626,7 @@ GoodsItem goodsItemFromCatalogEntry({
   return GoodsItem(
     id: const Uuid().v4(),
     folderId: folder.id,
-    name: entry.nameKo.trim(),
+    name: entry.displayName(locale: locale),
     category: category,
     kind: entry.subSeries?.trim().isEmpty ?? true
         ? null
@@ -706,10 +710,16 @@ List<GoodsItem> matchingCatalogGoodsItems({
   required Iterable<GoodsItem> goodsItems,
   required GoodsCatalogEntry entry,
 }) {
-  final catalogName = entry.nameKo.trim();
+  final catalogNames = entry.searchNames;
   final catalogBarcode = entry.barcode?.trim() ?? '';
   return goodsItems.where((item) {
-    final sameName = catalogName.isNotEmpty && item.name.trim() == catalogName;
+    final name = item.name.trim();
+    final sameName = name.isNotEmpty &&
+        (name == entry.nameKo.trim() ||
+            (catalogNames.contains(name) &&
+                ((entry.seriesName ?? '').isEmpty ||
+                    item.seriesName.isEmpty ||
+                    item.seriesName == entry.seriesName)));
     final sameBarcode = catalogBarcode.isNotEmpty &&
         (item.barcode?.trim() ?? '') == catalogBarcode;
     return sameName || sameBarcode;
@@ -735,6 +745,7 @@ Future<Uint8List?> loadCatalogEntryImageBytes(
   GoodsCatalogEntry entry, {
   bool includeRemote = true,
 }) async {
+  if (!entry.hasMainImage) return null;
   final localBytes = await loadCatalogEntryBundledImageBytes(entry);
   if (localBytes != null) return localBytes;
 
@@ -818,6 +829,7 @@ String? catalogEntryImageReference(
   GoodsCatalogEntry entry, {
   bool preferLocalAsset = true,
 }) {
+  if (!entry.hasMainImage) return null;
   final localPath = entry.localImagePath?.trim() ?? '';
   final remoteUrl = entry.imageUrl?.trim() ?? '';
   final normalizedRemoteUrl = remoteUrl.isEmpty

@@ -9,6 +9,13 @@ must not become additional public DB sources.
 
 ## Agent Intake
 
+상품 하나에는 하나의 카탈로그 인덱스를 부여하고, `name_ko`, `name_en`,
+`name_ja`, `name_zh`의 네 가지 표시명을 함께 저장합니다. 중국어 번체를
+제공할 수 있다면 `name_zh_hant`에도 넣으세요. 새 수집 템플릿은 버전 2로
+네 가지 이름을 모두 검증합니다. 여러 언어의 이름으로 행을 분리하지 않습니다.
+`image_url`에는 해당 상품·캐릭터·옵션의 공식 대표 사진을 사용합니다.
+쿠지의 전체 상 목록, 배너, 다른 캐릭터의 사진은 상품 대표 사진으로 사용하지 않습니다.
+
 Agents must save newly collected goods data under `data/intake/incoming/` using
 the shared schema in `data/intake/agent_goods_intake.schema.json`.
 

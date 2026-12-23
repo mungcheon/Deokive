@@ -234,7 +234,9 @@ class _ResultTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.nameKo,
+                      entry.displayName(
+                          locale:
+                              Localizations.localeOf(context).toLanguageTag()),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

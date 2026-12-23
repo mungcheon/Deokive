@@ -1,14 +1,105 @@
 import 'package:deokive/data/catalog/all.dart';
+import 'package:deokive/l10n/generated/app_localizations.dart';
 import 'package:deokive/models/folder_item.dart';
 import 'package:deokive/models/goods_catalog_entry.dart';
 import 'package:deokive/screens/catalog_database_screen.dart';
 import 'package:deokive/state/app_state.dart';
 import 'package:deokive/theme/deokive_palette.dart';
+import 'package:deokive/utils/catalog_goods_importer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets(
+      'shared barcode finds individual designs without the hidden lineup',
+      (tester) async {
+    final appState = _VariantCatalogState();
+    final palette = paletteSpecFor(AppPalette.zeroTwoPink);
+    await tester.pumpWidget(ChangeNotifierProvider<AppState>.value(
+      value: appState,
+      child: MaterialApp(
+        locale: const Locale('ko'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(extensions: [
+          DeokivePalette(
+            primary: palette.primary,
+            accent: palette.accent,
+            background: palette.background,
+            text: palette.text,
+            softSurface: Colors.white,
+          )
+        ]),
+        home: const CatalogDatabaseScreen(),
+      ),
+    ));
+    await tester.enterText(find.byType(TextField), '1234567890123');
+    await tester.pumpAndSettle();
+    expect(find.text('아크릴 전체 구성'), findsNothing);
+    expect(find.text('아크릴 디자인 01'), findsOneWidget);
+    expect(find.text('아크릴 디자인 02'), findsOneWidget);
+  });
+
+  testWidgets(
+      'catalog searches all languages but displays one localized product',
+      (tester) async {
+    final appState = _SmallCatalogState();
+    final palette = paletteSpecFor(AppPalette.zeroTwoPink);
+    await tester.pumpWidget(ChangeNotifierProvider<AppState>.value(
+      value: appState,
+      child: MaterialApp(
+        locale:
+            const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(extensions: [
+          DeokivePalette(
+            primary: palette.primary,
+            accent: palette.accent,
+            background: palette.background,
+            text: palette.text,
+            softSurface: Colors.white,
+          )
+        ]),
+        home: const CatalogDatabaseScreen(),
+      ),
+    ));
+    await tester.enterText(find.byType(TextField), 'Photocard');
+    await tester.pumpAndSettle();
+    expect(find.text('小卡'), findsOneWidget);
+    expect(find.text('포토카드'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'フォトカード');
+    await tester.pumpAndSettle();
+    expect(find.text('小卡'), findsOneWidget);
+    expect(find.byKey(const Key('catalog-add-list-button')), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '포토카드');
+    await tester.pumpAndSettle();
+    expect(find.text('小卡'), findsOneWidget);
+  });
+
+  test(
+      'catalog names share one product and non-main photos are not auto-attached',
+      () {
+    const entry = GoodsCatalogEntry(
+      nameKo: '포토카드',
+      nameEn: 'Photocard',
+      nameJa: 'フォトカード',
+      nameZh: '小卡',
+      nameZhHant: '小卡',
+      nameAliases: ['旧商品名'],
+      category: '카드',
+      characterName: '하치와레',
+      imageUrl: 'https://example.com/item.jpg',
+      imageRole: 'reference',
+    );
+    expect(entry.displayName(locale: 'en'), 'Photocard');
+    expect(entry.displayName(locale: 'ja'), 'フォトカード');
+    expect(entry.displayName(locale: 'zh-Hant'), '小卡');
+    expect(entry.searchNames, contains('旧商品名'));
+    expect(catalogEntryImageReference(entry), isNull);
+  });
+
   testWidgets(
       'catalog multi-select keeps choices across searches and saves to one folder',
       (tester) async {
@@ -33,6 +124,9 @@ void main() {
       ChangeNotifierProvider<AppState>.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
             extensions: [
@@ -110,6 +204,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -169,6 +266,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -224,6 +324,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -281,6 +384,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -345,6 +451,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -411,6 +520,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -467,6 +579,9 @@ void main() {
       ChangeNotifierProvider.value(
         value: appState,
         child: MaterialApp(
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: ColorScheme.fromSeed(seedColor: palette.primary),
@@ -504,8 +619,50 @@ class _SmallCatalogState extends AppState {
   @override
   List<GoodsCatalogEntry> get curatedCatalogEntries => const [
         GoodsCatalogEntry(
-            nameKo: '포토카드', category: '카드', characterName: '하치와레'),
+            nameKo: '포토카드',
+            nameEn: 'Photocard',
+            nameJa: 'フォトカード',
+            nameZh: '小卡',
+            nameZhHant: '小卡',
+            category: '카드',
+            characterName: '하치와레'),
         GoodsCatalogEntry(
             nameKo: '아크릴', category: '아크릴 스탠드', characterName: '하치와레'),
+      ];
+}
+
+class _VariantCatalogState extends AppState {
+  @override
+  List<GoodsCatalogEntry> get curatedCatalogEntries => const [
+        GoodsCatalogEntry(
+          nameKo: '아크릴 전체 구성',
+          category: '아크릴',
+          characterName: '미확인',
+          catalogRole: 'collection_parent',
+          variantGroupKey: 'lineup',
+          variantIndex: 0,
+          variantCount: 2,
+          barcode: '1234567890123',
+        ),
+        GoodsCatalogEntry(
+          nameKo: '아크릴 디자인 01',
+          category: '아크릴',
+          characterName: '미확인',
+          catalogRole: 'variant',
+          variantGroupKey: 'lineup',
+          variantIndex: 1,
+          variantCount: 2,
+          collectionBarcode: '1234567890123',
+        ),
+        GoodsCatalogEntry(
+          nameKo: '아크릴 디자인 02',
+          category: '아크릴',
+          characterName: '미확인',
+          catalogRole: 'variant',
+          variantGroupKey: 'lineup',
+          variantIndex: 2,
+          variantCount: 2,
+          collectionBarcode: '1234567890123',
+        ),
       ];
 }

@@ -70,7 +70,7 @@ void main() {
     await tester.pumpAndSettle();
     await move('manual-goods-b', 'manual-goods-a');
     expect(app.goodsForFolder('folder-a').map((item) => item.id), ['a', 'b']);
-    final archive = app.exportCloudArchive();
+    final archive = app.createDeviceBackup();
     expect(archive['sorting'], containsPair('folders', 'custom'));
     expect(archive['sorting'], containsPair('goods', 'custom'));
   });

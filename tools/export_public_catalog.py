@@ -28,6 +28,10 @@ PUBLIC_FIELDS = [
     "name_ko",
     "name_ja",
     "name_en",
+    "name_zh",
+    "name_zh_hant",
+    "name_aliases",
+    "machine_translated_names",
     "category",
     "character_name",
     "affiliation",
@@ -37,13 +41,19 @@ PUBLIC_FIELDS = [
     "official_price_krw",
     "barcode",
     "image_url",
+    "image_role",
+    "catalog_role",
+    "variant_group_key",
+    "variant_index",
+    "variant_count",
+    "collection_barcode",
     "local_image_path",
     "source_url",
     "source_store",
     "release_date",
 ]
 
-INT_FIELDS = {"catalog_index", "official_price_jpy", "official_price_krw"}
+INT_FIELDS = {"catalog_index", "official_price_jpy", "official_price_krw", "variant_index", "variant_count"}
 
 def _clean_value(value: Any) -> Any:
     if value is None:

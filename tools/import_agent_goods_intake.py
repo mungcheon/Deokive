@@ -37,6 +37,10 @@ CATALOG_FIELDS = [
     "name_ko",
     "name_ja",
     "name_en",
+    "name_zh",
+    "name_zh_hant",
+    "name_aliases",
+    "machine_translated_names",
     "category",
     "character_name",
     "affiliation",
@@ -46,6 +50,12 @@ CATALOG_FIELDS = [
     "official_price_krw",
     "barcode",
     "image_url",
+    "image_role",
+    "catalog_role",
+    "variant_group_key",
+    "variant_index",
+    "variant_count",
+    "collection_barcode",
     "local_image_path",
     "source_url",
     "source_store",
@@ -73,6 +83,21 @@ def catalog_identity(row: dict[str, Any]) -> tuple[str, ...]:
         normalize_key_part(row.get("series_name")),
         normalize_key_part(row.get("sub_series")),
     )
+
+
+def catalog_identities(row: dict[str, Any]) -> set[tuple[str, ...]]:
+    identity = catalog_identity(row)
+    if row.get("variant_group_key") and isinstance(row.get("variant_index"), int):
+        return {("variant", normalize_key_part(row["variant_group_key"]), str(row["variant_index"]))}
+    names = [row.get(field) for field in ("name_ko", "name_en", "name_ja", "name_zh", "name_zh_hant")]
+    if isinstance(row.get("name_aliases"), list):
+        names.extend(row["name_aliases"])
+    names = {normalize_key_part(name) for name in names if normalize_key_part(name)}
+    source = normalize_key_part(row.get("source_url")).rstrip("/")
+    source_aliases = {("source_name", source, identity[3], name) for name in names} if source else set()
+    return {
+        (identity[0], name, *identity[2:]) for name in names
+    } | source_aliases or {identity}
 
 
 def load_catalog(path: Path) -> dict[str, Any]:
@@ -104,6 +129,8 @@ def intake_item_to_catalog_row(item: dict[str, Any], catalog_index: int) -> dict
         "name_ko": clean_text(item.get("name_ko")) or clean_text(item.get("display_name")),
         "name_ja": clean_text(item.get("name_ja")),
         "name_en": clean_text(item.get("name_en")),
+        "name_zh": clean_text(item.get("name_zh")),
+        "name_zh_hant": clean_text(item.get("name_zh_hant")),
         "category": clean_text(item.get("category")),
         "character_name": clean_text(item.get("character_name")) or "",
         "affiliation": clean_text(item.get("affiliation")) or clean_text(item.get("series_name")),
@@ -113,6 +140,12 @@ def intake_item_to_catalog_row(item: dict[str, Any], catalog_index: int) -> dict
         "official_price_krw": official_price_krw,
         "barcode": clean_text(item.get("barcode")),
         "image_url": clean_text(item.get("image_url")),
+        "image_role": "product" if item.get("image_url") else None,
+        "catalog_role": "variant" if item.get("variant_group_key") and item.get("variant_index") else None,
+        "variant_group_key": clean_text(item.get("variant_group_key")),
+        "variant_index": item.get("variant_index"),
+        "variant_count": item.get("variant_count"),
+        "collection_barcode": clean_text(item.get("collection_barcode")),
         "local_image_path": None,
         "source_url": clean_text(item.get("source_url")),
         "source_store": clean_text(item.get("source_store")),
@@ -132,7 +165,7 @@ def build_existing_indexes(items: list[dict[str, Any]]) -> dict[str, set[Any]]:
         barcode = clean_text(row.get("barcode"))
         if barcode:
             barcodes.add(barcode)
-        identities.add(catalog_identity(row))
+        identities.update(catalog_identities(row))
     return {
         "source_urls": source_urls,
         "barcodes": barcodes,
@@ -142,13 +175,15 @@ def build_existing_indexes(items: list[dict[str, Any]]) -> dict[str, set[Any]]:
 
 def duplicate_reason(row: dict[str, Any], indexes: dict[str, set[Any]]) -> str | None:
     source_url = clean_text(row.get("source_url"))
-    if source_url and source_url.rstrip("/") in indexes["source_urls"]:
+    source_store = normalize_key_part(row.get("source_store"))
+    shared_campaign = source_store in {"이치방쿠지", "치이카와 온라인 쿠지", "anymy"}
+    if (source_url and not shared_campaign and not row.get("variant_group_key") and
+            source_url.rstrip("/") in indexes["source_urls"]):
         return "source_url_duplicate"
     barcode = clean_text(row.get("barcode"))
     if barcode and barcode in indexes["barcodes"]:
         return "barcode_duplicate"
-    identity = catalog_identity(row)
-    if identity in indexes["identities"]:
+    if catalog_identities(row) & indexes["identities"]:
         return "catalog_identity_duplicate"
     return None
 
@@ -160,7 +195,7 @@ def register_row(row: dict[str, Any], indexes: dict[str, set[Any]]) -> None:
     barcode = clean_text(row.get("barcode"))
     if barcode:
         indexes["barcodes"].add(barcode)
-    indexes["identities"].add(catalog_identity(row))
+    indexes["identities"].update(catalog_identities(row))
 
 
 def import_payloads(

@@ -33,10 +33,12 @@ class _GoodsNameSearchFieldState extends State<GoodsNameSearchField> {
         actionLabel: '선택',
       ),
     );
-    if (picked == null) return;
-    widget.controller.text = picked.nameKo;
+    if (picked == null || !mounted) return;
+    final name = picked.displayName(
+        locale: Localizations.localeOf(context).toLanguageTag());
+    widget.controller.text = name;
     widget.onCatalogSelected?.call(picked);
-    widget.onChanged?.call(picked.nameKo);
+    widget.onChanged?.call(name);
   }
 
   @override
@@ -121,17 +123,14 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
 
   bool _matches(GoodsCatalogEntry entry, String q) {
     final lower = q.toLowerCase();
-    if (entry.nameKo.toLowerCase().contains(lower)) return true;
-    if (entry.nameJa != null && entry.nameJa!.toLowerCase().contains(lower)) {
+    if (entry.searchNames.any((name) => name.toLowerCase().contains(lower)))
       return true;
-    }
-    if (entry.nameEn != null && entry.nameEn!.toLowerCase().contains(lower)) {
-      return true;
-    }
     if (entry.characterName.toLowerCase().contains(lower)) return true;
     if (entry.affiliation.toLowerCase().contains(lower)) return true;
     if (entry.sourceStore.toLowerCase().contains(lower)) return true;
     if ((entry.seriesName ?? '').toLowerCase().contains(lower)) return true;
+    if ((entry.barcode ?? '').contains(lower) ||
+        (entry.collectionBarcode ?? '').contains(lower)) return true;
     return false;
   }
 
@@ -141,7 +140,9 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
     final q = _query.trim();
     final results = q.isEmpty
         ? const <GoodsCatalogEntry>[]
-        : widget.catalog.where((e) => _matches(e, q)).toList();
+        : widget.catalog
+            .where((e) => !e.isCollectionParent && _matches(e, q))
+            .toList();
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -308,7 +309,9 @@ class _CatalogRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    entry.nameKo,
+                    entry.displayName(
+                        locale:
+                            Localizations.localeOf(context).toLanguageTag()),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

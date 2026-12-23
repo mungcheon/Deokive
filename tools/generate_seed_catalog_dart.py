@@ -17,9 +17,14 @@ DEFAULT_OUTPUT = ROOT / "lib" / "data" / "catalog" / "seed_catalog.dart"
 DEFAULT_REFERENCE_META = ROOT / "data" / "catalog_public_meta.json"
 
 FIELD_MAP = [
+    ("id", "catalog_index", "int"),
     ("nameKo", "name_ko", "string_required"),
     ("nameJa", "name_ja", "string"),
     ("nameEn", "name_en", "string"),
+    ("nameZh", "name_zh", "string"),
+    ("nameZhHant", "name_zh_hant", "string"),
+    ("nameAliases", "name_aliases", "strings"),
+    ("machineTranslatedNames", "machine_translated_names", "strings"),
     ("category", "category", "string_required"),
     ("characterName", "character_name", "string_required"),
     ("affiliation", "affiliation", "string"),
@@ -30,6 +35,12 @@ FIELD_MAP = [
     ("barcode", "barcode", "string"),
     ("imageUrl", "image_url", "string"),
     ("localImagePath", "local_image_path", "string"),
+    ("imageRole", "image_role", "string"),
+    ("catalogRole", "catalog_role", "string"),
+    ("variantGroupKey", "variant_group_key", "string"),
+    ("variantIndex", "variant_index", "int"),
+    ("variantCount", "variant_count", "int"),
+    ("collectionBarcode", "collection_barcode", "string"),
     ("sourceUrl", "source_url", "string"),
     ("sourceStore", "source_store", "string"),
     ("releaseDate", "release_date", "string"),
@@ -58,6 +69,12 @@ def _entry_lines(row: dict[str, Any]) -> list[str]:
     lines = ["  GoodsCatalogEntry("]
     for dart_name, json_name, kind in FIELD_MAP:
         value = row.get(json_name)
+        if kind == "strings":
+            if isinstance(value, list) and value:
+                aliases = ", ".join(_dart_string(alias) for alias in value if isinstance(alias, str) and alias)
+                if aliases:
+                    lines.append(f"    {dart_name}: [{aliases}],")
+            continue
         if kind == "int":
             number = _int_value(value)
             if number is not None:

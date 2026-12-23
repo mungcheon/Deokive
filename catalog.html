@@ -131,7 +131,7 @@
       width: 100%;
       aspect-ratio: 1;
       background: #ececf0;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -216,6 +216,7 @@
     }
 
     function localImagePath(item) {
+      if (item.image_role === 'unverified') return '';
       const local = text(item.local_image_path);
       if (!local) return text(item.image_url);
       return local.startsWith('/') ? local : local;
@@ -226,6 +227,9 @@
         item.name_ko,
         item.name_ja,
         item.name_en,
+        item.name_zh,
+        item.name_zh_hant,
+        ...(item.name_aliases || []),
         item.series_name,
         item.sub_series,
         item.character_name,
@@ -233,6 +237,7 @@
         item.category,
         item.source_store,
         item.barcode,
+        item.collection_barcode,
       ].map(text).join(' ').toLowerCase();
     }
 
@@ -272,7 +277,8 @@
         article.innerHTML = `
           ${img ? `<img class="thumb" src="${escapeHtml(img)}" alt="">` : '<div class="thumb"></div>'}
           <div class="body">
-            <strong>${escapeHtml(item.name_ko || item.name_ja || item.name_en || '이름 미확인 굿즈')}</strong>
+            <strong>${escapeHtml(catalogName(item))}</strong>
+            ${item.image_role === 'reference' ? '<small>공통 참고 이미지</small>' : item.image_role === 'unverified' ? '<small>개별 상품 사진 확인 중</small>' : ''}
             <div class="meta">
               <span>${escapeHtml([item.series_name, item.character_name].filter(Boolean).join(' · '))}</span>
               <span>${escapeHtml([item.category, item.source_store].filter(Boolean).join(' · '))}</span>
@@ -283,6 +289,13 @@
         fragment.append(article);
       }
       list.replaceChildren(fragment);
+    }
+
+    function catalogName(item) {
+      const lang = (new URLSearchParams(location.search).get('lang') || navigator.language || 'ko').toLowerCase();
+      const preferred = lang.startsWith('ja') ? item.name_ja : lang.startsWith('en') ? item.name_en
+        : lang.startsWith('zh') ? (/hant|tw|hk/.test(lang) ? item.name_zh_hant || item.name_zh : item.name_zh) : item.name_ko;
+      return preferred || item.name_ko || item.name_ja || item.name_en || item.name_zh || '이름 미확인 굿즈';
     }
 
     function applyFilters() {
@@ -305,7 +318,7 @@
         const response = await fetch('data/catalog_public.json?v=single-db', { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json();
-        state.items = (payload.items || []).map((item) => ({ ...item, _search: searchable(item) }));
+        state.items = (payload.items || []).filter(item => item.catalog_role !== 'collection_parent').map((item) => ({ ...item, _search: searchable(item) }));
         state.filtered = state.items;
         fillSelect('category', [...new Set(state.items.map((item) => item.category).filter(Boolean))].sort());
         fillSelect('store', [...new Set(state.items.map((item) => item.source_store).filter(Boolean))].sort());

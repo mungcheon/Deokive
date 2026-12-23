@@ -689,6 +689,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colorMint => '薄荷色';
 
   @override
+  String get deviceBackupTitle => '备份和设备迁移';
+
+  @override
+  String get deviceBackupDescription =>
+      '通过备份文件迁移商品、文件夹、照片、个人日程和支出记录。在另一台设备打开此页面，选择收到的文件。请妥善保管备份文件。';
+
+  @override
+  String get deviceBackupSave => '保存备份文件';
+
+  @override
+  String get deviceBackupShare => '发送至另一台设备';
+
+  @override
+  String get deviceBackupRestore => '从备份恢复';
+
+  @override
+  String get deviceBackupReplace => '此操作会替换当前设备上的记录。若要保留现有记录，请先保存一份备份。';
+
+  @override
+  String get deviceBackupFileSaved => '已保存备份文件。';
+
+  @override
+  String get deviceBackupInvalidFile => '请选择有效的 Deokive 备份文件。';
+
+  @override
+  String get deviceBackupError => '备份操作未完成。请检查文件和可用空间。如需恢复旧在线备份，请检查网络连接。';
+
+  @override
+  String get deviceBackupRecoverLegacy => '恢复旧在线备份';
+
+  @override
   String get cloudBackup => '账户备份';
 
   @override
@@ -728,7 +759,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '账户存储空间已超过 256 KiB。本设备的记录和以前的备份会保留。';
+  String get cloudQuotaBody => '无法保存账户个人资料。设备记录和备份文件仍可使用。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
@@ -1079,13 +1110,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudAccountTitle => '账号';
 
   @override
-  String get cloudSyncSaving => '正在保存到账号…';
+  String get cloudSyncSaving => '正在保存账户个人资料…';
 
   @override
   String get cloudSyncReady => '个人资料会自动同步到账号，记录保存在当前设备。';
 
   @override
-  String get cloudSyncPending => '无法保存个人资料或云备份，请检查连接后重试。';
+  String get cloudSyncPending => '无法同步账户个人资料。设备记录仍可使用。';
 
   @override
   String get cloudReload => '重新加载已保存的记录';
@@ -1779,6 +1810,37 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get colorMint => '薄荷色';
 
   @override
+  String get deviceBackupTitle => '备份和设备迁移';
+
+  @override
+  String get deviceBackupDescription =>
+      '通过备份文件迁移商品、文件夹、照片、个人日程和支出记录。在另一台设备打开此页面，选择收到的文件。请妥善保管备份文件。';
+
+  @override
+  String get deviceBackupSave => '保存备份文件';
+
+  @override
+  String get deviceBackupShare => '发送至另一台设备';
+
+  @override
+  String get deviceBackupRestore => '从备份恢复';
+
+  @override
+  String get deviceBackupReplace => '此操作会替换当前设备上的记录。若要保留现有记录，请先保存一份备份。';
+
+  @override
+  String get deviceBackupFileSaved => '已保存备份文件。';
+
+  @override
+  String get deviceBackupInvalidFile => '请选择有效的 Deokive 备份文件。';
+
+  @override
+  String get deviceBackupError => '备份操作未完成。请检查文件和可用空间。如需恢复旧在线备份，请检查网络连接。';
+
+  @override
+  String get deviceBackupRecoverLegacy => '恢复旧在线备份';
+
+  @override
   String get cloudBackup => '账户备份';
 
   @override
@@ -1818,7 +1880,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudQuotaTitle => '已达到免费存储上限';
 
   @override
-  String get cloudQuotaBody => '账户存储空间已超过 256 KiB。本设备的记录和以前的备份会保留。';
+  String get cloudQuotaBody => '无法保存账户个人资料。设备记录和备份文件仍可使用。';
 
   @override
   String get cloudConflictTitle => '其他设备更新了备份';
@@ -2169,13 +2231,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get cloudAccountTitle => '账号';
 
   @override
-  String get cloudSyncSaving => '正在保存到账号…';
+  String get cloudSyncSaving => '正在保存账户个人资料…';
 
   @override
   String get cloudSyncReady => '个人资料会自动同步到账号，记录保存在当前设备。';
 
   @override
-  String get cloudSyncPending => '无法保存个人资料或云备份，请检查连接后重试。';
+  String get cloudSyncPending => '无法同步账户个人资料。设备记录仍可使用。';
 
   @override
   String get cloudReload => '重新加载已保存的记录';
@@ -2869,6 +2931,37 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get colorMint => '薄荷色';
 
   @override
+  String get deviceBackupTitle => '備份和裝置移轉';
+
+  @override
+  String get deviceBackupDescription =>
+      '透過備份檔案移轉商品、資料夾、照片、個人行程及支出紀錄。在另一部裝置開啟此畫面，選擇收到的檔案。請妥善保管備份檔案。';
+
+  @override
+  String get deviceBackupSave => '儲存備份檔案';
+
+  @override
+  String get deviceBackupShare => '傳送到另一部裝置';
+
+  @override
+  String get deviceBackupRestore => '從備份還原';
+
+  @override
+  String get deviceBackupReplace => '此操作會取代目前裝置上的紀錄。如要保留現有紀錄，請先儲存一份備份。';
+
+  @override
+  String get deviceBackupFileSaved => '已儲存備份檔案。';
+
+  @override
+  String get deviceBackupInvalidFile => '請選擇有效的 Deokive 備份檔案。';
+
+  @override
+  String get deviceBackupError => '備份操作未完成。請檢查檔案和可用空間。如要還原舊線上備份，請檢查網路連線。';
+
+  @override
+  String get deviceBackupRecoverLegacy => '還原舊線上備份';
+
+  @override
   String get cloudBackup => '帳戶備份';
 
   @override
@@ -2908,7 +3001,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudQuotaTitle => '已達免費儲存上限';
 
   @override
-  String get cloudQuotaBody => '帳戶儲存空間已超過 256 KiB。本裝置的紀錄和之前的備份會保留。';
+  String get cloudQuotaBody => '無法儲存帳戶個人資料。裝置紀錄和備份檔案仍可使用。';
 
   @override
   String get cloudConflictTitle => '其他裝置已更新備份';
@@ -3259,13 +3352,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cloudAccountTitle => '帳號';
 
   @override
-  String get cloudSyncSaving => '正在儲存至帳號…';
+  String get cloudSyncSaving => '正在儲存帳戶個人資料…';
 
   @override
   String get cloudSyncReady => '個人資料會自動同步到帳號，紀錄儲存在目前裝置。';
 
   @override
-  String get cloudSyncPending => '無法儲存個人資料或雲端備份，請檢查連線後再試一次。';
+  String get cloudSyncPending => '無法同步帳戶個人資料。裝置紀錄仍可使用。';
 
   @override
   String get cloudReload => '重新載入已儲存的紀錄';

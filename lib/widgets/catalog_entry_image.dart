@@ -44,7 +44,8 @@ class CatalogEntryImage extends StatelessWidget {
 
     final localPath = entry.localImagePath?.trim() ?? '';
     final remotePath = entry.imageUrl?.trim() ?? '';
-    if (localPath.isEmpty && remotePath.isEmpty) return placeholder;
+    if (entry.imageRole == 'unverified' ||
+        (localPath.isEmpty && remotePath.isEmpty)) return placeholder;
 
     final Widget image;
     if (localPath.isNotEmpty) {
@@ -66,7 +67,7 @@ class CatalogEntryImage extends StatelessWidget {
           localPath,
           width: width,
           height: height,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => _PublicCatalogAssetImage(
             assetPath: localPath,
             width: width,
@@ -94,7 +95,23 @@ class CatalogEntryImage extends StatelessWidget {
             : BorderRadius.circular(borderRadius),
       ),
       clipBehavior: Clip.antiAlias,
-      child: image,
+      child: entry.isReferenceImage
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                image,
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                    color: theme.colorScheme.surface.withValues(alpha: 0.88),
+                    child: const Icon(Icons.collections_outlined, size: 13),
+                  ),
+                ),
+              ],
+            )
+          : image,
     );
   }
 }
@@ -120,7 +137,7 @@ class _PublicCatalogAssetImage extends StatelessWidget {
       urls: urls,
       width: width,
       height: height,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       fallback: fallback,
     );
   }
@@ -183,7 +200,7 @@ class _RemoteCatalogImage extends StatelessWidget {
           ),
       width: width,
       height: height,
-      fit: BoxFit.cover,
+      fit: BoxFit.contain,
       errorBuilder: (_, __, ___) => placeholder,
     );
   }

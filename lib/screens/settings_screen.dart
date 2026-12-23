@@ -14,6 +14,8 @@ import '../theme/font_catalog.dart';
 import '../widgets/deokive_header_title.dart';
 import 'auth_screen.dart';
 import 'cloud_archive_screen.dart';
+import 'device_backup_screen.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../config/cloud_archive_config.dart';
 import 'support_write_screen.dart';
 
@@ -669,6 +671,18 @@ class SettingsScreen extends StatelessWidget {
                     },
                   ),
                 ),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.swap_horiz_rounded),
+                  title: Text(AppLocalizations.of(context).deviceBackupTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const DeviceBackupScreen(),
+                  )),
+                ),
+              ),
               const SizedBox(height: 16),
               if (_showGoogleUi &&
                   appState.isLoggedIn &&

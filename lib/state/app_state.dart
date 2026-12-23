@@ -798,9 +798,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> _saveAccountData({bool requireLocalSave = false}) async {
     if ((cloudOnly || _cloudStore != null) && !_cloudArchiveReady) return;
+    _deviceArchiveRevision++;
     final store = _cloudStore;
     if (store != null) {
-      _deviceArchiveRevision++;
       final profile = _cloudProfileFields();
       final signature = jsonEncode(profile);
       if (signature != _cloudProfileSignature) {
@@ -809,6 +809,9 @@ class AppState extends ChangeNotifier {
       }
     }
     try {
+      if (requireLocalSave && _storageBox == null) {
+        throw StateError('Local storage unavailable');
+      }
       final storageAccountKey = _currentStorageAccountKey;
       final lastNickname = store == null ? _bestKnownDeviceNickname : null;
       final persistedDisplayName =
@@ -829,7 +832,9 @@ class AppState extends ChangeNotifier {
           'displayName': persistedDisplayName,
           'lastDeviceNickname': lastNickname,
           'tag': persistedTag,
-          'profileImageBytes': profileImageBytes,
+          'profileImageBytes': profileImageBytes == null
+              ? null
+              : base64Encode(profileImageBytes!),
           'profileImageUrl': profileImageUrl,
           'avatar': <String, dynamic>{
             'bodyType': avatarBodyType,
@@ -851,8 +856,9 @@ class AppState extends ChangeNotifier {
         'calendarEvents': calendarEvents.map((item) => item.toJson()).toList(),
         'inquiries': inquiries.map((item) => item.toJson()).toList(),
         'equippedBadgeIds': [...equippedBadgeIds],
-        if (store != null) 'bookmarkedPostIds': bookmarkedPostIds.toList(),
+        'bookmarkedPostIds': bookmarkedPostIds.toList(),
         'homeProfile': _homeProfile.toJson(),
+        if (store != null) 'badgeBackgroundTier': selectedShowcaseBgTier,
         'purchaseRecords': <Map<String, dynamic>>[],
         'ledgerExpenses': _ledgerExpenses.map((item) => item.toJson()).toList(),
         'permissionFlags': <String, dynamic>{
@@ -878,14 +884,11 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? _pendingCloudProfile;
   String? _cloudProfileSignature;
   int _deviceArchiveRevision = 0;
-  Map<String, dynamic>? _savedCloudArchive;
   Future<void>? _cloudWrite;
   CloudArchiveStatus cloudArchiveStatus = CloudArchiveStatus.loading;
 
   bool get isCloudAccount => _cloudArchiveReady;
-  bool get hasCloudBackup =>
-      _savedCloudArchive != null &&
-      _savedCloudArchive!['backupAvailable'] != false;
+  bool get canRecoverOldCloudBackup => _cloudStore is LegacyCloudBackupStore;
   bool get cloudHasPendingChanges =>
       _pendingCloudProfile != null || _cloudWrite != null;
 
@@ -978,7 +981,12 @@ class AppState extends ChangeNotifier {
     await _ensureStorageReady();
     if (!identical(_cloudStore, store)) return;
     if (_storageBox == null) throw StateError('Local storage unavailable');
-    final loaded = await store.load();
+    CloudAccountArchive? loaded;
+    try {
+      loaded = await store.load();
+    } on Exception {
+      // The authenticated session can open local records during a profile outage.
+    }
     if (!identical(_cloudStore, store)) return;
 
     _resetDeviceScopedDataInMemory();
@@ -987,23 +995,26 @@ class AppState extends ChangeNotifier {
     authProvider = AuthProviderType.cloud;
     await _loadAccountData(throwOnError: true, expectedStore: store);
     if (!identical(_cloudStore, store)) return;
-    _applyCloudProfile(loaded.data);
+    if (loaded?.data != null) {
+      _applyCloudProfile(loaded!.data);
+    }
     if (providerPhoto != null &&
         profileImageBytes == null &&
         profileImageUrl == null) {
       profileImageUrl = providerPhoto;
     }
     displayName = nickname;
-    tag = loaded.tag == null ? '' : '@${loaded.tag}';
+    if (loaded?.tag != null) tag = '@${loaded!.tag}';
     isLoggedIn = true;
     inGuestSession = false;
     isGoogleLinked = false;
     _cloudArchiveReady = true;
-    _cloudRevision = loaded.revision;
-    _savedCloudArchive = loaded.data;
+    _cloudRevision = loaded?.revision ?? 0;
     _cloudProfileSignature = jsonEncode(_cloudProfileFields());
     _deviceArchiveRevision = 0;
-    cloudArchiveStatus = CloudArchiveStatus.ready;
+    cloudArchiveStatus = loaded == null
+        ? CloudArchiveStatus.unavailable
+        : CloudArchiveStatus.ready;
     notifyListeners();
   }
 
@@ -1013,7 +1024,6 @@ class AppState extends ChangeNotifier {
     _cloudArchiveReady = false;
     _cloudRevision = 0;
     _pendingCloudProfile = null;
-    _savedCloudArchive = null;
     _cloudProfileSignature = null;
     _deviceArchiveRevision = 0;
     _cloudWrite = null;
@@ -1054,13 +1064,14 @@ class AppState extends ChangeNotifier {
         notifyListeners();
         try {
           try {
-            await _writeCloudSnapshot(store, _profileUpdateArchive(profile));
+            await _writeCloudSnapshot(store, profile);
           } on cloud.PostgrestException catch (error) {
             if (error.code != 'PT409') rethrow;
             final latest = await store.load();
             if (!identical(_cloudStore, store)) return;
-            _rememberCloudArchive(latest);
-            await _writeCloudSnapshot(store, _profileUpdateArchive(profile));
+            _cloudRevision = latest.revision;
+            if (latest.tag != null) tag = '@${latest.tag}';
+            await _writeCloudSnapshot(store, profile);
           }
           if (!identical(_cloudStore, store)) return;
         } catch (error) {
@@ -1079,19 +1090,6 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Map<String, dynamic> _profileUpdateArchive(Map<String, dynamic> profile) => {
-        ...?_savedCloudArchive,
-        'version': 1,
-        'backupAvailable': hasCloudBackup,
-        ...profile,
-      };
-
-  void _rememberCloudArchive(CloudAccountArchive loaded) {
-    _cloudRevision = loaded.revision;
-    _savedCloudArchive = loaded.data;
-    if (loaded.tag != null) tag = '@${loaded.tag}';
-  }
-
   Future<void> _writeCloudSnapshot(
       CloudAccountArchiveStore store, Map<String, dynamic> snapshot) async {
     if (utf8.encode(jsonEncode(snapshot)).length > 256 * 1024) {
@@ -1101,7 +1099,6 @@ class AppState extends ChangeNotifier {
     final revision = await store.save(snapshot, _cloudRevision);
     if (!identical(_cloudStore, store)) return;
     _cloudRevision = revision;
-    _savedCloudArchive = snapshot;
   }
 
   void _setCloudError(Object error) {
@@ -1113,97 +1110,15 @@ class AppState extends ChangeNotifier {
     };
   }
 
-  Future<bool> backupCloudAccount() async {
+  Future<bool> recoverOldCloudBackup() async {
     final store = _cloudStore;
-    if (!_cloudArchiveReady || store == null) return false;
-    await syncCloudAccount();
-    if (!identical(_cloudStore, store) || _cloudWrite != null) return false;
-    final previousProfile = _savedCloudArchive?['profile'];
-    final previousStyle = _savedCloudArchive?['profileStyle'] ??
-        _savedCloudArchive?['homeProfile'];
-    final snapshot = {
-      ..._accountArchiveSnapshot(),
-      if (_pendingCloudProfile == null && previousProfile is Map)
-        'profile': previousProfile,
-      if (_pendingCloudProfile == null && previousStyle is Map)
-        'profileStyle': Map<String, dynamic>.from(previousStyle)
-          ..remove('slots'),
-      'backupAvailable': true,
-    };
-    final operation = _backupCloudRecords(store, snapshot);
-    _cloudWrite = operation;
-    await operation;
-    final success = identical(_cloudStore, store) &&
-        identical(_savedCloudArchive, snapshot);
-    if (success && _pendingCloudProfile != null) unawaited(syncCloudAccount());
-    return success;
-  }
-
-  Future<void> _backupCloudRecords(
-      CloudAccountArchiveStore store, Map<String, dynamic> snapshot) async {
-    await Future<void>.value();
-    if (!identical(_cloudStore, store)) return;
-    cloudArchiveStatus = CloudArchiveStatus.saving;
-    notifyListeners();
-    try {
-      await _writeCloudSnapshot(store, snapshot);
-      if (!identical(_cloudStore, store)) return;
-      cloudArchiveStatus = CloudArchiveStatus.ready;
-      // Profile values in the backup already reflect the current device.
-      if (jsonEncode(_pendingCloudProfile) ==
-          jsonEncode({
-            'profileStyle': snapshot['profileStyle'],
-            'profile': snapshot['profile'],
-          })) {
-        _pendingCloudProfile = null;
-      }
-    } catch (error) {
-      if (!identical(_cloudStore, store)) return;
-      _setCloudError(error);
-      if (cloudArchiveStatus == CloudArchiveStatus.conflict) {
-        try {
-          final latest = await store.load();
-          if (identical(_cloudStore, store)) _rememberCloudArchive(latest);
-        } catch (_) {}
-      }
-    } finally {
-      if (identical(_cloudStore, store)) {
-        _cloudWrite = null;
-        notifyListeners();
-      }
-    }
-  }
-
-  Future<bool> reloadCloudAccount() async {
-    final store = _cloudStore;
-    if (!_cloudArchiveReady || store == null || _cloudWrite != null)
-      return false;
+    if (!_cloudArchiveReady || store is! LegacyCloudBackupStore) return false;
     final revision = _deviceArchiveRevision;
-    final cloudRevision = _cloudRevision;
-    final loaded = await store.load();
+    final archive = await (store as LegacyCloudBackupStore).loadLegacyBackup();
     if (!identical(_cloudStore, store) ||
-        _cloudWrite != null ||
         revision != _deviceArchiveRevision ||
-        cloudRevision != _cloudRevision) return false;
-    _rememberCloudArchive(loaded);
-    if (!hasCloudBackup) {
-      notifyListeners();
-      return false;
-    }
-    final previous = _accountArchiveSnapshot();
-    _applyCloudRecords(loaded.data);
-    cloudArchiveStatus = CloudArchiveStatus.ready;
-    try {
-      await _saveAccountData(requireLocalSave: true);
-    } catch (_) {
-      if (identical(_cloudStore, store)) {
-        _applyCloudRecords(previous);
-        notifyListeners();
-      }
-      rethrow;
-    }
-    if (!identical(_cloudStore, store)) return false;
-    notifyListeners();
+        archive == null) return false;
+    await restoreDeviceBackup(archive);
     return true;
   }
 
@@ -1213,22 +1128,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Map<String, dynamic> _accountArchiveSnapshot() => {
-        ...exportCloudArchive(includePhotos: true),
-        'inquiries': inquiries.map((item) => item.toJson()).toList(),
-        'equippedBadgeIds': [...equippedBadgeIds],
-        'bookmarkedPostIds': bookmarkedPostIds.toList()..sort(),
-        ..._cloudProfileFields(),
-      };
-
   Map<String, dynamic> _cloudProfileFields() => {
         'profileStyle': _homeProfile.toJson()
           ..remove('slots')
           ..['badgeBackgroundTier'] = selectedShowcaseBgTier,
         'profile': {
-          'imageBytes': profileImageBytes == null
-              ? null
-              : base64Encode(profileImageBytes!),
           'imageUrl': profileImageUrl,
           'avatar': {
             'bodyType': avatarBodyType,
@@ -1246,57 +1150,6 @@ class AppState extends ChangeNotifier {
         },
       };
 
-  void _applyCloudRecords(Map<String, dynamic>? data) {
-    if (data != null && data['version'] != 1) {
-      throw const FormatException('Unsupported cloud archive version.');
-    }
-    List<Map<String, dynamic>> records(String key) =>
-        ((data?[key] as List?) ?? const [])
-            .map((record) => Map<String, dynamic>.from(record as Map))
-            .toList();
-    final nextFolders = records('folders').map(FolderItem.fromJson).toList();
-    final nextGoods = records('goodsItems').map(GoodsItem.fromJson).toList();
-    final nextEvents = records('calendarEvents')
-        .map(CalendarEventItem.fromJson)
-        .where((event) => !event.isShared)
-        .toList();
-    final nextInquiries =
-        records('inquiries').map(SupportInquiryItem.fromJson).toList();
-    final nextExpenses = LedgerExpense.readList(data?['ledgerExpenses']);
-    final nextHome = HomeProfile.fromJson(data?['homeProfile']);
-    final nextBadges = ((data?['equippedBadgeIds'] as List?) ?? const [])
-        .whereType<String>()
-        .toList();
-    final nextBookmarks = ((data?['bookmarkedPostIds'] as List?) ?? const [])
-        .whereType<String>()
-        .toList();
-
-    folders
-      ..clear()
-      ..addAll(nextFolders);
-    goodsItems
-      ..clear()
-      ..addAll(nextGoods);
-    _loadSortPreferences(data?['sorting']);
-    calendarEvents
-      ..removeWhere((event) => !event.isShared)
-      ..addAll(nextEvents);
-    inquiries
-      ..clear()
-      ..addAll(nextInquiries);
-    _ledgerExpenses
-      ..clear()
-      ..addAll(nextExpenses);
-    _homeProfile = _homeProfile.withSlots(nextHome.slots);
-    equippedBadgeIds
-      ..clear()
-      ..addAll(nextBadges);
-    bookmarkedPostIds
-      ..clear()
-      ..addAll(nextBookmarks);
-    _ensureDefaultFolder();
-  }
-
   void _applyCloudProfile(Map<String, dynamic>? data) {
     final profile = (data?['profile'] as Map?) ?? const {};
     final avatar = (profile['avatar'] as Map?) ?? const {};
@@ -1307,8 +1160,8 @@ class AppState extends ChangeNotifier {
     final background = rawStyle is Map ? rawStyle['badgeBackgroundTier'] : null;
     selectedShowcaseBgTier = background is int ? background.clamp(-1, 4) : -1;
     _homeProfile = style.withSlots(_homeProfile.slots);
-    profileImageBytes = nextPhoto;
-    profileImageUrl = profile['imageUrl'] as String?;
+    profileImageBytes ??= nextPhoto;
+    profileImageUrl ??= profile['imageUrl'] as String?;
     avatarBodyType = avatar['bodyType'] as int? ?? -1;
     avatarBackgroundType = avatar['backgroundType'] as int? ?? -1;
     avatarHairStyle = avatar['hairStyle'] as int? ?? -1;
@@ -1340,60 +1193,91 @@ class AppState extends ChangeNotifier {
     await _saveAccountData();
   }
 
-  Map<String, dynamic> exportCloudArchive({bool includePhotos = false}) => {
+  Map<String, dynamic> createDeviceBackup() => {
+        'format': 'deokive-device-backup',
         'version': 1,
-        'homeProfile': _homeProfile.toJson(),
+        'homeProfile': {'slots': _homeProfile.toJson()['slots']},
         'ledgerExpenses':
             _ledgerExpenses.map((entry) => entry.toJson()).toList(),
         'folders': folders.map((folder) => folder.toJson()).toList(),
-        'goodsItems': goodsItems
-            .map((item) => item.toJson(includeImageBytes: includePhotos))
-            .toList(),
-        'sorting': _sortPreferences,
+        'goodsItems': goodsItems.map((item) => item.toJson()).toList(),
+        'sorting': jsonDecode(jsonEncode(_sortPreferences)),
         'calendarEvents': calendarEvents
             .where((event) => !event.isShared)
             .map((event) => event.toJson())
             .toList(),
+        'inquiries': inquiries.map((item) => item.toJson()).toList(),
+        'equippedBadgeIds': [...equippedBadgeIds],
+        'bookmarkedPostIds': bookmarkedPostIds.toList(),
       };
 
-  Future<void> restoreCloudArchive(Map<String, dynamic> archive) async {
-    if (cloudOnly || isCloudAccount) {
-      throw StateError('Cloud accounts load their archive from Supabase.');
-    }
+  Future<void> restoreDeviceBackup(Map<String, dynamic> archive) async {
     if (archive['version'] != 1) {
-      throw const FormatException('Unsupported cloud archive version');
+      throw const FormatException('Unsupported backup version');
     }
+    final accountKey = _currentStorageAccountKey;
+    final store = _cloudStore;
+    final revision = _deviceArchiveRevision;
     await _ensureStorageReady();
     final box = _storageBox;
     if (box == null) throw StateError('Local storage unavailable');
 
-    List<Map<String, dynamic>> records(String key) => (archive[key] as List)
-        .map((value) => Map<String, dynamic>.from(value as Map))
-        .toList();
+    List<Map<String, dynamic>> records(String key, {bool required = false}) {
+      final value = archive[key];
+      if (value == null && !required) return [];
+      if (value is! List || value.any((entry) => entry is! Map)) {
+        throw const FormatException('Invalid records in backup');
+      }
+      return value
+          .map((entry) => Map<String, dynamic>.from(entry as Map))
+          .toList();
+    }
+
+    List<String> ids(String key, Iterable<String> fallback) {
+      final value = archive[key];
+      if (value == null) return fallback.toList();
+      if (value is! List || value.any((entry) => entry is! String)) {
+        throw const FormatException('Invalid IDs in backup');
+      }
+      return value.cast<String>().toList();
+    }
 
     final restoredHome = archive['homeProfile'] == null
         ? _homeProfile
-        : HomeProfile.fromJson(archive['homeProfile']);
+        : _homeProfile
+            .withSlots(HomeProfile.fromJson(archive['homeProfile']).slots);
     final restoredExpenses = archive['ledgerExpenses'] == null
         ? [..._ledgerExpenses]
         : LedgerExpense.readList(archive['ledgerExpenses']);
     final restoredFolders =
-        records('folders').map(FolderItem.fromJson).toList();
+        records('folders', required: true).map(FolderItem.fromJson).toList();
     final localGoods = {for (final item in goodsItems) item.id: item};
-    final restoredGoods = records('goodsItems').map((record) {
+    final restoredGoods = records('goodsItems', required: true).map((record) {
       final item = GoodsItem.fromJson(record);
       final local = localGoods[item.id];
-      return local == null
+      return local == null ||
+              record.containsKey('imageBytesList') ||
+              item.imageBytesList.isNotEmpty
           ? item
           : item.copyWith(imageBytesList: local.imageBytesList);
     }).toList();
-    final restoredEvents = records('calendarEvents')
+    final restoredEvents = records('calendarEvents', required: true)
         .map(CalendarEventItem.fromJson)
         .where((event) => !event.isShared)
         .toList();
 
-    final accountKey = _currentStorageAccountKey;
+    final restoredInquiries = archive['inquiries'] == null
+        ? [...inquiries]
+        : records('inquiries').map(SupportInquiryItem.fromJson).toList();
+    final restoredBadges = ids('equippedBadgeIds', equippedBadgeIds);
+    final restoredBookmarks = ids('bookmarkedPostIds', bookmarkedPostIds);
     final existing = await _readStoredAccountPayload(accountKey);
+    if (!identical(_cloudStore, store) ||
+        _currentStorageAccountKey != accountKey ||
+        _deviceArchiveRevision != revision ||
+        (cloudOnly && !isCloudAccount)) {
+      throw StateError('The device records have changed.');
+    }
     final events = [
       ...calendarEvents.where((event) => event.isShared),
       ...restoredEvents,
@@ -1406,12 +1290,15 @@ class AppState extends ChangeNotifier {
       'calendarEvents': events.map((item) => item.toJson()).toList(),
       'ledgerExpenses': restoredExpenses.map((item) => item.toJson()).toList(),
       'homeProfile': restoredHome.toJson(),
+      'inquiries': restoredInquiries.map((item) => item.toJson()).toList(),
+      'equippedBadgeIds': restoredBadges,
+      'bookmarkedPostIds': restoredBookmarks,
     };
-    if (existing != null) {
-      await box.put('cloud_restore_previous_$accountKey', jsonEncode(existing));
-    }
+    _deviceArchiveRevision++;
     await _writeStoredAccountPayload(snapshot, accountKey: accountKey);
-    if (_currentStorageAccountKey != accountKey) return;
+    if (!identical(_cloudStore, store) ||
+        _currentStorageAccountKey != accountKey ||
+        _deviceArchiveRevision != revision + 1) return;
 
     _homeProfile = restoredHome;
     _ledgerExpenses
@@ -1427,6 +1314,15 @@ class AppState extends ChangeNotifier {
     calendarEvents
       ..clear()
       ..addAll(events);
+    inquiries
+      ..clear()
+      ..addAll(restoredInquiries);
+    equippedBadgeIds
+      ..clear()
+      ..addAll(restoredBadges);
+    bookmarkedPostIds
+      ..clear()
+      ..addAll(restoredBookmarks);
     _ensureDefaultFolder();
     notifyListeners();
   }
@@ -1453,6 +1349,10 @@ class AppState extends ChangeNotifier {
 
       final loadedExpenses = LedgerExpense.readList(json['ledgerExpenses']);
       _homeProfile = HomeProfile.fromJson(json['homeProfile']);
+      final badgeBackground = json['badgeBackgroundTier'];
+      if (expectedStore != null && badgeBackground is int) {
+        selectedShowcaseBgTier = badgeBackground.clamp(-1, 4);
+      }
       final loadedFolders = ((json['folders'] as List<dynamic>?) ?? const [])
           .map((item) =>
               FolderItem.fromJson(Map<String, dynamic>.from(item as Map)))
@@ -1484,7 +1384,7 @@ class AppState extends ChangeNotifier {
       final preferServerProfile = expectedStore != null ||
           (authProvider == AuthProviderType.local &&
               (serverAccessToken?.trim().isNotEmpty ?? false));
-      if (expectedStore != null) {
+      if (expectedStore != null || json.containsKey('bookmarkedPostIds')) {
         bookmarkedPostIds
           ..clear()
           ..addAll(((json['bookmarkedPostIds'] as List?) ?? const [])
@@ -1514,11 +1414,22 @@ class AppState extends ChangeNotifier {
       if (savedProfileImageBytes is Uint8List) {
         profileImageBytes = savedProfileImageBytes;
         profileImageUrl = null;
-      } else if (!preferServerProfile) {
+      } else if (savedProfileImageBytes is String) {
+        profileImageBytes = base64Decode(savedProfileImageBytes);
+        profileImageUrl = null;
+      } else if (savedProfileImageBytes is List) {
+        profileImageBytes =
+            Uint8List.fromList(savedProfileImageBytes.cast<int>());
+        profileImageUrl = null;
+      } else {
         final savedProfileImageUrl = profile['profileImageUrl'] as String?;
         if ((savedProfileImageUrl ?? '').isNotEmpty) {
           profileImageUrl = savedProfileImageUrl;
         }
+      }
+
+      if (expectedStore != null && profile['tag'] is String) {
+        tag = profile['tag'] as String;
       }
 
       if (!preferServerProfile) {
@@ -2483,7 +2394,11 @@ class AppState extends ChangeNotifier {
   bool get readOnlyPublicSite => ServerConfig.staticSite;
 
   List<GoodsCatalogEntry> get curatedCatalogEntries {
-    if (_remoteCatalogEntries.isNotEmpty) return _remoteCatalogEntries;
+    if (_remoteCatalogEntries.isNotEmpty) {
+      return _remoteCatalogEntries
+          .where((entry) => !entry.isCollectionParent)
+          .toList(growable: false);
+    }
     return kFullCatalog;
   }
 
@@ -2584,6 +2499,7 @@ class AppState extends ChangeNotifier {
 
     final entriesByBarcode = <String, GoodsCatalogEntry>{};
     final entriesByName = <String, GoodsCatalogEntry>{};
+    final ambiguousNames = <String>{};
     for (final entry in curatedCatalogEntries) {
       final imageUrl = _catalogEntryImageReference(entry);
       if (imageUrl == null) continue;
@@ -2593,9 +2509,16 @@ class AppState extends ChangeNotifier {
         entriesByBarcode.putIfAbsent(barcode, () => entry);
       }
 
-      final nameKey = _catalogBackfillNameKey(entry.nameKo);
-      if (nameKey.isNotEmpty) {
-        entriesByName.putIfAbsent(nameKey, () => entry);
+      for (final name in entry.searchNames) {
+        final nameKey = _catalogBackfillNameKey(name);
+        if (nameKey.isEmpty || ambiguousNames.contains(nameKey)) continue;
+        final existing = entriesByName[nameKey];
+        if (existing != null && existing != entry) {
+          entriesByName.remove(nameKey);
+          ambiguousNames.add(nameKey);
+        } else {
+          entriesByName[nameKey] = entry;
+        }
       }
     }
 
@@ -2640,6 +2563,7 @@ class AppState extends ChangeNotifier {
   }
 
   String? _catalogEntryImageReference(GoodsCatalogEntry entry) {
+    if (!entry.hasMainImage) return null;
     final localPath = entry.localImagePath?.trim() ?? '';
     if (localPath.isNotEmpty) return localPath;
 
@@ -2941,11 +2865,10 @@ class AppState extends ChangeNotifier {
     } else {
       bookmarkedPostIds.add(postId);
     }
-    if (cloudOnly || _cloudStore != null) {
-      unawaited(_saveAccountData());
-    } else {
+    if (!cloudOnly && _cloudStore == null) {
       _storageBox?.put(_bookmarkedPostsKey, bookmarkedPostIds.toList());
     }
+    unawaited(_saveAccountData());
     notifyListeners();
   }
 
@@ -3822,13 +3745,23 @@ class AppState extends ChangeNotifier {
         displayName = nickname;
       }
       if (imageBytes != null) {
+        final previousBytes = profileImageBytes;
+        final previousUrl = profileImageUrl;
         profileImageBytes = imageBytes;
         profileImageUrl = null;
-        await _saveAccountData();
+        try {
+          await _saveAccountData(requireLocalSave: true);
+        } catch (_) {
+          if (identical(_cloudStore, store)) {
+            profileImageBytes = previousBytes;
+            profileImageUrl = previousUrl;
+            notifyListeners();
+          }
+          return false;
+        }
       }
       notifyListeners();
-      return imageBytes == null ||
-          cloudArchiveStatus == CloudArchiveStatus.ready;
+      return true;
     }
     final nicknameChanged = nickname != displayName.trim();
     if (isAdminSession && nicknameChanged) {

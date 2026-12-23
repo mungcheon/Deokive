@@ -198,61 +198,7 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
     ));
   }
 
-  Future<bool> _confirm(String title, String description) async {
-    final l = AppStrings.translations(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(description),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.confirm),
-          ),
-        ],
-      ),
-    );
-    return confirmed == true && mounted;
-  }
-
-  void _backupMessage(String message) {
-    if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
-  Future<void> _backup(AppState app) async {
-    final l = AppStrings.translations(context);
-    if (!await _confirm(l.cloudUpload,
-        app.hasCloudBackup ? l.cloudReplaceBackup : l.cloudFirstSave)) return;
-    await _run(() async {
-      final saved = await app.backupCloudAccount();
-      _backupMessage(saved ? l.cloudSaved : l.cloudActionError);
-    });
-  }
-
-  Future<void> _reload(AppState app) async {
-    final l = AppStrings.translations(context);
-    if (!await _confirm(l.cloudRestorePrompt, l.cloudReplaceDevice)) return;
-    await _run(() async {
-      final restored = await app.reloadCloudAccount();
-      _backupMessage(restored
-          ? l.cloudRestored
-          : (!app.hasCloudBackup ? l.cloudNoBackup : l.cloudActionError));
-    });
-  }
-
-  Future<void> _signOut(AppState app) async {
-    await app.syncCloudAccount();
-    if (app.cloudHasPendingChanges) {
-      throw StateError('Some changes are not saved.');
-    }
+  Future<void> _signOut() async {
     await _client.auth.signOut(scope: cloud.SignOutScope.local);
   }
 
@@ -327,23 +273,6 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
               userId: user.id,
               onChanged: app.setCloudAccountTag,
             ),
-            if (app.isCloudAccount) ...[
-              const SizedBox(height: 16),
-              Text(l.cloudBackup,
-                  style: Theme.of(context).textTheme.titleMedium),
-              if (!app.hasCloudBackup) Text(l.cloudNoBackup),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: _busy ? null : () => _backup(app),
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(l.cloudUpload),
-              ),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => _reload(app),
-                icon: const Icon(Icons.cloud_download_outlined),
-                label: Text(l.cloudDownload),
-              ),
-            ],
             if (status == CloudArchiveStatus.unavailable &&
                 app.cloudHasPendingChanges)
               OutlinedButton(
@@ -353,7 +282,7 @@ class _CloudArchiveScreenState extends State<CloudArchiveScreen> {
           ],
           if (user != null)
             TextButton(
-              onPressed: _busy ? null : () => _run(() => _signOut(app)),
+              onPressed: _busy ? null : () => _run(_signOut),
               child: Text(l.cloudSignOut),
             ),
         ],

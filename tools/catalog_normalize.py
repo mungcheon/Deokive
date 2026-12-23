@@ -10,6 +10,8 @@ CATALOG_FIELDS = (
     "name_ko",
     "name_ja",
     "name_en",
+    "name_zh",
+    "name_zh_hant",
     "category",
     "character_name",
     "affiliation",
@@ -22,6 +24,10 @@ CATALOG_FIELDS = (
     "source_url",
     "source_store",
     "release_date",
+    "variant_group_key",
+    "variant_index",
+    "variant_count",
+    "collection_barcode",
 )
 
 CATEGORY_ALIASES = {
@@ -316,7 +322,7 @@ def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for field in CATALOG_FIELDS:
         value = row.get(field)
-        if field in {"official_price_jpy", "official_price_krw"}:
+        if field in {"official_price_jpy", "official_price_krw", "variant_index", "variant_count"}:
             out[field] = _clean_int(value)
         elif field in {"image_url", "source_url"}:
             out[field] = normalize_url(value)
@@ -340,6 +346,10 @@ def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
 
 def canonical_key(row: dict[str, Any]) -> tuple[str, str]:
     normalized = normalize_row(row)
+    group = normalize_for_key(normalized.get("variant_group_key"))
+    variant_index = normalized.get("variant_index")
+    if group and isinstance(variant_index, int):
+        return ("variant", f"{group}|{variant_index}")
     barcode = normalize_barcode_for_key(normalized.get("barcode"))
     source_store = normalize_for_key(normalized.get("source_store"))
     source_url = normalize_url(normalized.get("source_url"))

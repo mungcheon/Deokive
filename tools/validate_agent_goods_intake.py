@@ -33,6 +33,8 @@ ITEM_FIELDS = {
     "name_ko",
     "name_ja",
     "name_en",
+    "name_zh",
+    "name_zh_hant",
     "affiliation",
     "category",
     "series_name",
@@ -43,6 +45,10 @@ ITEM_FIELDS = {
     "image_url",
     "release_date",
     "barcode",
+    "variant_group_key",
+    "variant_index",
+    "variant_count",
+    "collection_barcode",
     "official_price",
     "official_price_currency",
     "official_price_jpy",
@@ -161,6 +167,8 @@ def validate_item(
     item: object,
     item_path: str,
     seen_keys: set[tuple[str, str]],
+    *,
+    require_localized_names: bool = False,
 ) -> None:
     if not isinstance(item, dict):
         errors.append(f"{item_path}: expected object")
@@ -178,6 +186,12 @@ def validate_item(
     ]
     for key in required:
         require_string(errors, item_path, item, key)
+
+    for key in ("name_ko", "name_ja", "name_en", "name_zh", "name_zh_hant"):
+        if require_localized_names and key != "name_zh_hant":
+            require_string(errors, item_path, item, key)
+        elif key in item:
+            require_string(errors, item_path, item, key, allow_empty=True)
 
     source_url = item.get("source_url")
     if isinstance(source_url, str) and source_url.strip() and not is_url(source_url):
@@ -237,6 +251,16 @@ def validate_item(
     barcode = item.get("barcode")
     if barcode is not None and not isinstance(barcode, str):
         errors.append(f"{item_path}.barcode: expected string or null")
+    variant_fields = ("variant_group_key", "variant_index", "variant_count")
+    if any(item.get(key) is not None for key in variant_fields):
+        require_string(errors, item_path, item, "variant_group_key")
+        index, count = item.get("variant_index"), item.get("variant_count")
+        if (not isinstance(index, int) or isinstance(index, bool) or
+                not isinstance(count, int) or isinstance(count, bool) or
+                count < 2 or not 1 <= index <= count):
+            errors.append(f"{item_path}.variant_index: expected a number within variant_count (at least 2)")
+    if item.get("collection_barcode") is not None and not isinstance(item["collection_barcode"], str):
+        errors.append(f"{item_path}.collection_barcode: expected string or null")
 
     confidence = item.get("confidence")
     if isinstance(confidence, str) and confidence not in CONFIDENCE_VALUES:
@@ -290,8 +314,8 @@ def validate_payload(path: Path, payload: object) -> tuple[list[str], dict[str, 
         return [f"{path}: expected top-level object"], summary
     reject_unknown_fields(errors, str(path), payload, TOP_LEVEL_FIELDS)
 
-    if payload.get("schema_version") != 1:
-        errors.append("schema_version: expected 1")
+    if payload.get("schema_version") not in (1, 2):
+        errors.append("schema_version: expected 1 or 2")
 
     agent = payload.get("agent")
     if not isinstance(agent, dict):
@@ -314,7 +338,8 @@ def validate_payload(path: Path, payload: object) -> tuple[list[str], dict[str, 
 
     seen_keys: set[tuple[str, str]] = set()
     for index, item in enumerate(items):
-        validate_item(errors, item, f"items[{index}]", seen_keys)
+        validate_item(errors, item, f"items[{index}]", seen_keys,
+                      require_localized_names=payload.get("schema_version") == 2)
 
     return errors, summary
 

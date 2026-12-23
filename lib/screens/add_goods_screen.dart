@@ -212,7 +212,8 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
       initialQuery: nameController.text.trim(),
     );
     if (picked == null || !mounted) return;
-    nameController.text = picked.nameKo;
+    nameController.text = picked.displayName(
+        locale: Localizations.localeOf(context).toLanguageTag());
     await _applyCatalogEntry(picked);
   }
 
@@ -222,7 +223,8 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
       MaterialPageRoute(builder: (_) => const ImageCatalogSearchScreen()),
     );
     if (picked == null || !mounted) return;
-    nameController.text = picked.nameKo;
+    nameController.text = picked.displayName(
+        locale: Localizations.localeOf(context).toLanguageTag());
     await _applyCatalogEntry(picked);
   }
 
@@ -698,10 +700,11 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
 
   void _maybeWarnDuplicate(GoodsCatalogEntry entry) {
     final appState = context.read<AppState>();
-    final pickedName = entry.nameKo.trim();
+    final pickedName = entry.displayName(
+        locale: Localizations.localeOf(context).toLanguageTag());
     if (pickedName.isEmpty) return;
-    final matches =
-        appState.goodsItems.where((g) => g.name.trim() == pickedName).toList();
+    final matches = matchingCatalogGoodsItems(
+        goodsItems: appState.goodsItems, entry: entry);
     if (matches.isEmpty) return;
     final folderNameById = {
       for (final f in appState.folders) f.id: f.name,

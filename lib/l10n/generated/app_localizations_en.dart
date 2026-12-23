@@ -702,6 +702,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorMint => 'Mint';
 
   @override
+  String get deviceBackupTitle => 'Backup and device transfer';
+
+  @override
+  String get deviceBackupDescription =>
+      'Move your goods, folders, photos, personal events and spending with a backup file. Open this screen on the other device and select the file you received. Store backup files securely.';
+
+  @override
+  String get deviceBackupSave => 'Save backup file';
+
+  @override
+  String get deviceBackupShare => 'Send to another device';
+
+  @override
+  String get deviceBackupRestore => 'Restore from backup';
+
+  @override
+  String get deviceBackupReplace =>
+      'This replaces the current records on this device. Save a backup first to keep a copy of the current records.';
+
+  @override
+  String get deviceBackupFileSaved => 'Backup file saved.';
+
+  @override
+  String get deviceBackupInvalidFile => 'Choose a valid Deokive backup file.';
+
+  @override
+  String get deviceBackupError =>
+      'The backup operation could not finish. Check the file and available storage. For an old online backup, check your connection.';
+
+  @override
+  String get deviceBackupRecoverLegacy => 'Recover an old online backup';
+
+  @override
   String get cloudBackup => 'Account backup';
 
   @override
@@ -745,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudQuotaBody =>
-      'The account\'s 256 KiB storage limit has been exceeded. Device records and the previous backup are kept.';
+      'Your account profile could not be saved. Device records and backup files are still available.';
 
   @override
   String get cloudConflictTitle => 'Your backup changed on another device';
@@ -1107,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudAccountTitle => 'Account';
 
   @override
-  String get cloudSyncSaving => 'Saving to your account…';
+  String get cloudSyncSaving => 'Saving your account profile…';
 
   @override
   String get cloudSyncReady =>
@@ -1115,7 +1148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudSyncPending =>
-      'The profile or cloud backup could not be saved. Check your connection and try again.';
+      'Your account profile could not sync. Device records are still available.';
 
   @override
   String get cloudReload => 'Reload saved records';

@@ -2,7 +2,11 @@ import '../../models/goods_catalog_entry.dart';
 import 'seed_catalog.dart';
 
 /// Aggregated read-only view generated from the canonical public seed.
-List<GoodsCatalogEntry> get kFullCatalog => kSeedCatalog;
+final List<GoodsCatalogEntry> _visibleCatalog = kSeedCatalog
+    .where((entry) => !entry.isCollectionParent)
+    .toList(growable: false);
+
+List<GoodsCatalogEntry> get kFullCatalog => _visibleCatalog;
 
 /// Distinct catalog categories across all stores.
 List<String> catalogCategories() {

@@ -7,6 +7,10 @@ class GoodsCatalogEntry {
   final String nameKo;
   final String? nameJa;
   final String? nameEn;
+  final String? nameZh;
+  final String? nameZhHant;
+  final List<String> nameAliases;
+  final List<String> machineTranslatedNames;
   final String category;
   final String characterName;
   final String affiliation;
@@ -17,6 +21,12 @@ class GoodsCatalogEntry {
   final String? barcode;
   final String? imageUrl;
   final String? localImagePath;
+  final String? imageRole;
+  final String? catalogRole;
+  final String? variantGroupKey;
+  final int? variantIndex;
+  final int? variantCount;
+  final String? collectionBarcode;
   final String? sourceUrl;
   final String sourceStore;
   final String? releaseDate;
@@ -26,6 +36,10 @@ class GoodsCatalogEntry {
     required this.nameKo,
     this.nameJa,
     this.nameEn,
+    this.nameZh,
+    this.nameZhHant,
+    this.nameAliases = const [],
+    this.machineTranslatedNames = const [],
     required this.category,
     required this.characterName,
     this.affiliation = '',
@@ -36,6 +50,12 @@ class GoodsCatalogEntry {
     this.barcode,
     this.imageUrl,
     this.localImagePath,
+    this.imageRole,
+    this.catalogRole,
+    this.variantGroupKey,
+    this.variantIndex,
+    this.variantCount,
+    this.collectionBarcode,
     this.sourceUrl,
     this.sourceStore = '',
     this.releaseDate,
@@ -43,10 +63,19 @@ class GoodsCatalogEntry {
 
   factory GoodsCatalogEntry.fromJson(Map<String, dynamic> json) {
     return GoodsCatalogEntry(
-      id: json['id'] as int?,
+      id: (json['id'] ?? json['catalog_index']) as int?,
       nameKo: json['name_ko'] as String? ?? '',
       nameJa: json['name_ja'] as String?,
       nameEn: json['name_en'] as String?,
+      nameZh: json['name_zh'] as String?,
+      nameZhHant: json['name_zh_hant'] as String?,
+      nameAliases:
+          (json['name_aliases'] as List?)?.whereType<String>().toList() ??
+              const [],
+      machineTranslatedNames: (json['machine_translated_names'] as List?)
+              ?.whereType<String>()
+              .toList() ??
+          const [],
       category: json['category'] as String? ?? '',
       characterName: json['character_name'] as String? ?? '',
       affiliation: json['affiliation'] as String? ?? '',
@@ -57,23 +86,45 @@ class GoodsCatalogEntry {
       barcode: json['barcode'] as String?,
       imageUrl: json['image_url'] as String?,
       localImagePath: json['local_image_path'] as String?,
+      imageRole: json['image_role'] as String?,
+      catalogRole: json['catalog_role'] as String?,
+      variantGroupKey: json['variant_group_key'] as String?,
+      variantIndex: json['variant_index'] as int?,
+      variantCount: json['variant_count'] as int?,
+      collectionBarcode: json['collection_barcode'] as String?,
       sourceUrl: json['source_url'] as String?,
       sourceStore: json['source_store'] as String? ?? '',
       releaseDate: json['release_date'] as String?,
     );
   }
 
-  /// Best display name, preferring Korean.
+  /// Every stored language name identifies the same product.
+  Set<String> get localizedNames => {
+        for (final value in [nameKo, nameEn, nameJa, nameZh, nameZhHant])
+          if (value != null && value.trim().isNotEmpty) value.trim(),
+      };
+
+  Set<String> get searchNames => {
+        ...localizedNames,
+        for (final name in nameAliases)
+          if (name.trim().isNotEmpty) name.trim(),
+      };
+
   String displayName({String locale = 'ko'}) {
-    switch (locale) {
-      case 'ja':
-        return nameJa ?? nameKo;
-      case 'en':
-        return nameEn ?? nameKo;
-      case 'ko':
-      default:
-        return nameKo;
-    }
+    final language = locale.replaceAll('_', '-').toLowerCase();
+    final preferred = switch (language.split('-').first) {
+      'ja' => nameJa,
+      'en' => nameEn,
+      'zh' => language.contains('hant') ||
+              language.endsWith('-tw') ||
+              language.endsWith('-hk')
+          ? nameZhHant ?? nameZh
+          : nameZh,
+      _ => nameKo,
+    };
+    if (preferred != null && preferred.trim().isNotEmpty)
+      return preferred.trim();
+    return localizedNames.isEmpty ? '' : localizedNames.first;
   }
 
   String get normalizedCategory {
@@ -81,7 +132,29 @@ class GoodsCatalogEntry {
     return _categoryAliases[compact] ?? category;
   }
 
+  bool get hasMainImage =>
+      imageRole != 'reference' &&
+      imageRole != 'unverified' &&
+      ((localImagePath?.trim().isNotEmpty ?? false) ||
+          (imageUrl?.trim().isNotEmpty ?? false));
+  bool get isReferenceImage => imageRole == 'reference';
+  bool get isCollectionParent => catalogRole == 'collection_parent';
+
+  bool isMachineTranslated(String locale) {
+    final normalized = locale.replaceAll('_', '-').toLowerCase();
+    final language = normalized.split('-').first;
+    return machineTranslatedNames.contains('name_$language');
+  }
+
+  String? get originalName {
+    if (!isMachineTranslated('ja') && (nameJa?.trim().isNotEmpty ?? false))
+      return nameJa;
+    if (!isMachineTranslated('ko') && nameKo.trim().isNotEmpty) return nameKo;
+    return nameAliases.isEmpty ? null : nameAliases.first;
+  }
+
   String? get displayImagePath {
+    if (imageRole == 'unverified') return null;
     final local = localImagePath?.trim() ?? '';
     if (local.isNotEmpty) return local;
     final remote = imageUrl?.trim() ?? '';
