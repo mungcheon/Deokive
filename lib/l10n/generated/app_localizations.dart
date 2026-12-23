@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacyBody.
   ///
   /// In ko, this message translates to:
-  /// **'Deokive 개인정보 처리방침 (요약)\n\n1. 수집 항목\n- 기기/프로필: 기기 식별값, 닉네임, 프로필 이미지(선택)\n- 개인 보관 데이터: 사용자가 입력한 굿즈 정보, 폴더 정보, 개인 일정, 메모, 이미지\n- 공유 데이터: 게시판 글, 댓글, 좋아요, 조회 기록, 관리자 공지/정보글, 공유 일정\n- 선택 항목: 구글 계정 연동 시 구글이 제공하는 기본 프로필 정보 일부\n\n2. 이용 목적\n- 웹앱 기능 제공\n- 기기별 로컬 보관함 유지\n- 게시판/공유 일정/공지 데이터 동기화\n- 관리자 운영, 문의 응답, 기본적인 오류 대응\n\n3. 저장 위치\n- 개인 굿즈 보관함, 폴더, 개인 일정 등 대부분의 개인 데이터는 현재 이 기기의 브라우저 로컬 저장소에 저장됩니다.\n- 게시판 글/댓글, 좋아요, 조회 기록, 닉네임, 기기 식별값, 관리자 공지/정보글, 공유 일정처럼 여러 사용자가 함께 봐야 하는 데이터는 서버에 저장될 수 있습니다.\n- 현재 별도의 자동 클라우드 백업 기능은 제공하지 않습니다.\n\n4. 제3자 제공\n법령에 따른 경우를 제외하고 이용자 데이터를 외부에 판매하거나 임의 제공하지 않습니다.\n\n5. 이용자 권리\n- 이용자는 닉네임 변경, 기기 연결 해제, 브라우저 로컬 데이터 삭제 등을 직접 수행할 수 있습니다.\n- 브라우저 데이터 삭제 또는 기기 변경 시, 로컬에만 저장된 개인 보관 데이터는 복구되지 않을 수 있습니다.\n\n6. 오프라인 사용\n- 일부 화면과 개인 보관 데이터는 오프라인 상태에서도 기기 캐시를 통해 열람될 수 있습니다.\n- 오프라인 상태에서 변경한 내용은 서버 연결이 필요한 기능에 즉시 반영되지 않을 수 있습니다.\n\n문의: deokivecs@gmail.com'**
+  /// **'Deokive 개인정보 처리방침 (요약)\n\n1. 수집 항목\n- 기기/프로필: 기기 식별값, 닉네임, 프로필 이미지(선택)\n- 개인 보관 데이터: 사용자가 입력한 굿즈 정보, 폴더 정보, 개인 일정, 메모, 이미지\n- 공유 데이터: 게시판 글, 댓글, 좋아요, 조회 기록, 관리자 공지/정보글, 공유 일정\n- 선택 항목: 구글 계정 연동 시 구글이 제공하는 기본 프로필 정보 일부\n\n2. 이용 목적\n- 웹앱 기능 제공\n- 기기별 로컬 보관함 유지\n- 게시판/공유 일정/공지 데이터 동기화\n- 관리자 운영, 문의 응답, 기본적인 오류 대응\n\n3. 저장 위치\n- 개인 굿즈 보관함, 폴더, 개인 일정 등 대부분의 개인 데이터는 현재 이 기기의 브라우저 로컬 저장소에 저장됩니다.\n- 게시판 글/댓글, 좋아요, 조회 기록, 닉네임, 기기 식별값, 관리자 공지/정보글, 공유 일정처럼 여러 사용자가 함께 봐야 하는 데이터는 서버에 저장될 수 있습니다.\n- 현재 별도의 자동 클라우드 백업 기능은 제공하지 않습니다.\n\n4. 제3자 제공\n법령에 따른 경우를 제외하고 이용자 데이터를 외부에 판매하거나 임의 제공하지 않습니다.\n\n5. 이용자 권리\n- 이용자는 닉네임 변경, 기기 연결 해제, 브라우저 로컬 데이터 삭제 등을 직접 수행할 수 있습니다.\n- 브라우저 데이터 삭제 또는 기기 변경 시, 로컬에만 저장된 개인 보관 데이터는 복구되지 않을 수 있습니다.\n\n6. 오프라인 사용\n- 일부 화면과 개인 보관 데이터는 오프라인 상태에서도 기기 캐시를 통해 열람될 수 있습니다.\n- 오프라인 상태에서 변경한 내용은 서버 연결이 필요한 기능에 즉시 반영되지 않을 수 있습니다.\n\n문의: deokivecs@gmail.com\n\n위시리스트 공유를 선택하면 상품명과 DB 사진 경로, 선택한 경우 직접 추가한 사진의 축소본을 Supabase에 임시 저장합니다. 링크를 가진 사람은 누구나 볼 수 있으며, 중단하거나 설정한 시간(최대 24시간)이 지나면 열람이 차단됩니다.'**
   String get settingsPrivacyBody;
 
   /// No description provided for @settingsNotice.
@@ -392,11 +392,143 @@ abstract class AppLocalizations {
   /// **'검색어 지우기'**
   String get catalogClearSearch;
 
+  /// No description provided for @wishShare.
+  ///
+  /// In ko, this message translates to:
+  /// **'위시리스트 공유'**
+  String get wishShare;
+
+  /// No description provided for @wishInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크나 QR을 받은 누구나 선택한 상품명과 사진을 볼 수 있어요. 공유한 뒤의 변경 사항은 반영되지 않아요.'**
+  String get wishInfo;
+
+  /// No description provided for @wishDuration.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유 시간'**
+  String get wishDuration;
+
+  /// No description provided for @wishHours.
+  ///
+  /// In ko, this message translates to:
+  /// **'{hours}시간'**
+  String wishHours(Object hours);
+
+  /// No description provided for @wishPhotos.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 올린 사진도 포함'**
+  String get wishPhotos;
+
+  /// No description provided for @wishPhotoNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'상품마다 첫 사진 한 장만 축소해서 공유해요.'**
+  String get wishPhotoNote;
+
+  /// No description provided for @wishPreview.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유할 상품 {count}개'**
+  String wishPreview(Object count);
+
+  /// No description provided for @wishPublish.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유 링크 만들기'**
+  String get wishPublish;
+
+  /// No description provided for @wishUntil.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time}까지 열람 가능'**
+  String wishUntil(Object time);
+
+  /// No description provided for @wishStop.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유 중단'**
+  String get wishStop;
+
+  /// No description provided for @wishCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크 복사'**
+  String get wishCopy;
+
+  /// No description provided for @wishCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크를 복사했어요.'**
+  String get wishCopied;
+
+  /// No description provided for @wishSend.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크 공유'**
+  String get wishSend;
+
+  /// No description provided for @wishClosed.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유가 종료되었거나 유효하지 않은 링크예요.'**
+  String get wishClosed;
+
+  /// No description provided for @wishUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'임시 공유 서버가 아직 연결되지 않았어요.'**
+  String get wishUnavailable;
+
+  /// No description provided for @wishError.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'**
+  String get wishError;
+
+  /// No description provided for @wishLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 번에 500개까지 공유할 수 있어요. 상품 수를 줄이거나 직접 올린 사진을 빼 주세요.'**
+  String get wishLimit;
+
+  /// No description provided for @wishEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'위시리스트에 상품을 추가해 주세요.'**
+  String get wishEmpty;
+
+  /// No description provided for @wishHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'링크와 QR 코드로 잠시 보여주기'**
+  String get wishHint;
+
+  /// No description provided for @wishSaveWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유를 중단해도 상대가 저장한 사진이나 화면 캡처는 회수할 수 없어요.'**
+  String get wishSaveWarning;
+
   /// No description provided for @catalogAll.
   ///
   /// In ko, this message translates to:
   /// **'전체'**
   String get catalogAll;
+
+  /// No description provided for @catalogCategoryIncluded.
+  ///
+  /// In ko, this message translates to:
+  /// **'{category} 포함'**
+  String catalogCategoryIncluded(Object category);
+
+  /// No description provided for @catalogCategoryExcluded.
+  ///
+  /// In ko, this message translates to:
+  /// **'{category} 제외'**
+  String catalogCategoryExcluded(Object category);
 
   /// No description provided for @catalogMultiSelect.
   ///

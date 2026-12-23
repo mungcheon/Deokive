@@ -14,8 +14,10 @@ try:
 except ImportError:
     from tools.validate_agent_goods_intake import iter_input_files, load_json, validate_payload
 try:
+    from catalog_normalize import normalize_category
     from catalog_public_meta import build_public_catalog_meta
 except ImportError:
+    from tools.catalog_normalize import normalize_category
     from tools.catalog_public_meta import build_public_catalog_meta
 
 
@@ -114,6 +116,10 @@ def next_catalog_index(items: list[dict[str, Any]]) -> int:
 
 
 def intake_item_to_catalog_row(item: dict[str, Any], catalog_index: int) -> dict[str, Any]:
+    category = clean_text(item.get("category"))
+    if category == "-":
+        names = " ".join(clean_text(item.get(key)) or "" for key in ("name_ko", "name_ja", "display_name"))
+        category = normalize_category(category, fallback_text=names)
     price_currency = item.get("official_price_currency")
     official_price = item.get("official_price")
     official_price_jpy = item.get("official_price_jpy")
@@ -131,7 +137,7 @@ def intake_item_to_catalog_row(item: dict[str, Any], catalog_index: int) -> dict
         "name_en": clean_text(item.get("name_en")),
         "name_zh": clean_text(item.get("name_zh")),
         "name_zh_hant": clean_text(item.get("name_zh_hant")),
-        "category": clean_text(item.get("category")),
+        "category": category,
         "character_name": clean_text(item.get("character_name")) or "",
         "affiliation": clean_text(item.get("affiliation")) or clean_text(item.get("series_name")),
         "series_name": clean_text(item.get("series_name")),

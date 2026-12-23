@@ -11,6 +11,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
+  Future<void> expectAddNoticeToExpire(WidgetTester tester) async {
+    final notice = find.byType(SnackBar);
+    expect(tester.widget<SnackBar>(notice).duration, const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SnackBarAction), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+  }
+
+  testWidgets('categories cycle through include, exclude and clear with search',
+      (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider<AppState>.value(
+      value: _FilterCatalogState(),
+      child: MaterialApp(
+        locale: const Locale('ko'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData(extensions: const [
+          DeokivePalette(
+            primary: Colors.blue,
+            accent: Colors.pink,
+            background: Colors.white,
+            text: Colors.black,
+            softSurface: Colors.white,
+          )
+        ]),
+        home: const CatalogDatabaseScreen(),
+      ),
+    ));
+    Future<void> tapFilter(String label) async {
+      final chip = find.widgetWithText(ActionChip, label);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    await tapFilter('가방');
+    expect(find.text('에코백'), findsOneWidget);
+    expect(find.text('포토카드'), findsNothing);
+    expect(find.text('아크릴'), findsNothing);
+    await tapFilter('가방');
+    expect(find.text('에코백'), findsNothing);
+    expect(find.text('포토카드'), findsOneWidget);
+    expect(find.text('아크릴'), findsOneWidget);
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
+    await tapFilter('가방');
+    expect(find.text('3/3'), findsOneWidget);
+
+    await tapFilter('가방');
+    await tapFilter('카드');
+    expect(find.text('2/3'), findsOneWidget);
+    await tapFilter('가방');
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.text('포토카드'), findsOneWidget);
+    await tapFilter('카드');
+    expect(find.text('아크릴'), findsOneWidget);
+    expect(find.text('포토카드'), findsNothing);
+    await tester.enterText(find.byType(TextField), '에코백');
+    await tester.pumpAndSettle();
+    expect(find.text('0/3'), findsOneWidget);
+    await tapFilter('전체');
+    expect(find.text('1/3'), findsOneWidget);
+    expect(find.byKey(const Key('catalog-add-list-button')), findsOneWidget);
+  });
+
   testWidgets(
       'shared barcode finds individual designs without the hidden lineup',
       (tester) async {
@@ -185,6 +250,7 @@ void main() {
     expect(purchaseDates.single,
         isIn([beforeSave, DateUtils.dateOnly(DateTime.now())]));
     expect(find.text('여러 개 선택'), findsOneWidget);
+    await expectAddNoticeToExpire(tester);
   });
 
   testWidgets(
@@ -251,6 +317,7 @@ void main() {
     expect(appState.goodsItems.single.folderId, 'default-folder');
     expect(appState.goodsItems.single.purchaseDate,
         isIn([beforeSave, DateUtils.dateOnly(DateTime.now())]));
+    await expectAddNoticeToExpire(tester);
   });
 
   testWidgets('catalog database can add to local guest storage',
@@ -622,6 +689,15 @@ void main() {
     expect(appState.goodsItems, hasLength(1));
     expect(appState.goodsItems.single.folderId, 'default-folder');
   });
+}
+
+class _FilterCatalogState extends _SmallCatalogState {
+  @override
+  List<GoodsCatalogEntry> get curatedCatalogEntries => [
+        ...super.curatedCatalogEntries,
+        const GoodsCatalogEntry(
+            nameKo: '에코백', category: '가방', characterName: '치이카와'),
+      ];
 }
 
 class _SmallCatalogState extends AppState {

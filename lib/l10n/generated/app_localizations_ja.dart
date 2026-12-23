@@ -79,7 +79,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPrivacyBody =>
-      'Deokive プライバシーポリシー（概要）\n\n1. 収集する情報\n・端末とプロフィール：端末識別子、ニックネーム、プロフィール画像（任意）\n・個人アーカイブ：入力されたグッズ情報、フォルダ情報、個人予定、メモ、画像\n・共有データ：掲示板の投稿・コメント、いいね、閲覧記録、管理者のお知らせ・情報投稿、共有予定\n・任意：Google アカウントの連携時に Google が提供する一部の基本プロフィール情報\n\n2. 利用目的\n・ウェブアプリの機能提供、端末ごとのローカルアーカイブの維持\n・掲示板、共有予定、お知らせの同期\n・管理者による運営、問い合わせ対応、基本的なエラー対応\n\n3. 保存先\n・グッズ、フォルダ、個人予定などの大半の個人データは、この端末のブラウザーのローカルストレージに保存されます。\n・投稿、コメント、いいね、閲覧記録、ニックネーム、端末識別子、管理者投稿、共有予定など、利用者間で共有するデータはサーバーに保存される場合があります。\n・現在、自動クラウドバックアップは提供していません。\n\n4. 第三者への提供\n法令に基づく場合を除き、利用者データを販売または任意で第三者に提供することはありません。\n\n5. 利用者の権利\n・ニックネームの変更、端末の連携解除、ブラウザーのローカルデータの削除を行えます。\n・ブラウザーデータの削除や端末の変更により、ローカルにのみ保存されたデータを復元できない場合があります。\n\n6. オフライン利用\n・一部の画面や個人データは端末のキャッシュからオフラインで閲覧できます。\n・オフラインでの変更は、サーバー接続が必要な機能にすぐ反映されない場合があります。\n\nお問い合わせ：deokivecs@gmail.com';
+      'Deokive プライバシーポリシー（概要）\n\n1. 収集する情報\n・端末とプロフィール：端末識別子、ニックネーム、プロフィール画像（任意）\n・個人アーカイブ：入力されたグッズ情報、フォルダ情報、個人予定、メモ、画像\n・共有データ：掲示板の投稿・コメント、いいね、閲覧記録、管理者のお知らせ・情報投稿、共有予定\n・任意：Google アカウントの連携時に Google が提供する一部の基本プロフィール情報\n\n2. 利用目的\n・ウェブアプリの機能提供、端末ごとのローカルアーカイブの維持\n・掲示板、共有予定、お知らせの同期\n・管理者による運営、問い合わせ対応、基本的なエラー対応\n\n3. 保存先\n・グッズ、フォルダ、個人予定などの大半の個人データは、この端末のブラウザーのローカルストレージに保存されます。\n・投稿、コメント、いいね、閲覧記録、ニックネーム、端末識別子、管理者投稿、共有予定など、利用者間で共有するデータはサーバーに保存される場合があります。\n・現在、自動クラウドバックアップは提供していません。\n\n4. 第三者への提供\n法令に基づく場合を除き、利用者データを販売または任意で第三者に提供することはありません。\n\n5. 利用者の権利\n・ニックネームの変更、端末の連携解除、ブラウザーのローカルデータの削除を行えます。\n・ブラウザーデータの削除や端末の変更により、ローカルにのみ保存されたデータを復元できない場合があります。\n\n6. オフライン利用\n・一部の画面や個人データは端末のキャッシュからオフラインで閲覧できます。\n・オフラインでの変更は、サーバー接続が必要な機能にすぐ反映されない場合があります。\n\nお問い合わせ：deokivecs@gmail.com\n\n欲しいものリストを共有すると、商品名、画像パス、任意で写真のサムネイルをSupabaseに一時保存します。リンクを知る人は共有停止または期限（最長24時間）まで閲覧できます。';
 
   @override
   String get settingsNotice => 'ご案内';
@@ -163,7 +163,83 @@ class AppLocalizationsJa extends AppLocalizations {
   String get catalogClearSearch => '検索をクリア';
 
   @override
+  String get wishShare => '欲しいものリストを共有';
+
+  @override
+  String get wishInfo => 'リンクやQRコードを知る人は選んだ商品名と画像を閲覧できます。共有後の変更は反映されません。';
+
+  @override
+  String get wishDuration => '共有時間';
+
+  @override
+  String wishHours(Object hours) {
+    return '$hours時間';
+  }
+
+  @override
+  String get wishPhotos => '自分で追加した写真も含める';
+
+  @override
+  String get wishPhotoNote => '各商品の最初の写真だけを縮小して共有します。';
+
+  @override
+  String wishPreview(Object count) {
+    return '共有する商品（$count件）';
+  }
+
+  @override
+  String get wishPublish => '共有リンクを作成';
+
+  @override
+  String wishUntil(Object time) {
+    return '$timeまで閲覧可能';
+  }
+
+  @override
+  String get wishStop => '共有を停止';
+
+  @override
+  String get wishCopy => 'リンクをコピー';
+
+  @override
+  String get wishCopied => 'リンクをコピーしました。';
+
+  @override
+  String get wishSend => 'リンクを共有';
+
+  @override
+  String get wishClosed => '共有が終了したか、リンクが無効です。';
+
+  @override
+  String get wishUnavailable => '一時共有サーバーが未設定です。';
+
+  @override
+  String get wishError => '共有サーバーに接続できません。もう一度お試しください。';
+
+  @override
+  String get wishLimit => '最大500件です。商品を減らすか、追加した写真を除いてください。';
+
+  @override
+  String get wishEmpty => '欲しいものを追加してください。';
+
+  @override
+  String get wishHint => 'リンクやQRコードで一時共有';
+
+  @override
+  String get wishSaveWarning => '共有を停止しても保存済みの画像やスクリーンショットは削除できません。';
+
+  @override
   String get catalogAll => 'すべて';
+
+  @override
+  String catalogCategoryIncluded(Object category) {
+    return '$categoryを含む';
+  }
+
+  @override
+  String catalogCategoryExcluded(Object category) {
+    return '$categoryを除外';
+  }
 
   @override
   String get catalogMultiSelect => '複数選択';

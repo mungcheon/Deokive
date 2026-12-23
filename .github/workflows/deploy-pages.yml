@@ -52,7 +52,7 @@ jobs:
           account_sign_in=false
           project_url=''
           publishable_key=''
-          if [[ "$requested" == true ]]; then
+          if [[ "$requested" == true || -n "$DEOKIVE_SUPABASE_URL" ]]; then
             candidate_url="$(trim "$DEOKIVE_SUPABASE_URL")"
             candidate_key="$(trim "$DEOKIVE_SUPABASE_PUBLISHABLE_KEY")"
             if [[ ! "$candidate_url" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]; then
@@ -60,7 +60,7 @@ jobs:
             elif [[ ! "$candidate_key" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
               echo '::warning::DEOKIVE_SUPABASE_PUBLISHABLE_KEY is missing or invalid. Deploying in device-only mode.'
             else
-              account_sign_in=true
+              if [[ "$requested" == true ]]; then account_sign_in=true; fi
               project_url="$candidate_url"
               publishable_key="$candidate_key"
             fi

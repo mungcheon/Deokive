@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart' as cloud;
+import 'package:uuid/uuid.dart';
 
 import '../data/badge_definitions.dart';
 import '../data/board_posts.dart';
@@ -710,6 +711,18 @@ class AppState extends ChangeNotifier {
         }
         return 'guest';
     }
+  }
+
+  // Device-only capability, kept outside account backups and shared links.
+  Future<String> wishlistOwnerKey() async {
+    final box = _storageBox;
+    if (box == null) throw StateError('Local storage is unavailable');
+    final key = 'wishlist_owner_$_currentStorageAccountKey';
+    final saved = box.get(key);
+    if (saved is String) return saved;
+    final secret = const Uuid().v4();
+    await box.put(key, secret);
+    return secret;
   }
 
   String _sanitizeStorageKey(String value) {

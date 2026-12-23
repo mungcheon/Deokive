@@ -79,7 +79,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPrivacyBody =>
-      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com';
+      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com\n\n分享心愿单会将商品名称、图库路径及可选的照片缩略图临时存入 Supabase。持有链接的人均可查看，直到停止分享或到期（最长24小时）。';
 
   @override
   String get settingsNotice => '说明';
@@ -163,7 +163,83 @@ class AppLocalizationsZh extends AppLocalizations {
   String get catalogClearSearch => '清除搜索';
 
   @override
+  String get wishShare => '分享心愿单';
+
+  @override
+  String get wishInfo => '获得链接或二维码的任何人都能看到所选商品名称和图片。后续修改不会同步。';
+
+  @override
+  String get wishDuration => '分享时长';
+
+  @override
+  String wishHours(Object hours) {
+    return '$hours小时';
+  }
+
+  @override
+  String get wishPhotos => '包含自己上传的照片';
+
+  @override
+  String get wishPhotoNote => '仅分享每件商品首张照片的缩略图。';
+
+  @override
+  String wishPreview(Object count) {
+    return '分享商品（$count件）';
+  }
+
+  @override
+  String get wishPublish => '创建分享链接';
+
+  @override
+  String wishUntil(Object time) {
+    return '可查看至 $time';
+  }
+
+  @override
+  String get wishStop => '停止分享';
+
+  @override
+  String get wishCopy => '复制链接';
+
+  @override
+  String get wishCopied => '链接已复制。';
+
+  @override
+  String get wishSend => '分享链接';
+
+  @override
+  String get wishClosed => '分享已结束或链接无效。';
+
+  @override
+  String get wishUnavailable => '暂未连接临时分享服务器。';
+
+  @override
+  String get wishError => '无法连接分享服务，请稍后重试。';
+
+  @override
+  String get wishLimit => '最多分享500件。请减少商品或关闭上传照片。';
+
+  @override
+  String get wishEmpty => '请先添加心愿商品。';
+
+  @override
+  String get wishHint => '通过链接或二维码临时分享';
+
+  @override
+  String get wishSaveWarning => '停止分享不会删除已保存的图片或截图。';
+
+  @override
   String get catalogAll => '全部';
+
+  @override
+  String catalogCategoryIncluded(Object category) {
+    return '包含$category';
+  }
+
+  @override
+  String catalogCategoryExcluded(Object category) {
+    return '排除$category';
+  }
 
   @override
   String get catalogMultiSelect => '多选';
@@ -2004,7 +2080,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsPrivacyBody =>
-      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com';
+      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com\n\n分享心愿单会将商品名称、图库路径及可选的照片缩略图临时存入 Supabase。持有链接的人均可查看，直到停止分享或到期（最长24小时）。';
 
   @override
   String get settingsNotice => '说明';
@@ -2088,7 +2164,83 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get catalogClearSearch => '清除搜索';
 
   @override
+  String get wishShare => '分享心愿单';
+
+  @override
+  String get wishInfo => '获得链接或二维码的任何人都能看到所选商品名称和图片。后续修改不会同步。';
+
+  @override
+  String get wishDuration => '分享时长';
+
+  @override
+  String wishHours(Object hours) {
+    return '$hours小时';
+  }
+
+  @override
+  String get wishPhotos => '包含自己上传的照片';
+
+  @override
+  String get wishPhotoNote => '仅分享每件商品首张照片的缩略图。';
+
+  @override
+  String wishPreview(Object count) {
+    return '分享商品（$count件）';
+  }
+
+  @override
+  String get wishPublish => '创建分享链接';
+
+  @override
+  String wishUntil(Object time) {
+    return '可查看至 $time';
+  }
+
+  @override
+  String get wishStop => '停止分享';
+
+  @override
+  String get wishCopy => '复制链接';
+
+  @override
+  String get wishCopied => '链接已复制。';
+
+  @override
+  String get wishSend => '分享链接';
+
+  @override
+  String get wishClosed => '分享已结束或链接无效。';
+
+  @override
+  String get wishUnavailable => '暂未连接临时分享服务器。';
+
+  @override
+  String get wishError => '无法连接分享服务，请稍后重试。';
+
+  @override
+  String get wishLimit => '最多分享500件。请减少商品或关闭上传照片。';
+
+  @override
+  String get wishEmpty => '请先添加心愿商品。';
+
+  @override
+  String get wishHint => '通过链接或二维码临时分享';
+
+  @override
+  String get wishSaveWarning => '停止分享不会删除已保存的图片或截图。';
+
+  @override
   String get catalogAll => '全部';
+
+  @override
+  String catalogCategoryIncluded(Object category) {
+    return '包含$category';
+  }
+
+  @override
+  String catalogCategoryExcluded(Object category) {
+    return '排除$category';
+  }
 
   @override
   String get catalogMultiSelect => '多选';
@@ -3929,7 +4081,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingsPrivacyBody =>
-      'Deokive 隱私權政策（摘要）\n\n1. 蒐集的資料\n• 裝置與個人資料：裝置識別碼、暱稱、選填的個人照片\n• 個人檔案：使用者輸入的周邊與資料夾資訊、私人行程、備註和圖片\n• 共享資料：公告板貼文、留言、按讚、瀏覽紀錄、管理員公告與資訊貼文、共享行程\n• 選填資料：連結 Google 帳戶時，由 Google 提供的部分基本個人資料\n\n2. 使用目的\n• 提供網頁應用程式功能，並維護各裝置的本機檔案\n• 同步公告板、共享行程和公告\n• 管理服務、回覆詢問與處理基本錯誤\n\n3. 儲存位置\n• 收藏、資料夾和私人行程等大多數個人資料儲存在當前裝置的瀏覽器本機儲存區。\n• 貼文、留言、按讚、瀏覽紀錄、暱稱、裝置識別碼、管理員貼文及共享行程等共享資料可能儲存在伺服器上。\n• 目前未提供自動雲端備份。\n\n4. 向第三方提供\n除法律要求外，我們不會出售使用者資料或自行向第三方提供。\n\n5. 使用者權利\n• 使用者可自行變更暱稱、解除裝置連結或刪除瀏覽器本機資料。\n• 刪除瀏覽器資料或更換裝置後，僅儲存在本機的資料可能無法復原。\n\n6. 離線使用\n• 部分頁面和個人資料可透過裝置快取在離線時查看。\n• 離線變更可能無法立即反映在需要連線至伺服器的功能中。\n\n聯絡我們：deokivecs@gmail.com';
+      'Deokive 隱私權政策（摘要）\n\n1. 蒐集的資料\n• 裝置與個人資料：裝置識別碼、暱稱、選填的個人照片\n• 個人檔案：使用者輸入的周邊與資料夾資訊、私人行程、備註和圖片\n• 共享資料：公告板貼文、留言、按讚、瀏覽紀錄、管理員公告與資訊貼文、共享行程\n• 選填資料：連結 Google 帳戶時，由 Google 提供的部分基本個人資料\n\n2. 使用目的\n• 提供網頁應用程式功能，並維護各裝置的本機檔案\n• 同步公告板、共享行程和公告\n• 管理服務、回覆詢問與處理基本錯誤\n\n3. 儲存位置\n• 收藏、資料夾和私人行程等大多數個人資料儲存在當前裝置的瀏覽器本機儲存區。\n• 貼文、留言、按讚、瀏覽紀錄、暱稱、裝置識別碼、管理員貼文及共享行程等共享資料可能儲存在伺服器上。\n• 目前未提供自動雲端備份。\n\n4. 向第三方提供\n除法律要求外，我們不會出售使用者資料或自行向第三方提供。\n\n5. 使用者權利\n• 使用者可自行變更暱稱、解除裝置連結或刪除瀏覽器本機資料。\n• 刪除瀏覽器資料或更換裝置後，僅儲存在本機的資料可能無法復原。\n\n6. 離線使用\n• 部分頁面和個人資料可透過裝置快取在離線時查看。\n• 離線變更可能無法立即反映在需要連線至伺服器的功能中。\n\n聯絡我們：deokivecs@gmail.com\n\n分享願望清單時，商品名稱、圖庫路徑和選用的照片縮圖會暫存於 Supabase。持有連結的人皆可查看，直到停止分享或到期（最長24小時）。';
 
   @override
   String get settingsNotice => '說明';
@@ -4013,7 +4165,83 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get catalogClearSearch => '清除搜尋';
 
   @override
+  String get wishShare => '分享願望清單';
+
+  @override
+  String get wishInfo => '持有連結或 QR 碼的人皆可查看所選商品名稱和圖片。後續修改不會同步。';
+
+  @override
+  String get wishDuration => '分享時長';
+
+  @override
+  String wishHours(Object hours) {
+    return '$hours小時';
+  }
+
+  @override
+  String get wishPhotos => '包含自己上傳的照片';
+
+  @override
+  String get wishPhotoNote => '只分享每件商品首張照片的縮圖。';
+
+  @override
+  String wishPreview(Object count) {
+    return '分享商品（$count件）';
+  }
+
+  @override
+  String get wishPublish => '建立分享連結';
+
+  @override
+  String wishUntil(Object time) {
+    return '可查看至 $time';
+  }
+
+  @override
+  String get wishStop => '停止分享';
+
+  @override
+  String get wishCopy => '複製連結';
+
+  @override
+  String get wishCopied => '已複製連結。';
+
+  @override
+  String get wishSend => '分享連結';
+
+  @override
+  String get wishClosed => '分享已結束或連結無效。';
+
+  @override
+  String get wishUnavailable => '尚未連接暫時分享伺服器。';
+
+  @override
+  String get wishError => '無法連接分享服務，請稍後再試。';
+
+  @override
+  String get wishLimit => '最多分享500件。請減少商品或關閉上傳照片。';
+
+  @override
+  String get wishEmpty => '請先加入願望商品。';
+
+  @override
+  String get wishHint => '透過連結或 QR 碼暫時分享';
+
+  @override
+  String get wishSaveWarning => '停止分享不會刪除已儲存的圖片或截圖。';
+
+  @override
   String get catalogAll => '全部';
+
+  @override
+  String catalogCategoryIncluded(Object category) {
+    return '包含$category';
+  }
+
+  @override
+  String catalogCategoryExcluded(Object category) {
+    return '排除$category';
+  }
 
   @override
   String get catalogMultiSelect => '多選';

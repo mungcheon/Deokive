@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config/cloud_archive_config.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/collection_labels.dart';
 import '../models/folder_item.dart';
@@ -12,6 +13,7 @@ import 'add_goods_screen.dart';
 import 'goods_detail_screen.dart';
 import 'goods_search_screen.dart';
 import 'ledger_screen.dart';
+import 'wishlist_share_screen.dart';
 
 List<PopupMenuEntry<GoodsSortType>> goodsSortMenuItems(BuildContext context) =>
     [
@@ -233,6 +235,27 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
 
         return Column(
           children: [
+            if (!selectionMode &&
+                !widget.favoritesOnly &&
+                widget.folder?.isSystemWishlist == true)
+              ListTile(
+                leading: const Icon(Icons.qr_code_rounded),
+                title: Text(context.l10n.wishShare),
+                subtitle: Text(context.l10n.wishHint),
+                trailing: const Icon(Icons.ios_share_rounded),
+                onTap: () {
+                  final locale = context.l10n.localeName;
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => WishlistShareScreen(
+                      items: items,
+                      nameFor: (item) =>
+                          appState.localizedGoodsName(item, locale),
+                      ownerKey: appState.wishlistOwnerKey,
+                      enabled: CloudArchiveConfig.configured,
+                    ),
+                  ));
+                },
+              ),
             if (!selectionMode &&
                 widget.folder != null &&
                 !widget.folder!.isSystemWishlist)

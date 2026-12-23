@@ -24,6 +24,20 @@ def intake_payload(*items: dict[str, object]) -> dict[str, object]:
 
 
 class ImportAgentGoodsIntakeTests(unittest.TestCase):
+    def test_placeholder_category_uses_product_type_or_other_goods(self) -> None:
+        for name, expected in [
+            ("치이카와 스웨트 팬츠", "의류"),
+            ("ちいかわ スウェットパンツ", "의류"),
+            ("ちいかわ ボクサーパンツ", "의류"),
+            ("치이카와 신상품", "기타 굿즈"),
+        ]:
+            with self.subTest(name=name):
+                row = target.intake_item_to_catalog_row({"category": " - ", "name_ko": name}, 1)
+                self.assertEqual(row["category"], expected)
+
+    def test_pants_design_is_not_clothing(self) -> None:
+        self.assertNotEqual(target.normalize_category(None, "ちいかわ ポーチ（いちごパンツ）"), "의류")
+
     def test_catalog_identity_recognizes_previous_language_alias(self) -> None:
         saved = {"name_ko": "포토카드", "name_ja": "フォトカード", "name_en": "Photocard",
                  "name_zh": "小卡", "name_aliases": ["旧商品名"], "category": "카드",

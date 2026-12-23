@@ -94,6 +94,8 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
   final folderName = destination.folder.nameFor(l);
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
+      duration: const Duration(seconds: 2),
+      persist: false,
       content: Text(entries.length == 1
           ? l.catalogSavedGood(
               entries.single.displayName(locale: locale), folderName)

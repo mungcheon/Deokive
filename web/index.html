@@ -206,6 +206,10 @@
       if (!note) return;
       note.textContent = '로딩이 길어지고 있어요. 1분이 지나도 그대로면 새로고침해 주세요.';
     }, 45000);
+    if (new URLSearchParams(window.location.search).get('wishlist') === '1') {
+      window.addEventListener('hashchange', () => window.location.reload());
+    }
+
     async function deokiveLoadSiteStatus() {
       try {
         const statusPath = window.location.hostname.endsWith('github.io')

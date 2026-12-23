@@ -22,6 +22,18 @@ class CloudArchiveConfig {
   static bool get configured =>
       kIsWeb && allowsBrowserOrigin && invalidDefines.isEmpty;
 
+  static Future<http.Response> wishlistRpc(
+      String function, Map<String, dynamic> payload) {
+    if (!configured) throw StateError('Wishlist sharing unavailable');
+    return http
+        .post(
+          Uri.parse(_url).replace(path: '/rest/v1/rpc/$function'),
+          headers: {'apikey': _key, 'Content-Type': 'application/json'},
+          body: jsonEncode(payload),
+        )
+        .timeout(const Duration(seconds: 12));
+  }
+
   static List<String> get invalidDefines {
     final url = Uri.tryParse(_url);
     return [

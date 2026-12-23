@@ -30,7 +30,18 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
   bool _selecting = false;
   bool _batchImporting = false;
   String _query = '';
-  String? _category;
+  final Set<String> _includedCategories = {};
+  final Set<String> _excludedCategories = {};
+
+  void _cycleCategory(String category) {
+    setState(() {
+      if (_includedCategories.remove(category)) {
+        _excludedCategories.add(category);
+      } else if (!_excludedCategories.remove(category)) {
+        _includedCategories.add(category);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -112,11 +123,11 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
   List<GoodsCatalogEntry> _filteredEntries(
       List<GoodsCatalogEntry> source, String locale) {
     final normalizedQuery = _query.trim().toLowerCase();
-    final normalizedCategory = _category?.trim();
     final entries = source.where((entry) {
-      if (normalizedCategory != null &&
-          normalizedCategory.isNotEmpty &&
-          entry.normalizedCategory != normalizedCategory) {
+      final category = entry.normalizedCategory.trim();
+      if (_excludedCategories.contains(category) ||
+          (_includedCategories.isNotEmpty &&
+              !_includedCategories.contains(category))) {
         return false;
       }
 
@@ -440,7 +451,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
         final entries = _filteredEntries(
             displayEntries, Localizations.localeOf(context).toLanguageTag());
         final totalDisplayCount = displayEntries.length;
-        final categories = _displayCategories(displayEntries).take(18).toList();
+        final categories = _displayCategories(displayEntries);
 
         return Scaffold(
           appBar: deokiveAppBar(
@@ -495,17 +506,22 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                     children: [
                       _FilterChip(
                         label: context.l10n.catalogAll,
-                        selected: _category == null,
+                        selected: _includedCategories.isEmpty &&
+                            _excludedCategories.isEmpty,
                         color: palette.primary,
-                        onTap: () => setState(() => _category = null),
+                        onTap: () => setState(() {
+                          _includedCategories.clear();
+                          _excludedCategories.clear();
+                        }),
                       ),
                       for (final category in categories) ...[
                         const SizedBox(width: 8),
                         _FilterChip(
                           label: goodsCategoryLabel(category, context.l10n),
-                          selected: _category == category,
+                          selected: _includedCategories.contains(category),
+                          excluded: _excludedCategories.contains(category),
                           color: palette.primary,
-                          onTap: () => setState(() => _category = category),
+                          onTap: () => _cycleCategory(category),
                         ),
                       ],
                     ],
@@ -841,31 +857,46 @@ class _CatalogImage extends StatelessWidget {
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool selected;
+  final bool excluded;
   final Color color;
   final VoidCallback onTap;
 
   const _FilterChip({
     required this.label,
     required this.selected,
+    this.excluded = false,
     required this.color,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final active = selected || excluded;
+    final tint = excluded ? scheme.error : color;
     return ActionChip(
       onPressed: onTap,
-      label: Text(label),
-      avatar: selected ? const Icon(Icons.check_rounded, size: 16) : null,
+      label: Text(label,
+          semanticsLabel: excluded
+              ? context.l10n.catalogCategoryExcluded(label)
+              : selected
+                  ? context.l10n.catalogCategoryIncluded(label)
+                  : label),
+      avatar: active
+          ? Icon(excluded ? Icons.remove_circle_outline : Icons.check_rounded,
+              size: 16, color: tint)
+          : null,
       backgroundColor:
-          selected ? color.withValues(alpha: 0.13) : Colors.transparent,
+          active ? tint.withValues(alpha: 0.13) : Colors.transparent,
       side: BorderSide(
-        color: selected
-            ? color.withValues(alpha: 0.45)
-            : Theme.of(context).colorScheme.outline.withValues(alpha: 0.55),
+        color: active
+            ? tint.withValues(alpha: 0.45)
+            : scheme.outline.withValues(alpha: 0.55),
       ),
       labelStyle: TextStyle(
-        color: selected ? color : Theme.of(context).colorScheme.onSurface,
+        color: active ? tint : scheme.onSurface,
+        decoration: excluded ? TextDecoration.lineThrough : null,
+        decorationColor: tint,
         fontWeight: FontWeight.w800,
       ),
     );

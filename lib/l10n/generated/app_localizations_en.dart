@@ -79,7 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyBody =>
-      'Deokive privacy policy (summary)\n\n1. Data collected\n• Device and profile: device identifier, nickname, and optional profile image\n• Personal archive: merchandise and folder details, private schedules, notes, and images entered by the user\n• Shared data: board posts, comments, likes, view records, administrator notices and information posts, and shared schedules\n• Optional: some basic profile information provided by Google when you link a Google account\n\n2. How the data is used\n• Provide web app features and maintain the archive on each device\n• Synchronize board activity, shared schedules, and notices\n• Support administration, respond to inquiries, and handle basic errors\n\n3. Where data is stored\n• Most personal data, including collections, folders, and private schedules, stays in this device’s browser storage.\n• Data shared between users, such as posts, comments, likes, view records, nicknames, device identifiers, administrator posts, and shared schedules, may be stored on a server.\n• Automatic cloud backup is currently unavailable.\n\n4. Sharing with third parties\nUser data is neither sold nor shared at our discretion unless required by law.\n\n5. User rights\n• Users can change their nickname, disconnect a device, and delete local browser data.\n• Personal data stored only locally may be unrecoverable after browser data is deleted or the device is replaced.\n\n6. Offline use\n• Some screens and personal data may be available offline through the device cache.\n• Offline changes may take time to appear in features that need a server connection.\n\nContact: deokivecs@gmail.com';
+      'Deokive privacy policy (summary)\n\n1. Data collected\n• Device and profile: device identifier, nickname, and optional profile image\n• Personal archive: merchandise and folder details, private schedules, notes, and images entered by the user\n• Shared data: board posts, comments, likes, view records, administrator notices and information posts, and shared schedules\n• Optional: some basic profile information provided by Google when you link a Google account\n\n2. How the data is used\n• Provide web app features and maintain the archive on each device\n• Synchronize board activity, shared schedules, and notices\n• Support administration, respond to inquiries, and handle basic errors\n\n3. Where data is stored\n• Most personal data, including collections, folders, and private schedules, stays in this device’s browser storage.\n• Data shared between users, such as posts, comments, likes, view records, nicknames, device identifiers, administrator posts, and shared schedules, may be stored on a server.\n• Automatic cloud backup is currently unavailable.\n\n4. Sharing with third parties\nUser data is neither sold nor shared at our discretion unless required by law.\n\n5. User rights\n• Users can change their nickname, disconnect a device, and delete local browser data.\n• Personal data stored only locally may be unrecoverable after browser data is deleted or the device is replaced.\n\n6. Offline use\n• Some screens and personal data may be available offline through the device cache.\n• Offline changes may take time to appear in features that need a server connection.\n\nContact: deokivecs@gmail.com\n\nWishlist sharing temporarily stores selected names, catalog image paths and optional photo thumbnails on Supabase. Anyone with the link can view them until sharing is stopped or expires (up to 24 hours).';
 
   @override
   String get settingsNotice => 'Information';
@@ -164,7 +164,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogClearSearch => 'Clear search';
 
   @override
+  String get wishShare => 'Share wishlist';
+
+  @override
+  String get wishInfo =>
+      'Anyone with the link or QR code can see the selected names and images. Later edits won’t appear.';
+
+  @override
+  String get wishDuration => 'Share for';
+
+  @override
+  String wishHours(Object hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get wishPhotos => 'Include uploaded photos';
+
+  @override
+  String get wishPhotoNote =>
+      'Only the first photo of each item is shared as a thumbnail.';
+
+  @override
+  String wishPreview(Object count) {
+    return 'Items to share ($count)';
+  }
+
+  @override
+  String get wishPublish => 'Create link';
+
+  @override
+  String wishUntil(Object time) {
+    return 'Available until $time';
+  }
+
+  @override
+  String get wishStop => 'Stop sharing';
+
+  @override
+  String get wishCopy => 'Copy link';
+
+  @override
+  String get wishCopied => 'Link copied.';
+
+  @override
+  String get wishSend => 'Share link';
+
+  @override
+  String get wishClosed => 'This link has expired or is invalid.';
+
+  @override
+  String get wishUnavailable => 'Temporary sharing hasn’t been set up yet.';
+
+  @override
+  String get wishError =>
+      'Couldn’t reach the sharing service. Please try again.';
+
+  @override
+  String get wishLimit =>
+      'Share up to 500 items. Select fewer items or turn off uploaded photos.';
+
+  @override
+  String get wishEmpty => 'Add items to your wishlist first.';
+
+  @override
+  String get wishHint => 'Share temporarily by link or QR code';
+
+  @override
+  String get wishSaveWarning =>
+      'Stopping sharing won’t remove saved images or screenshots.';
+
+  @override
   String get catalogAll => 'All';
+
+  @override
+  String catalogCategoryIncluded(Object category) {
+    return '$category included';
+  }
+
+  @override
+  String catalogCategoryExcluded(Object category) {
+    return '$category excluded';
+  }
 
   @override
   String get catalogMultiSelect => 'Select multiple';

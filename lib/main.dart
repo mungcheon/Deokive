@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -10,14 +11,33 @@ import 'l10n/generated/app_localizations.dart';
 import 'screens/cloud_archive_screen.dart';
 import 'screens/root_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/wishlist_share_screen.dart';
 import 'services/exchange_rate_service.dart';
+import 'services/wishlist_share.dart';
 import 'state/app_state.dart';
 import 'theme/deokive_palette.dart';
 import 'theme/font_catalog.dart';
 import 'widgets/mobile_ratio_frame.dart';
 
 Future<void> main() async {
+  final viewingWishlist = Uri.base.queryParameters['wishlist'] == '1';
+  // Keep the read key in the fragment across reloads. It is not a route.
+  if (viewingWishlist) setUrlStrategy(null);
   WidgetsFlutterBinding.ensureInitialized();
+  // Open read-only links without initializing the visitor's private archive.
+  if (viewingWishlist) {
+    final id = WishlistLink.parse(Uri.base);
+    runApp(MaterialApp(
+      initialRoute: '/',
+      debugShowCheckedModeBanner: false,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: ThemeData(
+          colorSchemeSeed: const Color(0xFFB74676), fontFamily: 'Pretendard'),
+      home: WishlistViewer(id: id),
+    ));
+    return;
+  }
   await Hive.initFlutter();
   await CloudArchiveConfig.initialize();
   await ExchangeRateService.instance.init();

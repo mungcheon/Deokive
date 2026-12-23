@@ -123,6 +123,11 @@ CATEGORY_ALIASES = {
     "トレカ": "카드",
     "カーグッズ": "생활잡화",
     "アクスタ": "아크릴 스탠드",
+    "スウェットパンツ": "의류",
+    "ボクサーパンツ": "의류",
+    "스웨트 팬츠": "의류",
+    "스웨트팬츠": "의류",
+    "드로즈": "의류",
 }
 
 KOREAN_CATEGORY_ALIASES = {
@@ -307,6 +312,8 @@ def normalize_category(value: Any, fallback_text: str = "") -> str:
     for token, category in CATEGORY_ALIASES.items():
         if token.lower() in haystack:
             return category
+    if raw == "-":
+        return "기타 굿즈"
     return raw or "굿즈"
 
 
