@@ -9,30 +9,749 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get goodsDetailTitle => 'Goods details';
+
+  @override
+  String get goodsNameLabel => 'Name';
+
+  @override
+  String get goodsSeriesLabel => 'Series';
+
+  @override
+  String get goodsCategoryLabel => 'Category';
+
+  @override
+  String get goodsStatusLabel => 'Condition';
+
+  @override
+  String get goodsQuantityLabel => 'Quantity';
+
+  @override
+  String get goodsListPrice => 'List price';
+
+  @override
+  String get goodsPaidPrice => 'Purchase price';
+
+  @override
+  String get goodsPriceCompare => 'Price comparison';
+
+  @override
+  String get goodsPurchaseDateLabel => 'Purchase date';
+
+  @override
+  String get goodsMaker => 'Manufacturer';
+
+  @override
+  String get goodsMemo => 'Notes';
+
+  @override
+  String get goodsAtListPrice => 'Bought at list price';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return 'Saved $amount ($rate%)';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return 'Over list price by $amount ($rate%)';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return ' (converted list price: $amount)';
+  }
+
+  @override
+  String get goodsMovedToFolder => 'Moved to your collection.';
+
+  @override
+  String get goodsImported => 'Added from the catalog';
+
+  @override
+  String goodsImportedSource(String source) {
+    return 'Source: $source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive terms of service (summary)\n\n1. Purpose\nDeokive is a personal archive for recording and organizing merchandise collections.\n\n2. Accounts and responsibility\nUsers are responsible for managing their connection information, such as nicknames and device information, and for problems caused by their own negligence.\n\n3. Content\nUsers are responsible for the posts, comments, and images they write or upload. Deokive processes this data only as needed to provide the service.\n\n4. Prohibited conduct\nInfringing on others’ rights, posting illegal content, and disrupting the service are prohibited.\n\n5. Changes to the terms\nChanges will be communicated through a notice or update.';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive privacy policy (summary)\n\n1. Data collected\n• Device and profile: device identifier, nickname, and optional profile image\n• Personal archive: merchandise and folder details, private schedules, notes, and images entered by the user\n• Shared data: board posts, comments, likes, view records, administrator notices and information posts, and shared schedules\n• Optional: some basic profile information provided by Google when you link a Google account\n\n2. How the data is used\n• Provide web app features and maintain the archive on each device\n• Synchronize board activity, shared schedules, and notices\n• Support administration, respond to inquiries, and handle basic errors\n\n3. Where data is stored\n• Most personal data, including collections, folders, and private schedules, stays in this device’s browser storage.\n• Data shared between users, such as posts, comments, likes, view records, nicknames, device identifiers, administrator posts, and shared schedules, may be stored on a server.\n• Automatic cloud backup is currently unavailable.\n\n4. Sharing with third parties\nUser data is neither sold nor shared at our discretion unless required by law.\n\n5. User rights\n• Users can change their nickname, disconnect a device, and delete local browser data.\n• Personal data stored only locally may be unrecoverable after browser data is deleted or the device is replaced.\n\n6. Offline use\n• Some screens and personal data may be available offline through the device cache.\n• Offline changes may take time to appear in features that need a server connection.\n\nContact: deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => 'Information';
+
+  @override
+  String get paletteZeroTwo => 'Zero Two Pink';
+
+  @override
+  String get palettePikachu => 'Pikachu Yellow';
+
+  @override
+  String get paletteMidoriya => 'Midoriya Green';
+
+  @override
+  String get paletteMiku => 'Miku Mint';
+
+  @override
+  String get paletteHoshino => 'Hoshino Purple';
+
+  @override
+  String get paletteKillua => 'Killua White';
+
+  @override
+  String get paletteHachiware => 'Hachiware Blue';
+
+  @override
+  String get paletteKotori => 'Kotori Beige';
+
+  @override
+  String get collectionManualHint => 'Touch and hold an item to move it.';
+
+  @override
+  String get collectionNameRequired => 'Enter a folder name.';
+
+  @override
+  String get collectionReservedName =>
+      'Choose a name other than Wishlist or Favorites.';
+
+  @override
+  String get collectionEditFolder => 'Edit goods folder';
+
+  @override
+  String get collectionEditGroup => 'Edit folder group';
+
+  @override
+  String get collectionCreateFolder => 'Create goods folder';
+
+  @override
+  String get collectionCreateGroup => 'Create folder group';
+
+  @override
+  String get collectionNewFolder => 'New goods folder';
+
+  @override
+  String get collectionNewGroup => 'New folder group';
+
+  @override
+  String get collectionFolderName => 'Folder name';
+
+  @override
+  String get collectionGroupName => 'Group name';
+
+  @override
+  String get collectionCreate => 'Create';
+
+  @override
+  String get collectionIcon => 'Icon';
+
+  @override
+  String get collectionColor => 'Color';
+
+  @override
+  String get collectionFolderPreview => 'Goods folder preview';
+
+  @override
+  String get collectionGroupPreview => 'Folder group preview';
+
+  @override
+  String get catalogSearch => 'Search by name, series, character, or barcode';
+
+  @override
+  String get catalogClearSearch => 'Clear search';
+
+  @override
+  String get catalogAll => 'All';
+
+  @override
+  String get catalogMultiSelect => 'Select multiple';
+
+  @override
+  String catalogSelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get catalogCancelSelection => 'Cancel selection';
+
+  @override
+  String catalogAddSelected(int count) {
+    return 'Add $count selected';
+  }
+
+  @override
+  String get catalogAdd => 'Add';
+
+  @override
+  String get catalogAdding => 'Adding…';
+
+  @override
+  String get catalogAddOwned => 'Add to collection';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return '$count in your collection';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return 'You already have $count in your collection. You can still add another.';
+  }
+
+  @override
+  String get catalogPickFolder =>
+      'Choose a folder in the next step. The top folder is selected by default.';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '“$folder” is selected as the default destination.';
+  }
+
+  @override
+  String get catalogNoResults => 'No search results';
+
+  @override
+  String get catalogTryAnother =>
+      'Try a shorter search or a different category.';
+
+  @override
+  String get catalogDestinationHeader => 'Save catalog item';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return 'Save $count items';
+  }
+
+  @override
+  String get catalogDestinationHint =>
+      'Save owned goods in a folder and wanted goods in your wishlist.';
+
+  @override
+  String get catalogDestinationFolder => 'Folder to save in';
+
+  @override
+  String get catalogChooseFolder => 'Choose a folder';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return 'Save to $folder';
+  }
+
+  @override
+  String get catalogViewFolder => 'View folder';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return 'Added $name to $folder.';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return 'Added $count items to $folder.';
+  }
+
+  @override
+  String get catalogImportFailed => 'Could not add the catalog item.';
+
+  @override
+  String get catalogNoFolders => 'Create a folder before adding goods.';
+
+  @override
+  String get catalogDuplicateTitle => 'Already in your collection';
+
+  @override
+  String get catalogDuplicateConfirm =>
+      'Some items are already in your collection. Add the selected items?';
+
+  @override
+  String get settingsNickname => 'Set nickname';
+
+  @override
+  String get settingsUnlink => 'Disconnect device';
+
+  @override
+  String get settingsUnlinked =>
+      'Device disconnected. Local data stays on this device.';
+
+  @override
+  String get settingsPalette => 'Color palette';
+
+  @override
+  String get settingsTextSize => 'Text size';
+
+  @override
+  String get settingsFont => 'Font';
+
+  @override
+  String get settingsSmall => 'Small';
+
+  @override
+  String get settingsMedium => 'Medium';
+
+  @override
+  String get settingsLarge => 'Large';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard (default)';
+
+  @override
+  String get settingsTerms => 'Terms of service';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
+  String get settingsLicenses => 'Licenses and copyright';
+
+  @override
+  String get settingsVersion => 'App version';
+
+  @override
+  String get settingsGoogleLink => 'Link Google account';
+
+  @override
+  String get settingsGoogleHint => 'Access the same account with Google';
+
+  @override
+  String get settingsAdjustPhoto => 'Adjust profile photo';
+
+  @override
+  String get settingsPhotoHint =>
+      'Drag to center the photo and use the slider to adjust the zoom.';
+
+  @override
+  String get settingsZoom => 'Zoom';
+
+  @override
+  String get settingsApply => 'Apply';
+
+  @override
+  String get settingsNicknameLimit => 'Up to 15 characters';
+
+  @override
+  String get settingsAdminNickname => 'The administrator nickname is fixed.';
+
+  @override
+  String get settingsLicenseIntro =>
+      'Deokive uses its own code alongside Flutter and other third-party packages.';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive licenses';
+
+  @override
+  String get settingsCopyright => 'Copyright';
+
+  @override
+  String get settingsOpenSource => 'Open-source components';
+
+  @override
+  String get settingsLicenseHint =>
+      'Use the button below to read the full open-source licenses.';
+
+  @override
+  String get settingsLicenseButton => 'View all open-source notices';
+
+  @override
+  String get collectionTitle => 'Collection';
+
+  @override
+  String get collectionFavorites => 'Favorites';
+
+  @override
+  String get collectionFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String collectionItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subfolders',
+      one: '$count subfolder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return 'Quantity: $count';
+  }
+
+  @override
+  String get collectionSearch => 'Search goods';
+
+  @override
+  String get collectionSearchAll => 'Search all goods';
+
+  @override
+  String get collectionSearchHint => 'Search by name, series, or barcode';
+
+  @override
+  String get collectionSearchEmpty => 'No matching goods.';
+
+  @override
+  String get collectionSearchInstructions =>
+      'Enter keywords to find goods in your collection.';
+
+  @override
+  String get collectionNoFolder => 'No folder';
+
+  @override
+  String get collectionAddGoods => 'Add goods';
+
+  @override
+  String get collectionAddFolder => 'Create folder';
+
+  @override
+  String get collectionAddGroup => 'Create folder group';
+
+  @override
+  String get collectionSort => 'Sort';
+
+  @override
+  String get collectionGoodsSort => 'Sort goods';
+
+  @override
+  String get collectionCustomSort => 'Custom order';
+
+  @override
+  String get collectionSelect => 'Select';
+
+  @override
+  String get collectionSelectAll => 'Select all';
+
+  @override
+  String get collectionAllSelected => 'All selected';
+
+  @override
+  String get collectionDeselectAll => 'Deselect all';
+
+  @override
+  String get collectionMove => 'Move';
+
+  @override
+  String get collectionMoveFolder => 'Move to folder';
+
+  @override
+  String get collectionDestination => 'Destination folder';
+
+  @override
+  String get collectionNoDestination => 'No destination folders available.';
+
+  @override
+  String get collectionDeleteFolder => 'Delete folder';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return 'Delete the folder “$folder”?';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => 'Empty the folder before deleting it.';
+
+  @override
+  String get collectionCannotNestGroup => 'Folder groups cannot be nested.';
+
+  @override
+  String get collectionLoginRequired => 'Sign in to add folders or goods.';
+
+  @override
+  String get collectionEmpty => 'No goods yet.';
+
+  @override
+  String get collectionGroupEmpty => 'No goods yet. Tap + to add them.';
+
+  @override
+  String get collectionExportEmpty => 'There are no goods to export.';
+
+  @override
+  String get collectionMore => 'More options';
+
+  @override
+  String get collectionEdit => 'Edit';
+
+  @override
+  String get collectionGroupGoods => 'Goods in this group';
+
+  @override
+  String get collectionListView => 'List view';
+
+  @override
+  String get collectionGridView => 'Grid view';
+
+  @override
+  String get collectionNoDetails => 'No details';
+
+  @override
+  String get badgeCollectionTitle => 'Badge collection';
+
+  @override
+  String get badgeEquippedTitle => 'Equipped badges';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '$count/$total equipped';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '$count/$total earned';
+  }
+
+  @override
+  String get badgeCollectionCategory => 'Collection badges';
+
+  @override
+  String get badgeSpendingCategory => 'Spending badges';
+
+  @override
+  String get badgeOrganizingCategory => 'Organization badges';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return 'You can equip up to $count badges.';
+  }
+
+  @override
+  String get badgeEquippedStatus => 'Equipped';
+
+  @override
+  String get badgeTapToEquip => 'Tap to equip';
+
+  @override
+  String get badgeLocked => 'Locked';
+
+  @override
+  String get badgeBackgroundLocked =>
+      'The highest unlocked background is shown while this one is locked.';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Register $_temp0';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return 'Record at least $amount in total spending';
+  }
+
+  @override
+  String get settingsGoogleUnlink => 'Unlink Google account';
+
+  @override
+  String get settingsUnlinkAction => 'Unlink';
+
+  @override
+  String get settingsGoogleLinked => 'Linked';
+
+  @override
+  String get settingsGoogleLinking => 'Linking…';
+
+  @override
+  String get settingsGoogleLinkAction => 'Link a Google account';
+
+  @override
+  String get settingsGoogleSuccess => 'Google account linked.';
+
+  @override
+  String get settingsGoogleUnlinked => 'Google account unlinked.';
+
+  @override
+  String get settingsGoogleUnlinkHint =>
+      'Unlinking disables Google sign-in for this account. You can still sign in with your nickname.';
+
+  @override
+  String get settingsGoogleLinkedHint =>
+      'Nickname and Google sign-in use the same account, including your profile and board history.';
+
+  @override
+  String get settingsGoogleLinkSetup =>
+      'Link Google to access the same account and data on other devices.';
+
+  @override
+  String get settingsGoogleLinkError => 'Could not link your Google account.';
+
+  @override
+  String get settingsGoogleLinkCancelled => 'Linking canceled.';
+
+  @override
+  String get settingsGoogleLinkTaken =>
+      'This Google account is already linked to another account.';
+
+  @override
+  String get settingsGoogleLinkLogin =>
+      'Sign in with your nickname before linking Google.';
+
+  @override
+  String get settingsGoogleLinkMissing =>
+      'Account information is unavailable. Sign in again.';
+
+  @override
+  String get goodsUnopened => 'Unopened';
+
+  @override
+  String get goodsOpened => 'Opened';
+
+  @override
+  String get goodsUsed => 'Used';
+
+  @override
+  String get goodsPreorder => 'Preordered';
+
+  @override
+  String get badgeTitleCount01 => 'New Collector';
+
+  @override
+  String get badgeTitleCount02 => 'One Hand Is Not Enough';
+
+  @override
+  String get badgeTitleCount03 => 'Two Hands Are Not Enough';
+
+  @override
+  String get badgeTitleCount04 => 'Desk Takeover';
+
+  @override
+  String get badgeTitleCount05 => 'Display Case Resident';
+
+  @override
+  String get badgeTitleCount06 => 'Room-Sized Vault';
+
+  @override
+  String get badgeTitleCount07 => 'Exhibition Host';
+
+  @override
+  String get badgeTitleCount08 => 'Museum Director';
+
+  @override
+  String get badgeTitleCount09 => 'Collector Extraordinaire';
+
+  @override
+  String get badgeTitleSpend01 => 'Wallet Opener';
+
+  @override
+  String get badgeTitleSpend02 => 'Little Splurge';
+
+  @override
+  String get badgeTitleSpend03 => 'Rainy-Day Raider';
+
+  @override
+  String get badgeTitleSpend04 => 'Wallet Breaker';
+
+  @override
+  String get badgeTitleSpend05 => 'Honorary VIP';
+
+  @override
+  String get badgeTitleSpend06 => 'Payday Thief';
+
+  @override
+  String get badgeTitleSpend07 => 'Empty Account Club';
+
+  @override
+  String get badgeTitleSpend08 => 'Merch Mogul';
+
+  @override
+  String get badgeTitleSpend09 => 'There Goes the House Fund';
+
+  @override
+  String get badgeTitleOrg01 => 'First Record';
+
+  @override
+  String get badgeDescriptionOrg01 => 'Add details to at least one item';
+
+  @override
+  String get badgeTitleOrg02 => 'Folder Starter';
+
+  @override
+  String get badgeDescriptionOrg02 => 'Create at least one folder';
+
+  @override
+  String get badgeTitleOrg03 => 'Category Curator';
+
+  @override
+  String get badgeDescriptionOrg03 => 'Categorize at least 10 items';
+
+  @override
+  String get badgeTitleOrg04 => 'Information Analyst';
+
+  @override
+  String get badgeDescriptionOrg04 =>
+      'Record official prices for at least 10 items';
+
+  @override
+  String get badgeTitleOrg05 => 'Basics Complete';
+
+  @override
+  String get badgeDescriptionOrg05 =>
+      'Complete the basic details for at least 20 items';
+
+  @override
+  String get badgeTitleOrg06 => 'Quantity Expert';
+
+  @override
+  String get badgeDescriptionOrg06 =>
+      'Record at least one item with a quantity of three or more';
+
+  @override
+  String get badgeTitleOrg07 => 'Organization Encyclopedia';
+
+  @override
+  String get badgeDescriptionOrg07 => 'Manage at least five folders';
+
+  @override
+  String get badgeTitleOrg08 => 'Sealed Goods Keeper';
+
+  @override
+  String get badgeDescriptionOrg08 => 'Record at least 10 unopened items';
+
+  @override
+  String get badgeTitleOrg09 => 'Master Organizer';
+
+  @override
+  String get badgeDescriptionOrg09 => 'Earn at least five organization badges';
+
+  @override
   String get officialXAccounts => 'Official X accounts';
 
   @override
   String get officialXPost => 'Official X post';
 
   @override
-  String get officialXOpenOriginal => 'View original on X';
+  String officialXSource(String account) {
+    return 'Source: $account';
+  }
 
   @override
-  String get officialXPrivacy =>
-      'Loading the post and its photos lets X collect browsing and device information. The public post text is sent to the translation service.';
+  String get officialXLoading => 'Loading post…';
 
   @override
-  String get officialXPrivacyLink => 'X privacy information and controls';
-
-  @override
-  String get officialXLoad => 'Load the original X post and photos';
+  String get officialXUnavailable => 'This X post is unavailable.';
 
   @override
   String get officialXTranslation => 'Automatic translation';
-
-  @override
-  String get officialXTranslationUnavailable =>
-      'Translation is unavailable. The original is shown below.';
 
   @override
   String get badgeEmptySlot => 'Empty slot';
@@ -1013,10 +1732,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCollected => 'Collected items';
 
   @override
-  String get homeRecordCount => 'Total records';
+  String get homeFolderCount => 'Total folders';
 
   @override
-  String get homeFavoriteGenre => 'Favorite genre';
+  String get homeBadgeCount => 'Total badges';
 
   @override
   String get homeCollectorTitle => 'New collector';
@@ -1080,9 +1799,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCosmeticOwned => 'Unlocked';
 
   @override
-  String get homeUnlockConfirm => 'Unlock with points?';
-
-  @override
   String get homeShareProfile => 'Share profile card';
 
   @override
@@ -1090,9 +1806,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeShareError => 'Could not create or share the profile image.';
-
-  @override
-  String get homeAutoGenre => 'Automatic';
 
   @override
   String get homeCatalog => 'Merch catalog';
@@ -1111,7 +1824,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get informationNoticeCategory => 'Notices';
 
   @override
-  String get informationSearchHint => 'Search hashtags or posts';
+  String get informationSearchHint => 'Search posts';
 
   @override
   String get informationSort => 'Sort';
@@ -1182,4 +1895,109 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudReloadWarning =>
       'Discard unsaved changes here and reload the records from the server?';
+
+  @override
+  String get catalogCollectionDestination => 'My goods';
+
+  @override
+  String get catalogAddToChosenFolder => 'Add to selected folder';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String get catalogOriginalName => 'Original name (machine translation)';
+
+  @override
+  String get catalogReferenceImage => 'Collection reference image';
+
+  @override
+  String get catalogProductPhotoPending => 'Individual product photo pending';
+
+  @override
+  String get folderIconStorage => 'Storage';
+
+  @override
+  String get folderIconGoods => 'Merchandise';
+
+  @override
+  String get folderIconMood => 'Mood';
+
+  @override
+  String get folderIconAlbum => 'Photo album';
+
+  @override
+  String get folderIconStatus => 'Status';
+
+  @override
+  String get folderIconSchedule => 'Schedule';
+
+  @override
+  String get folderIconPlaces => 'Places';
+
+  @override
+  String get folderIconInterests => 'Interests';
+
+  @override
+  String get folderIconCharacters => 'Characters';
+
+  @override
+  String get folderColorRose => 'Rose / Red / Pink';
+
+  @override
+  String get folderColorPeach => 'Peach / Orange / Yellow';
+
+  @override
+  String get folderColorSand => 'Sand / Warm neutrals';
+
+  @override
+  String get folderColorOlive => 'Olive / Green';
+
+  @override
+  String get folderColorMint => 'Mint / Teal / Cyan';
+
+  @override
+  String get folderColorSky => 'Sky / Blue';
+
+  @override
+  String get folderColorIndigo => 'Indigo / Violet / Purple';
+
+  @override
+  String get folderColorNeutral => 'Neutrals';
+
+  @override
+  String get catalogPickerTitle => 'Search goods database';
+
+  @override
+  String get catalogNameInput => 'Goods name *';
+
+  @override
+  String get catalogNameHint => 'Enter a name or search the public database';
+
+  @override
+  String get catalogNameRequired => 'Enter a goods name.';
+
+  @override
+  String get catalogPickerSearch =>
+      'Search by name, character, series, or shop';
+
+  @override
+  String get catalogPickerPrompt =>
+      'Search for your goods by name or character.';
+
+  @override
+  String get catalogPickerEmpty =>
+      'No results. You can enter the goods name manually.';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '$count results';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '$count already owned';
+  }
 }

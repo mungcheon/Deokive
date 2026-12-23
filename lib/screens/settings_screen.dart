@@ -36,12 +36,12 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('카메라로 촬영'),
+                title: Text(context.l10n.cameraCapture),
                 onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('앨범에서 선택'),
+                title: Text(context.l10n.chooseFromLibrary),
                 onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
               ),
             ],
@@ -141,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
             }
 
             return AlertDialog(
-              title: const Text('프로필 사진 조정'),
+              title: Text(context.l10n.settingsAdjustPhoto),
               content: SizedBox(
                 width: 360,
                 child: Column(
@@ -201,11 +201,11 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      '사진을 드래그해서 중앙을 맞추고, 아래 슬라이더로 확대를 조정해 주세요.',
+                      context.l10n.settingsPhotoHint,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 16),
-                    const Text('확대'),
+                    Text(context.l10n.settingsZoom),
                     Slider(
                       value: zoom,
                       min: 1,
@@ -223,7 +223,7 @@ class SettingsScreen extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -231,7 +231,7 @@ class SettingsScreen extends StatelessWidget {
                     if (!dialogContext.mounted) return;
                     Navigator.pop(dialogContext, cropped);
                   },
-                  child: const Text('적용'),
+                  child: Text(context.l10n.settingsApply),
                 ),
               ],
             );
@@ -258,7 +258,7 @@ class SettingsScreen extends StatelessWidget {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('프로필 수정'),
+              title: Text(context.l10n.editProfile),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -296,10 +296,11 @@ class SettingsScreen extends StatelessWidget {
                         maxLength: 15,
                         enabled: !isAdmin,
                         decoration: InputDecoration(
-                          labelText: '닉네임',
+                          labelText: context.l10n.displayName,
                           counterText: '',
-                          helperText:
-                              isAdmin ? '관리자 닉네임은 변경할 수 없어요.' : '최대 15자',
+                          helperText: isAdmin
+                              ? context.l10n.settingsAdminNickname
+                              : context.l10n.settingsNicknameLimit,
                         ),
                       ),
                     ],
@@ -309,7 +310,7 @@ class SettingsScreen extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () async {
@@ -322,9 +323,9 @@ class SettingsScreen extends StatelessWidget {
                     if (!context.mounted || !dialogContext.mounted) return;
                     if (!success) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            '프로필 정보를 저장할 수 없습니다. 입력값을 다시 확인해 주세요.',
+                            context.l10n.profileSaveError,
                           ),
                         ),
                       );
@@ -332,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
                     }
                     Navigator.pop(dialogContext);
                   },
-                  child: const Text('저장'),
+                  child: Text(context.l10n.save),
                 ),
               ],
             );
@@ -367,7 +368,7 @@ class SettingsScreen extends StatelessWidget {
                     _PaletteDot(color: spec.background),
                   ],
                 ),
-                title: Text(spec.label),
+                title: Text(_paletteLabel(spec, context.l10n)),
                 trailing: selected ? const Icon(Icons.check_rounded) : null,
                 onTap: () {
                   appState.setAppPalette(spec.palette);
@@ -425,7 +426,7 @@ class SettingsScreen extends StatelessWidget {
               final selected = size == current;
               return ListTile(
                 title: Text(
-                  size.label,
+                  _fontSizeLabel(size, context.l10n),
                   style: TextStyle(fontSize: 14 * size.scale),
                 ),
                 trailing: selected ? const Icon(Icons.check_rounded) : null,
@@ -456,7 +457,7 @@ class SettingsScreen extends StatelessWidget {
               final selected = (appState.fontFamily ?? 'pretendard') == font.id;
               return ListTile(
                 title: Text(
-                  font.label,
+                  _fontLabel(font, context.l10n),
                   style: TextStyle(
                     fontFamily: fontFamilyFor(font.id) ?? 'Pretendard',
                   ),
@@ -489,11 +490,11 @@ class SettingsScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('취소'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('탈퇴하기'),
+              child: Text(context.l10n.settingsUnlink),
             ),
           ],
         );
@@ -503,8 +504,8 @@ class SettingsScreen extends StatelessWidget {
     await appState.clearDeviceNicknamePreservingLocalData();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('탈퇴했어요. 이 기기의 로컬 데이터는 그대로 유지돼요.'),
+      SnackBar(
+        content: Text(context.l10n.settingsUnlinked),
       ),
     );
   }
@@ -573,7 +574,7 @@ class SettingsScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
-                                child: const Text('닉네임 설정'),
+                                child: Text(context.l10n.settingsNickname),
                               ),
                             ),
                             if (_showGoogleUi) ...[
@@ -596,7 +597,7 @@ class SettingsScreen extends StatelessWidget {
                                           );
                                         }
                                       : null,
-                                  child: const Text('구글로 로그인'),
+                                  child: Text(context.l10n.loginWithGoogle),
                                 ),
                               ),
                             ],
@@ -625,7 +626,7 @@ class SettingsScreen extends StatelessWidget {
                               child: OutlinedButton(
                                 onPressed: () =>
                                     _openProfileEditDialog(context, appState),
-                                child: const Text('프로필 수정'),
+                                child: Text(context.l10n.editProfile),
                               ),
                             ),
                             if (!appState.isAdminSession &&
@@ -635,7 +636,7 @@ class SettingsScreen extends StatelessWidget {
                                 child: FilledButton(
                                   onPressed: () =>
                                       _confirmDeleteNickname(context, appState),
-                                  child: const Text('탈퇴하기'),
+                                  child: Text(context.l10n.settingsUnlink),
                                 ),
                               ),
                             ],
@@ -708,9 +709,10 @@ class SettingsScreen extends StatelessWidget {
                         size: 20,
                       ),
                     ),
-                    title: const Text('구글 계정 연동'),
+                    title: Text(context.l10n.settingsGoogleLink),
                     subtitle: Text(
-                      appState.linkedGoogleEmailMasked ?? '구글 로그인으로도 같은 계정에 접속',
+                      appState.linkedGoogleEmailMasked ??
+                          context.l10n.settingsGoogleHint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -725,7 +727,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.palette_outlined),
-                      title: const Text('팔레트'),
+                      title: Text(context.l10n.settingsPalette),
                       subtitle: Row(
                         children: [
                           _PaletteDot(color: selectedPaletteSpec.primary),
@@ -734,7 +736,9 @@ class SettingsScreen extends StatelessWidget {
                           const SizedBox(width: 6),
                           _PaletteDot(color: selectedPaletteSpec.background),
                           const SizedBox(width: 8),
-                          Flexible(child: Text(selectedPaletteSpec.label)),
+                          Flexible(
+                              child: Text(_paletteLabel(
+                                  selectedPaletteSpec, context.l10n))),
                         ],
                       ),
                       trailing: const Icon(Icons.chevron_right),
@@ -749,35 +753,36 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     ListTile(
                       leading: const Icon(Icons.format_size_rounded),
-                      title: const Text('글자 크기'),
-                      subtitle: Text(
-                          AppFontSizeX.fromScale(appState.fontScale).label),
+                      title: Text(context.l10n.settingsTextSize),
+                      subtitle: Text(_fontSizeLabel(
+                          AppFontSizeX.fromScale(appState.fontScale),
+                          context.l10n)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openFontSizeSheet(context, appState),
                     ),
                     ListTile(
                       leading: const Icon(Icons.text_fields_rounded),
-                      title: const Text('글꼴'),
+                      title: Text(context.l10n.settingsFont),
                       subtitle: Text(
-                        kAppFonts
-                            .firstWhere(
+                        _fontLabel(
+                            kAppFonts.firstWhere(
                               (f) =>
                                   f.id == (appState.fontFamily ?? 'pretendard'),
                               orElse: () => kAppFonts.first,
-                            )
-                            .label,
+                            ),
+                            context.l10n),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openFontFamilySheet(context, appState),
                     ),
                     SwitchListTile(
                       value: appState.darkModeEnabled,
-                      title: const Text('다크 모드'),
+                      title: Text(context.l10n.darkMode),
                       onChanged: appState.setDarkModeEnabled,
                     ),
                     SwitchListTile(
                       value: appState.pushEnabled,
-                      title: const Text('알림 받기'),
+                      title: Text(context.l10n.pushEnabled),
                       onChanged: appState.setPushEnabled,
                     ),
                   ],
@@ -787,16 +792,9 @@ class SettingsScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.support_agent_outlined),
-                  title: const Text('문의하기'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const SupportWriteScreen(),
-                      ),
-                    );
-                  },
+                  title: Text(context.l10n.support),
+                  trailing: const Icon(Icons.open_in_new_rounded),
+                  onTap: () => openSupportEmail(context),
                 ),
               ),
               const SizedBox(height: 16),
@@ -805,37 +803,37 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.gavel_rounded),
-                      title: const Text('이용약관'),
+                      title: Text(context.l10n.settingsTerms),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openLegal(
                         context,
-                        title: '이용약관',
-                        body: _kTermsOfService,
+                        title: context.l10n.settingsTerms,
+                        body: context.l10n.settingsTermsBody,
                       ),
                     ),
                     const Divider(height: 0),
                     ListTile(
                       leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text('개인정보 처리방침'),
+                      title: Text(context.l10n.settingsPrivacy),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openLegal(
                         context,
-                        title: '개인정보 처리방침',
-                        body: _kPrivacyPolicy,
+                        title: context.l10n.settingsPrivacy,
+                        body: context.l10n.settingsPrivacyBody,
                       ),
                     ),
                     const Divider(height: 0),
                     ListTile(
                       leading: const Icon(Icons.copyright_outlined),
-                      title: const Text('라이선스 / 저작권'),
+                      title: Text(context.l10n.settingsLicenses),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => _openLicenseSummary(context),
                     ),
                     const Divider(height: 0),
-                    const ListTile(
-                      leading: Icon(Icons.info_outline),
-                      title: Text('앱 버전'),
-                      subtitle: Text('1.0.0'),
+                    ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(context.l10n.settingsVersion),
+                      subtitle: const Text('1.0.1'),
                     ),
                   ],
                 ),
@@ -868,24 +866,24 @@ class SettingsScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: deokiveAppBar(screenTitle: '라이선스 / 저작권'),
+          appBar: deokiveAppBar(screenTitle: context.l10n.settingsLicenses),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Deokive 라이선스 안내',
+                context.l10n.settingsLicenseTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Deokive는 자체 제작 코드와 오픈소스 Flutter 및 여러 서드파티 패키지를 함께 사용하고 있습니다.',
+              Text(
+                context.l10n.settingsLicenseIntro,
                 style: TextStyle(height: 1.6),
               ),
               const SizedBox(height: 20),
-              const Text(
-                '저작권',
+              Text(
+                context.l10n.settingsCopyright,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -897,8 +895,8 @@ class SettingsScreen extends StatelessWidget {
                 style: TextStyle(height: 1.6),
               ),
               const SizedBox(height: 20),
-              const Text(
-                '사용 중인 주요 오픈소스',
+              Text(
+                context.l10n.settingsOpenSource,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -915,16 +913,16 @@ class SettingsScreen extends StatelessWidget {
                 style: TextStyle(height: 1.7),
               ),
               const SizedBox(height: 20),
-              const Text(
-                '안내',
+              Text(
+                context.l10n.settingsNotice,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                '각 오픈소스 라이선스 전문은 아래 버튼에서 확인할 수 있습니다.',
+              Text(
+                context.l10n.settingsLicenseHint,
                 style: TextStyle(height: 1.6),
               ),
               const SizedBox(height: 24),
@@ -935,7 +933,7 @@ class SettingsScreen extends StatelessWidget {
                   applicationLegalese:
                       'Copyright 2026 Deokive. All rights reserved.',
                 ),
-                child: const Text('전체 오픈소스 고지 보기'),
+                child: Text(context.l10n.settingsLicenseButton),
               ),
             ],
           ),
@@ -979,59 +977,6 @@ class _ProfileCropOverlayPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-const String _kTermsOfService = '''
-Deokive 이용약관 (요약)
-
-1. 서비스 목적
-Deokive는 굿즈 컬렉션을 기록하고 정리하기 위한 개인 아카이브 서비스입니다.
-
-2. 계정과 책임
-이용자는 닉네임, 기기 정보 등 자신의 연결 정보를 스스로 관리해야 하며, 부주의로 인한 문제에 대한 책임은 이용자 본인에게 있습니다.
-
-3. 콘텐츠
-이용자가 작성하거나 업로드한 글, 댓글, 이미지의 책임은 이용자에게 있습니다. Deokive는 서비스 제공을 위한 범위 안에서만 해당 데이터를 처리합니다.
-
-4. 금지 행위
-타인의 권리를 침해하는 행위, 불법 콘텐츠 게시, 서비스 운영을 방해하는 행위는 금지됩니다.
-
-5. 약관 변경
-약관이 변경되면 공지나 업데이트를 통해 안내합니다.
-''';
-
-const String _kPrivacyPolicy = '''
-Deokive 개인정보 처리방침 (요약)
-
-1. 수집 항목
-- 기기/프로필: 기기 식별값, 닉네임, 프로필 이미지(선택)
-- 개인 보관 데이터: 사용자가 입력한 굿즈 정보, 폴더 정보, 개인 일정, 메모, 이미지
-- 공유 데이터: 게시판 글, 댓글, 좋아요, 조회 기록, 관리자 공지/정보글, 공유 일정
-- 선택 항목: 구글 계정 연동 시 구글이 제공하는 기본 프로필 정보 일부
-
-2. 이용 목적
-- 웹앱 기능 제공
-- 기기별 로컬 보관함 유지
-- 게시판/공유 일정/공지 데이터 동기화
-- 관리자 운영, 문의 응답, 기본적인 오류 대응
-
-3. 저장 위치
-- 개인 굿즈 보관함, 폴더, 개인 일정 등 대부분의 개인 데이터는 현재 이 기기의 브라우저 로컬 저장소에 저장됩니다.
-- 게시판 글/댓글, 좋아요, 조회 기록, 닉네임, 기기 식별값, 관리자 공지/정보글, 공유 일정처럼 여러 사용자가 함께 봐야 하는 데이터는 서버에 저장될 수 있습니다.
-- 현재 별도의 자동 클라우드 백업 기능은 제공하지 않습니다.
-
-4. 제3자 제공
-법령에 따른 경우를 제외하고 이용자 데이터를 외부에 판매하거나 임의 제공하지 않습니다.
-
-5. 이용자 권리
-- 이용자는 닉네임 변경, 기기 연결 해제, 브라우저 로컬 데이터 삭제 등을 직접 수행할 수 있습니다.
-- 브라우저 데이터 삭제 또는 기기 변경 시, 로컬에만 저장된 개인 보관 데이터는 복구되지 않을 수 있습니다.
-
-6. 오프라인 사용
-- 일부 화면과 개인 보관 데이터는 오프라인 상태에서도 기기 캐시를 통해 열람될 수 있습니다.
-- 오프라인 상태에서 변경한 내용은 서버 연결이 필요한 기능에 즉시 반영되지 않을 수 있습니다.
-
-문의: deokivecs@gmail.com
-''';
-
 class _PaletteDot extends StatelessWidget {
   final Color color;
 
@@ -1051,23 +996,23 @@ class _PaletteDot extends StatelessWidget {
   }
 }
 
-String _googleLinkErrorMessage(String? code) {
-  if (code == null || code.isEmpty) return '구글 계정 연동에 실패했어요.';
+String _googleLinkErrorMessage(BuildContext context, String? code) {
+  if (code == null || code.isEmpty) return context.l10n.settingsGoogleLinkError;
   switch (code) {
     case 'cancelled':
-      return '연동을 취소했어요.';
+      return context.l10n.settingsGoogleLinkCancelled;
     case 'already_linked_elsewhere':
-      return '이 구글 계정은 이미 다른 계정에 연동되어 있어요.';
+      return context.l10n.settingsGoogleLinkTaken;
     case 'unsupported_platform':
-      return '현재 플랫폼에서는 구글 로그인을 지원하지 않아요.';
+      return context.l10n.googleUnsupported;
     case 'missing_web_client_id':
-      return '구글 로그인 설정이 아직 완료되지 않았어요.';
+      return context.l10n.googleNotConfigured;
     case 'not_local_account':
-      return '일반 계정 로그인 상태에서만 연동할 수 있어요.';
+      return context.l10n.settingsGoogleLinkLogin;
     case 'local_account_missing':
-      return '계정 정보를 찾을 수 없어요. 다시 로그인해 주세요.';
+      return context.l10n.settingsGoogleLinkMissing;
     default:
-      return '연동 실패: $code';
+      return context.l10n.settingsGoogleLinkError;
   }
 }
 
@@ -1103,13 +1048,13 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
     if (ok) {
       Navigator.pop(context);
       messenger.showSnackBar(
-        const SnackBar(content: Text('구글 계정을 연동했어요.')),
+        SnackBar(content: Text(context.l10n.settingsGoogleSuccess)),
       );
     } else {
       messenger.showSnackBar(
         SnackBar(
-            content: Text(
-                _googleLinkErrorMessage(widget.appState.googleSignInError))),
+            content: Text(_googleLinkErrorMessage(
+                context, widget.appState.googleSignInError))),
       );
     }
   }
@@ -1119,17 +1064,17 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dctx) => AlertDialog(
-        title: const Text('구글 계정 연동 해제'),
-        content: const Text(
-          '연동을 해제하면 구글 로그인으로는 이 계정에 자동 접속할 수 없게 돼요. 일반 닉네임 계정은 계속 사용할 수 있어요.',
+        title: Text(context.l10n.settingsGoogleUnlink),
+        content: Text(
+          context.l10n.settingsGoogleUnlinkHint,
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(dctx, false),
-              child: const Text('취소')),
+              child: Text(context.l10n.cancel)),
           FilledButton(
               onPressed: () => Navigator.pop(dctx, true),
-              child: const Text('해제')),
+              child: Text(context.l10n.settingsUnlinkAction)),
         ],
       ),
     );
@@ -1140,7 +1085,7 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
     setState(() => _busy = false);
     Navigator.pop(context);
     messenger.showSnackBar(
-      const SnackBar(content: Text('구글 계정 연동을 해제했어요.')),
+      SnackBar(content: Text(context.l10n.settingsGoogleUnlinked)),
     );
   }
 
@@ -1184,7 +1129,7 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  '구글 계정 연동',
+                  context.l10n.settingsGoogleLink,
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
@@ -1210,7 +1155,7 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '연동됨',
+                          context.l10n.settingsGoogleLinked,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: Colors.green.shade700,
                             fontWeight: FontWeight.w800,
@@ -1232,7 +1177,7 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
             ),
             const SizedBox(height: 12),
             Text(
-              '일반 로그인과 구글 로그인 모두 같은 계정으로 연결됩니다. 닉네임과 게시판 기록도 함께 유지돼요.',
+              context.l10n.settingsGoogleLinkedHint,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 height: 1.4,
@@ -1242,14 +1187,14 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _unlink,
               icon: const Icon(Icons.link_off_rounded, size: 18),
-              label: const Text('연동 해제'),
+              label: Text(context.l10n.settingsUnlinkAction),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
             ),
           ] else ...[
             Text(
-              '구글 계정을 연동하면 일반 로그인과 구글 로그인 모두 같은 계정으로 이어져서, 다른 기기에서도 같은 데이터를 이어서 사용할 수 있어요.',
+              context.l10n.settingsGoogleLinkSetup,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                 height: 1.5,
@@ -1269,7 +1214,9 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
                       ),
                     )
                   : const Icon(Icons.link_rounded, size: 18),
-              label: Text(_busy ? '연동 중...' : '구글 계정 연동하기'),
+              label: Text(_busy
+                  ? context.l10n.settingsGoogleLinking
+                  : context.l10n.settingsGoogleLinkAction),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
@@ -1290,3 +1237,30 @@ class _GoogleLinkSheetState extends State<_GoogleLinkSheet> {
     );
   }
 }
+
+String _paletteLabel(DeokivePaletteSpec spec, AppLocalizations l) =>
+    switch (spec.palette) {
+      AppPalette.zeroTwoPink => l.paletteZeroTwo,
+      AppPalette.pikachuYellow => l.palettePikachu,
+      AppPalette.midoriyaGreen => l.paletteMidoriya,
+      AppPalette.mikuMint => l.paletteMiku,
+      AppPalette.hoshinoPurple => l.paletteHoshino,
+      AppPalette.killuaWhite => l.paletteKillua,
+      AppPalette.hachiwareBlue => l.paletteHachiware,
+      AppPalette.kotoriBeige => l.paletteKotori,
+    };
+
+String _fontSizeLabel(AppFontSize size, AppLocalizations l) => switch (size) {
+      AppFontSize.small => l.settingsSmall,
+      AppFontSize.medium => l.settingsMedium,
+      AppFontSize.large => l.settingsLarge,
+    };
+
+String _fontLabel(AppFont font, AppLocalizations l) => switch (font.id) {
+      'pretendard' => l.settingsDefaultFont,
+      'NanumGothic' when l.localeName != 'ko' => 'Nanum Gothic',
+      'GowunDodum' when l.localeName != 'ko' => 'Gowun Dodum',
+      'NanumPenScript' when l.localeName != 'ko' => 'Nanum Pen Script',
+      'JuaText' when l.localeName != 'ko' => 'Jua',
+      _ => font.label,
+    };

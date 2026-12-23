@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../config/app_icon_catalog.dart';
 import '../config/app_palette_catalog.dart';
+import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../models/folder_item.dart';
 import '../widgets/deokive_header_title.dart';
 
@@ -74,13 +76,13 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('폴더 이름을 입력해 주세요.')),
+        SnackBar(content: Text(context.l10n.collectionNameRequired)),
       );
       return;
     }
     if (_isReservedName(name)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('위시리스트, 즐겨찾기 같은 시스템 이름은 사용할 수 없어요.')),
+        SnackBar(content: Text(context.l10n.collectionReservedName)),
       );
       return;
     }
@@ -102,8 +104,12 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
   Widget build(BuildContext context) {
     final isEditing = widget.initialFolder != null;
     final title = isEditing
-        ? (widget.isGroup ? '굿즈 묶음 수정' : '굿즈 폴더 수정')
-        : (widget.isGroup ? '굿즈 묶음 만들기' : '굿즈 폴더 만들기');
+        ? (widget.isGroup
+            ? context.l10n.collectionEditGroup
+            : context.l10n.collectionEditFolder)
+        : (widget.isGroup
+            ? context.l10n.collectionCreateGroup
+            : context.l10n.collectionCreateFolder);
 
     return Scaffold(
       appBar: deokiveAppBar(screenTitle: title),
@@ -114,7 +120,9 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
           const SizedBox(height: 12),
           _PreviewCard(
             name: _nameController.text.trim().isEmpty
-                ? (widget.isGroup ? '새 굿즈 묶음' : '새 굿즈 폴더')
+                ? (widget.isGroup
+                    ? context.l10n.collectionNewGroup
+                    : context.l10n.collectionNewFolder)
                 : _nameController.text.trim(),
             icon: _selectedIcon,
             color: _selectedColor,
@@ -125,8 +133,9 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
             controller: _nameController,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: widget.isGroup ? '묶음 이름' : '폴더 이름',
-              hintText: widget.isGroup ? '예: 치이카와 존' : '예: 캔뱃지 앨범',
+              labelText: widget.isGroup
+                  ? context.l10n.collectionGroupName
+                  : context.l10n.collectionFolderName,
               prefixIcon: const Icon(Icons.edit_rounded),
             ),
             onChanged: (_) => setState(() {}),
@@ -151,7 +160,8 @@ class _FolderEditorScreenState extends State<FolderEditorScreen> {
           child: FilledButton.icon(
             onPressed: _submit,
             icon: Icon(isEditing ? Icons.check_rounded : Icons.add_rounded),
-            label: Text(isEditing ? '저장' : '생성'),
+            label: Text(
+                isEditing ? context.l10n.save : context.l10n.collectionCreate),
           ),
         ),
       ),
@@ -212,7 +222,7 @@ class _FolderVisualPickerState extends State<_FolderVisualPicker>
             children: widget.groupedIcons.entries
                 .map(
                   (entry) => _IconSection(
-                    title: entry.key,
+                    title: folderIconGroupLabel(entry.key, context.l10n),
                     options: entry.value,
                     selectedIcon: widget.selectedIcon,
                     selectedColor: widget.selectedColor,
@@ -244,9 +254,13 @@ class _FolderVisualPickerState extends State<_FolderVisualPicker>
             onTap: (_) => setState(() {}),
             dividerColor: Colors.transparent,
             indicatorSize: TabBarIndicatorSize.tab,
-            tabs: const [
-              Tab(icon: Icon(Icons.category_rounded), text: '아이콘'),
-              Tab(icon: Icon(Icons.palette_rounded), text: '색상'),
+            tabs: [
+              Tab(
+                  icon: const Icon(Icons.category_rounded),
+                  text: context.l10n.collectionIcon),
+              Tab(
+                  icon: const Icon(Icons.palette_rounded),
+                  text: context.l10n.collectionColor),
             ],
           ),
         ),
@@ -317,7 +331,9 @@ class _PreviewCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isGroup ? '굿즈 묶음 미리보기' : '굿즈 폴더 미리보기',
+                  isGroup
+                      ? context.l10n.collectionGroupPreview
+                      : context.l10n.collectionFolderPreview,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
                     fontWeight: FontWeight.w700,
@@ -463,7 +479,7 @@ class _ColorFamilyList extends StatelessWidget {
       children: [
         for (final family in sections)
           _ColorSection(
-            title: family.label,
+            title: folderColorFamilyLabel(family.label, context.l10n),
             colors: colors.sublist(family.start, family.start + family.count),
             selectedColor: selectedColor,
             onSelected: onSelected,

@@ -12,7 +12,6 @@ import 'package:deokive/screens/raid_screen.dart';
 import 'package:deokive/state/app_state.dart';
 import 'package:deokive/theme/deokive_palette.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -98,13 +97,14 @@ void main() {
   });
 
   testWidgets(
-      'information separates notices and filters topics without counters',
+      'information separates notices and searches post text without counters',
       (tester) async {
     final app = AppState();
     app.boardPosts.addAll([
-      _post('news-one', '피카츄 소식', BoardPostTag.info, hashtags: ['포켓몬'], day: 2),
-      _post('news-two', '치이카와 소식', BoardPostTag.info, hashtags: ['치이카와']),
-      _post('news-three', '이전 포켓몬 소식', BoardPostTag.info, hashtags: ['포켓몬']),
+      _post('news-one', '피카츄 소식', BoardPostTag.info,
+          content: '포켓몬 신상품', day: 2),
+      _post('news-two', '치이카와 소식', BoardPostTag.info),
+      _post('news-three', '이전 포켓몬 소식', BoardPostTag.info),
       _post('notice', '운영 공지', BoardPostTag.notice),
       _post('legacy', '기존 일반 게시글', BoardPostTag.general),
     ]);
@@ -115,7 +115,8 @@ void main() {
     expect(find.byIcon(Icons.visibility_outlined), findsNothing);
     expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
     expect(find.byType(RefreshIndicator), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '#포켓몬');
+    expect(find.byType(ActionChip), findsNothing);
+    await tester.enterText(find.byType(TextField), '포켓몬');
     await tester.pumpAndSettle();
     expect(find.text('피카츄 소식'), findsOneWidget);
     expect(find.text('치이카와 소식'), findsNothing);
@@ -157,33 +158,39 @@ void main() {
     expect(posts.map((post) => post.tag),
         [BoardPostTag.notice, BoardPostTag.info]);
     expect(posts.first.imageUrl, 'assets/info_images/banner.webp');
-    expect(posts.last.hashtags, ['포켓몬']);
+    expect(posts.last.toJson(), isNot(contains('hashtags')));
     expect(posts.last.imageUrl, 'https://example.com/photo.webp');
     expect(publicInformationImage('assets/info_images/../private.png'), isNull);
   });
 
-  testWidgets('raid tabs keep the selected region when returning to the map',
+  testWidgets('the raid map offers Google Maps and keeps the selected region',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 780));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(_app(
-        AppState(), RaidScreen(tileProvider: _TestTiles()),
-        localized: true));
-    expect(find.byType(FlutterMap), findsNothing);
+    await tester
+        .pumpWidget(_app(AppState(), const RaidScreen(), localized: true));
+    final googleMapsLink = find.text('Google 지도에서 열기');
+    expect(googleMapsLink, findsNothing);
     await tester.tap(find.text('지도'));
     await tester.pumpAndSettle();
+    expect(googleMapsLink, findsOneWidget);
+    expect(find.text('OpenStreetMap'), findsNothing);
+    expect(find.text('애니메이트 홍대'), findsOneWidget);
     await tester.tap(find.text('일본'));
     await tester.pumpAndSettle();
-    FlutterMap currentMap() =>
-        tester.widget<FlutterMap>(find.byType(FlutterMap));
-    expect(
-        currentMap().mapController!.camera.center, RaidMapRegion.japan.center);
+    final japanPlace = find.text('アニメイト池袋本店');
+    expect(japanPlace, findsOneWidget);
+    expect(find.text('애니메이트 홍대'), findsNothing);
     await tester.tap(find.text('캘린더'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('지도'));
     await tester.pumpAndSettle();
+    expect(japanPlace, findsOneWidget);
+    await tester.tap(japanPlace);
+    await tester.pumpAndSettle();
     expect(
-        currentMap().mapController!.camera.center, RaidMapRegion.japan.center);
+        find.descendant(of: find.byType(BottomSheet), matching: googleMapsLink),
+        findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -244,22 +251,15 @@ Widget _app(AppState state, Widget home, {bool localized = false}) =>
       ),
     );
 
-class _TestTiles extends TileProvider {
-  @override
-  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
-      const AssetImage('lib/logo.png');
-}
-
 BoardPost _post(String id, String title, BoardPostTag tag,
-        {List<String> hashtags = const [], int day = 1}) =>
+        {String content = '본문', int day = 1}) =>
     BoardPost(
         id: id,
         tag: tag,
         title: title,
         summary: '',
-        content: '본문',
-        date: DateTime(2026, 12, day),
-        hashtags: hashtags);
+        content: content,
+        date: DateTime(2026, 12, day));
 
 GoodsItem _good(String id, String folder, String name, String? date,
         {bool wished = false}) =>

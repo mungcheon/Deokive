@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../models/goods_item.dart';
@@ -81,14 +82,18 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
     final ratePct = (diff / officialInPaid) * 100;
     final symbol = paidCur.symbol;
 
-    if (diff == 0) return '정가 구매';
+    if (diff == 0) return context.l10n.goodsAtListPrice;
     final crossCurrency = officialCur != paidCur;
-    final convertedNote =
-        crossCurrency ? ' (정가 환산 $symbol$officialInPaid)' : '';
-    if (diff > 0) {
-      return '$symbol${diff.abs()} 이득 (${ratePct.abs().toStringAsFixed(1)}%)$convertedNote';
-    }
-    return '$symbol${diff.abs()} 손해 (${ratePct.abs().toStringAsFixed(1)}%)$convertedNote';
+    final l = context.l10n;
+    final convertedNote = crossCurrency
+        ? l.goodsConvertedListPrice('$symbol$officialInPaid')
+        : '';
+    final amount = '$symbol${diff.abs()}';
+    final rate = ratePct.abs().toStringAsFixed(1);
+    return (diff > 0
+            ? l.goodsPriceSaved(amount, rate)
+            : l.goodsPriceOver(amount, rate)) +
+        convertedNote;
   }
 
   Future<void> _showPurchaseDialog(
@@ -99,7 +104,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
     final targets = appState.owningFolders;
     if (targets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('이동할 폴더가 없습니다. 먼저 폴더를 만들어 주세요.')),
+        SnackBar(content: Text(context.l10n.collectionNoDestination)),
       );
       return;
     }
@@ -111,7 +116,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
         return StatefulBuilder(
           builder: (context, setLocalState) {
             return AlertDialog(
-              title: const Text('구매 완료로 표시'),
+              title: Text(context.l10n.markAsPurchased),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -123,7 +128,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
                     items: targets
                         .map((folder) => DropdownMenuItem(
                               value: folder.id,
-                              child: Text(folder.name),
+                              child: Text(folder.nameFor(context.l10n)),
                             ))
                         .toList(),
                     onChanged: (value) =>
@@ -134,13 +139,13 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: selectedFolderId == null
                       ? null
                       : () => Navigator.pop(dialogContext, selectedFolderId),
-                  child: const Text('이동'),
+                  child: Text(context.l10n.collectionMove),
                 ),
               ],
             );
@@ -152,7 +157,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
       appState.markGoodsAsPurchased(currentItem.id, chosen);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('보유 폴더로 이동했어요.')),
+        SnackBar(content: Text(context.l10n.goodsMovedToFolder)),
       );
     }
   }
@@ -169,11 +174,11 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
 
         return Scaffold(
           appBar: deokiveAppBar(
-            screenTitle: '굿즈 상세',
+            screenTitle: context.l10n.goodsDetailTitle,
             actions: [
               if (currentItem.isWishlistItem)
                 IconButton(
-                  tooltip: '구매 완료로 표시',
+                  tooltip: context.l10n.markAsPurchased,
                   onPressed: () =>
                       _showPurchaseDialog(context, appState, currentItem),
                   icon: const Icon(Icons.shopping_bag_outlined),
@@ -276,7 +281,7 @@ class _GoodsDetailScreenState extends State<GoodsDetailScreen> {
   String _folderNameFor(AppState appState, GoodsItem item) {
     for (final folder in appState.folders) {
       if (folder.id == item.folderId) {
-        return folder.name;
+        return folder.nameFor(context.l10n);
       }
     }
     return '-';
@@ -314,22 +319,33 @@ class _GoodsDetailPage extends StatelessWidget {
                 const SizedBox(height: 20),
                 _SectionCard(
                   children: [
-                    _InfoRow(label: '이름', value: item.name),
                     _InfoRow(
-                      label: '시리즈',
+                        label: context.l10n.goodsNameLabel,
+                        value: appState.localizedGoodsName(
+                            item, context.l10n.localeName)),
+                    _InfoRow(
+                      label: context.l10n.goodsSeriesLabel,
                       value: item.seriesName.isEmpty ? '-' : item.seriesName,
                     ),
-                    _InfoRow(label: '카테고리', value: item.category),
-                    _InfoRow(label: '폴더', value: folderName),
-                    _InfoRow(label: '상태', value: item.status),
-                    _InfoRow(label: '개수', value: '${item.quantity}'),
+                    _InfoRow(
+                        label: context.l10n.goodsCategoryLabel,
+                        value: goodsCategoryLabel(item.category, context.l10n)),
+                    _InfoRow(
+                        label: context.l10n.folderCountLabel,
+                        value: folderName),
+                    _InfoRow(
+                        label: context.l10n.goodsStatusLabel,
+                        value: goodsStatusLabel(item, context.l10n)),
+                    _InfoRow(
+                        label: context.l10n.goodsQuantityLabel,
+                        value: '${item.quantity}'),
                   ],
                 ),
                 const SizedBox(height: 14),
                 _SectionCard(
                   children: [
                     _InfoRow(
-                      label: '정가',
+                      label: context.l10n.goodsListPrice,
                       value: formatPrice(
                         item.officialPrice,
                         item.effectiveOfficialPriceCurrencyCode,
@@ -337,7 +353,7 @@ class _GoodsDetailPage extends StatelessWidget {
                       ),
                     ),
                     _InfoRow(
-                      label: '구매가',
+                      label: context.l10n.goodsPaidPrice,
                       value: formatPrice(
                         item.paidPrice,
                         item.priceCurrencyCode,
@@ -345,15 +361,15 @@ class _GoodsDetailPage extends StatelessWidget {
                       ),
                     ),
                     _InfoRow(
-                      label: '가격 비교',
+                      label: context.l10n.goodsPriceCompare,
                       value: priceCompareText(item, appState),
                     ),
                     _InfoRow(
-                      label: '구매 날짜',
+                      label: context.l10n.goodsPurchaseDateLabel,
                       value: formatDate(item.purchaseDate),
                     ),
                     _InfoRow(
-                      label: '제조사',
+                      label: context.l10n.goodsMaker,
                       value: item.companyName ?? '-',
                     ),
                   ],
@@ -361,7 +377,9 @@ class _GoodsDetailPage extends StatelessWidget {
                 const SizedBox(height: 14),
                 _SectionCard(
                   children: [
-                    _InfoRow(label: '메모', value: item.memo ?? '-'),
+                    _InfoRow(
+                        label: context.l10n.goodsMemo,
+                        value: goodsMemoLabel(item.memo, context.l10n)),
                   ],
                 ),
               ],

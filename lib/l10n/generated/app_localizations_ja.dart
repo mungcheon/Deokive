@@ -9,29 +9,715 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get goodsDetailTitle => 'グッズ詳細';
+
+  @override
+  String get goodsNameLabel => '名前';
+
+  @override
+  String get goodsSeriesLabel => 'シリーズ';
+
+  @override
+  String get goodsCategoryLabel => 'カテゴリ';
+
+  @override
+  String get goodsStatusLabel => '状態';
+
+  @override
+  String get goodsQuantityLabel => '数量';
+
+  @override
+  String get goodsListPrice => '定価';
+
+  @override
+  String get goodsPaidPrice => '購入価格';
+
+  @override
+  String get goodsPriceCompare => '価格比較';
+
+  @override
+  String get goodsPurchaseDateLabel => '購入日';
+
+  @override
+  String get goodsMaker => 'メーカー';
+
+  @override
+  String get goodsMemo => 'メモ';
+
+  @override
+  String get goodsAtListPrice => '定価で購入';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return '$amount お得（$rate%）';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return '定価より $amount 高い（$rate%）';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return '（換算した定価：$amount）';
+  }
+
+  @override
+  String get goodsMovedToFolder => 'コレクションフォルダに移動しました。';
+
+  @override
+  String get goodsImported => 'カタログから追加';
+
+  @override
+  String goodsImportedSource(String source) {
+    return '出典：$source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive 利用規約（概要）\n\n1. サービスの目的\nDeokive はグッズコレクションを記録・整理するための個人用アーカイブです。\n\n2. アカウントと責任\n利用者はニックネームや端末情報などの連携情報を自ら管理し、不注意によって生じた問題について責任を負います。\n\n3. コンテンツ\n投稿、コメント、画像の作成・アップロードに関する責任は利用者にあります。Deokive はサービス提供に必要な範囲でこのデータを処理します。\n\n4. 禁止行為\n他者の権利の侵害、違法コンテンツの投稿、サービス運営の妨害を禁止します。\n\n5. 規約の変更\n規約を変更する場合は、お知らせやアップデートで案内します。';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive プライバシーポリシー（概要）\n\n1. 収集する情報\n・端末とプロフィール：端末識別子、ニックネーム、プロフィール画像（任意）\n・個人アーカイブ：入力されたグッズ情報、フォルダ情報、個人予定、メモ、画像\n・共有データ：掲示板の投稿・コメント、いいね、閲覧記録、管理者のお知らせ・情報投稿、共有予定\n・任意：Google アカウントの連携時に Google が提供する一部の基本プロフィール情報\n\n2. 利用目的\n・ウェブアプリの機能提供、端末ごとのローカルアーカイブの維持\n・掲示板、共有予定、お知らせの同期\n・管理者による運営、問い合わせ対応、基本的なエラー対応\n\n3. 保存先\n・グッズ、フォルダ、個人予定などの大半の個人データは、この端末のブラウザーのローカルストレージに保存されます。\n・投稿、コメント、いいね、閲覧記録、ニックネーム、端末識別子、管理者投稿、共有予定など、利用者間で共有するデータはサーバーに保存される場合があります。\n・現在、自動クラウドバックアップは提供していません。\n\n4. 第三者への提供\n法令に基づく場合を除き、利用者データを販売または任意で第三者に提供することはありません。\n\n5. 利用者の権利\n・ニックネームの変更、端末の連携解除、ブラウザーのローカルデータの削除を行えます。\n・ブラウザーデータの削除や端末の変更により、ローカルにのみ保存されたデータを復元できない場合があります。\n\n6. オフライン利用\n・一部の画面や個人データは端末のキャッシュからオフラインで閲覧できます。\n・オフラインでの変更は、サーバー接続が必要な機能にすぐ反映されない場合があります。\n\nお問い合わせ：deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => 'ご案内';
+
+  @override
+  String get paletteZeroTwo => 'ゼロツー ピンク';
+
+  @override
+  String get palettePikachu => 'ピカチュウ イエロー';
+
+  @override
+  String get paletteMidoriya => '緑谷 グリーン';
+
+  @override
+  String get paletteMiku => 'ミク ミント';
+
+  @override
+  String get paletteHoshino => '星野 パープル';
+
+  @override
+  String get paletteKillua => 'キルア ホワイト';
+
+  @override
+  String get paletteHachiware => 'ハチワレ ブルー';
+
+  @override
+  String get paletteKotori => 'ことり ベージュ';
+
+  @override
+  String get collectionManualHint => '項目を長押しして移動します。';
+
+  @override
+  String get collectionNameRequired => 'フォルダ名を入力してください。';
+
+  @override
+  String get collectionReservedName => 'ウィッシュリストやお気に入り以外の名前を選んでください。';
+
+  @override
+  String get collectionEditFolder => 'グッズフォルダを編集';
+
+  @override
+  String get collectionEditGroup => 'フォルダグループを編集';
+
+  @override
+  String get collectionCreateFolder => 'グッズフォルダを作成';
+
+  @override
+  String get collectionCreateGroup => 'フォルダグループを作成';
+
+  @override
+  String get collectionNewFolder => '新しいグッズフォルダ';
+
+  @override
+  String get collectionNewGroup => '新しいフォルダグループ';
+
+  @override
+  String get collectionFolderName => 'フォルダ名';
+
+  @override
+  String get collectionGroupName => 'グループ名';
+
+  @override
+  String get collectionCreate => '作成';
+
+  @override
+  String get collectionIcon => 'アイコン';
+
+  @override
+  String get collectionColor => '色';
+
+  @override
+  String get collectionFolderPreview => 'グッズフォルダのプレビュー';
+
+  @override
+  String get collectionGroupPreview => 'フォルダグループのプレビュー';
+
+  @override
+  String get catalogSearch => '名前・作品・キャラクター・バーコードで検索';
+
+  @override
+  String get catalogClearSearch => '検索をクリア';
+
+  @override
+  String get catalogAll => 'すべて';
+
+  @override
+  String get catalogMultiSelect => '複数選択';
+
+  @override
+  String catalogSelected(int count) {
+    return '$count 件選択済み';
+  }
+
+  @override
+  String get catalogCancelSelection => '選択をキャンセル';
+
+  @override
+  String catalogAddSelected(int count) {
+    return '選択した $count 件を追加';
+  }
+
+  @override
+  String get catalogAdd => '追加';
+
+  @override
+  String get catalogAdding => '追加中…';
+
+  @override
+  String get catalogAddOwned => 'コレクションに追加';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return 'コレクションに $count 件';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return 'コレクションに $count 件あります。追加で登録できます。';
+  }
+
+  @override
+  String get catalogPickFolder => '次の画面で保存先を選べます。初期設定は一番上のフォルダです。';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '「$folder」が初期の保存先になります。';
+  }
+
+  @override
+  String get catalogNoResults => '検索結果がありません';
+
+  @override
+  String get catalogTryAnother => '検索語を短くするか、別のカテゴリを選んでください。';
+
+  @override
+  String get catalogDestinationHeader => 'カタログ商品の保存先';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return 'グッズ $count 件の保存先';
+  }
+
+  @override
+  String get catalogDestinationHint => '持っているグッズはフォルダへ、欲しいグッズはウィッシュリストへ保存できます。';
+
+  @override
+  String get catalogDestinationFolder => '保存先フォルダ';
+
+  @override
+  String get catalogChooseFolder => 'フォルダを選択';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return '$folder に保存';
+  }
+
+  @override
+  String get catalogViewFolder => 'フォルダを表示';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return '$name を $folder に追加しました。';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return 'グッズ $count 件を $folder に追加しました。';
+  }
+
+  @override
+  String get catalogImportFailed => 'カタログ商品を追加できませんでした。';
+
+  @override
+  String get catalogNoFolders => 'グッズを追加する前にフォルダを作成してください。';
+
+  @override
+  String get catalogDuplicateTitle => 'すでにコレクションにあります';
+
+  @override
+  String get catalogDuplicateConfirm => 'すでに登録済みのグッズがあります。選択したグッズを追加しますか？';
+
+  @override
+  String get settingsNickname => 'ニックネーム設定';
+
+  @override
+  String get settingsUnlink => '端末の連携を解除';
+
+  @override
+  String get settingsUnlinked => '端末の連携を解除しました。ローカルデータはこの端末に残ります。';
+
+  @override
+  String get settingsPalette => 'カラーパレット';
+
+  @override
+  String get settingsTextSize => '文字サイズ';
+
+  @override
+  String get settingsFont => 'フォント';
+
+  @override
+  String get settingsSmall => '小';
+
+  @override
+  String get settingsMedium => '中';
+
+  @override
+  String get settingsLarge => '大';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard（既定）';
+
+  @override
+  String get settingsTerms => '利用規約';
+
+  @override
+  String get settingsPrivacy => 'プライバシーポリシー';
+
+  @override
+  String get settingsLicenses => 'ライセンス・著作権';
+
+  @override
+  String get settingsVersion => 'アプリのバージョン';
+
+  @override
+  String get settingsGoogleLink => 'Google アカウント連携';
+
+  @override
+  String get settingsGoogleHint => 'Google でも同じアカウントにログイン';
+
+  @override
+  String get settingsAdjustPhoto => 'プロフィール写真の調整';
+
+  @override
+  String get settingsPhotoHint => '写真をドラッグして中央に合わせ、スライダーで拡大率を調整してください。';
+
+  @override
+  String get settingsZoom => '拡大';
+
+  @override
+  String get settingsApply => '適用';
+
+  @override
+  String get settingsNicknameLimit => '15文字まで';
+
+  @override
+  String get settingsAdminNickname => '管理者のニックネームは固定されています。';
+
+  @override
+  String get settingsLicenseIntro =>
+      'Deokive は独自コードに加え、Flutter などのサードパーティーパッケージを使用しています。';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive のライセンス';
+
+  @override
+  String get settingsCopyright => '著作権';
+
+  @override
+  String get settingsOpenSource => '主なオープンソースコンポーネント';
+
+  @override
+  String get settingsLicenseHint => '下のボタンから各オープンソースライセンスの全文を確認できます。';
+
+  @override
+  String get settingsLicenseButton => 'すべてのオープンソース通知を表示';
+
+  @override
+  String get collectionTitle => 'コレクション';
+
+  @override
+  String get collectionFavorites => 'お気に入り';
+
+  @override
+  String get collectionFavoriteRemove => 'お気に入りから削除';
+
+  @override
+  String collectionItemCount(int count) {
+    return '$count件';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    return 'サブフォルダ $count 件';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '$count 件選択';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return '数量 $count 個';
+  }
+
+  @override
+  String get collectionSearch => 'グッズを検索';
+
+  @override
+  String get collectionSearchAll => 'すべてのグッズを検索';
+
+  @override
+  String get collectionSearchHint => '名前・シリーズ・バーコードで検索';
+
+  @override
+  String get collectionSearchEmpty => '一致するグッズがありません。';
+
+  @override
+  String get collectionSearchInstructions => 'キーワードを入力してコレクション内のグッズを検索できます。';
+
+  @override
+  String get collectionNoFolder => 'フォルダなし';
+
+  @override
+  String get collectionAddGoods => 'グッズを追加';
+
+  @override
+  String get collectionAddFolder => 'フォルダを作成';
+
+  @override
+  String get collectionAddGroup => 'グループフォルダを作成';
+
+  @override
+  String get collectionSort => '並べ替え';
+
+  @override
+  String get collectionGoodsSort => 'グッズを並べ替え';
+
+  @override
+  String get collectionCustomSort => 'カスタム順';
+
+  @override
+  String get collectionSelect => '選択';
+
+  @override
+  String get collectionSelectAll => 'すべて選択';
+
+  @override
+  String get collectionAllSelected => 'すべて選択済み';
+
+  @override
+  String get collectionDeselectAll => 'すべての選択を解除';
+
+  @override
+  String get collectionMove => '移動';
+
+  @override
+  String get collectionMoveFolder => 'フォルダに移動';
+
+  @override
+  String get collectionDestination => '移動先フォルダ';
+
+  @override
+  String get collectionNoDestination => '移動先のフォルダがありません。';
+
+  @override
+  String get collectionDeleteFolder => 'フォルダを削除';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return '「$folder」フォルダを削除しますか？';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => 'フォルダを空にしてから削除してください。';
+
+  @override
+  String get collectionCannotNestGroup => 'グループフォルダは別のグループに移動できません。';
+
+  @override
+  String get collectionLoginRequired => 'フォルダやグッズを追加するにはログインしてください。';
+
+  @override
+  String get collectionEmpty => 'グッズがありません。';
+
+  @override
+  String get collectionGroupEmpty => 'グッズがまだありません。＋で追加できます。';
+
+  @override
+  String get collectionExportEmpty => 'エクスポートするグッズがありません。';
+
+  @override
+  String get collectionMore => 'その他の操作';
+
+  @override
+  String get collectionEdit => '編集';
+
+  @override
+  String get collectionGroupGoods => 'このグループのグッズ';
+
+  @override
+  String get collectionListView => 'リスト表示';
+
+  @override
+  String get collectionGridView => 'グリッド表示';
+
+  @override
+  String get collectionNoDetails => '詳細情報なし';
+
+  @override
+  String get badgeCollectionTitle => 'バッジコレクション';
+
+  @override
+  String get badgeEquippedTitle => '装着中のバッジ';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '装着 $count/$total';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '$count/$total 獲得';
+  }
+
+  @override
+  String get badgeCollectionCategory => '収集数のバッジ';
+
+  @override
+  String get badgeSpendingCategory => '購入額のバッジ';
+
+  @override
+  String get badgeOrganizingCategory => '整理のバッジ';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return 'バッジは最大 $count 個まで装着できます。';
+  }
+
+  @override
+  String get badgeEquippedStatus => '装着中';
+
+  @override
+  String get badgeTapToEquip => 'タップして装着';
+
+  @override
+  String get badgeLocked => '未解放';
+
+  @override
+  String get badgeBackgroundLocked => '選択した背景は未解放のため、解放済みの最上位の背景を表示します。';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    return 'グッズを $count 点以上登録';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return '購入額の合計を $amount 以上記録';
+  }
+
+  @override
+  String get settingsGoogleUnlink => 'Google アカウント連携を解除';
+
+  @override
+  String get settingsUnlinkAction => '解除';
+
+  @override
+  String get settingsGoogleLinked => '連携済み';
+
+  @override
+  String get settingsGoogleLinking => '連携中…';
+
+  @override
+  String get settingsGoogleLinkAction => 'Google アカウントを連携';
+
+  @override
+  String get settingsGoogleSuccess => 'Google アカウントを連携しました。';
+
+  @override
+  String get settingsGoogleUnlinked => 'Google アカウントの連携を解除しました。';
+
+  @override
+  String get settingsGoogleUnlinkHint =>
+      '連携を解除すると、このアカウントに Google でログインできなくなります。ニックネームでのログインは引き続き使えます。';
+
+  @override
+  String get settingsGoogleLinkedHint =>
+      'ニックネームと Google ログインは同じアカウントを使用し、プロフィールや掲示板の履歴も引き継がれます。';
+
+  @override
+  String get settingsGoogleLinkSetup =>
+      'Google を連携すると、ほかの端末でも同じアカウントとデータを利用できます。';
+
+  @override
+  String get settingsGoogleLinkError => 'Google アカウントを連携できませんでした。';
+
+  @override
+  String get settingsGoogleLinkCancelled => '連携をキャンセルしました。';
+
+  @override
+  String get settingsGoogleLinkTaken => 'この Google アカウントはすでに別のアカウントに連携されています。';
+
+  @override
+  String get settingsGoogleLinkLogin => 'Google を連携するにはニックネームでログインしてください。';
+
+  @override
+  String get settingsGoogleLinkMissing => 'アカウント情報が見つかりません。再度ログインしてください。';
+
+  @override
+  String get goodsUnopened => '未開封';
+
+  @override
+  String get goodsOpened => '開封済み';
+
+  @override
+  String get goodsUsed => '中古';
+
+  @override
+  String get goodsPreorder => '予約済み';
+
+  @override
+  String get badgeTitleCount01 => '駆け出しコレクター';
+
+  @override
+  String get badgeTitleCount02 => '片手じゃ足りない';
+
+  @override
+  String get badgeTitleCount03 => '両手でも足りない';
+
+  @override
+  String get badgeTitleCount04 => 'デスク征服者';
+
+  @override
+  String get badgeTitleCount05 => 'ショーケースの住人';
+
+  @override
+  String get badgeTitleCount06 => '部屋いっぱいの倉庫';
+
+  @override
+  String get badgeTitleCount07 => '展覧会の主催者';
+
+  @override
+  String get badgeTitleCount08 => 'ミュージアム館長';
+
+  @override
+  String get badgeTitleCount09 => 'グッズ収集の神';
+
+  @override
+  String get badgeTitleSpend01 => 'お財布オープン';
+
+  @override
+  String get badgeTitleSpend02 => 'プチぜいたく';
+
+  @override
+  String get badgeTitleSpend03 => 'へそくりブレイカー';
+
+  @override
+  String get badgeTitleSpend04 => 'お財布ブレイカー';
+
+  @override
+  String get badgeTitleSpend05 => '名誉 VIP';
+
+  @override
+  String get badgeTitleSpend06 => '給料泥棒';
+
+  @override
+  String get badgeTitleSpend07 => '口座残高ゼロクラブ';
+
+  @override
+  String get badgeTitleSpend08 => 'グッズ大株主';
+
+  @override
+  String get badgeTitleSpend09 => '住宅資金はグッズへ';
+
+  @override
+  String get badgeTitleOrg01 => 'はじめての記録';
+
+  @override
+  String get badgeDescriptionOrg01 => 'グッズ 1 点以上に詳細情報を入力';
+
+  @override
+  String get badgeTitleOrg02 => 'フォルダ整理入門';
+
+  @override
+  String get badgeDescriptionOrg02 => 'フォルダを 1 個以上作成';
+
+  @override
+  String get badgeTitleOrg03 => 'カテゴリ分類家';
+
+  @override
+  String get badgeDescriptionOrg03 => 'グッズ 10 点以上にカテゴリを設定';
+
+  @override
+  String get badgeTitleOrg04 => '情報アナリスト';
+
+  @override
+  String get badgeDescriptionOrg04 => 'グッズ 10 点以上に公式価格を登録';
+
+  @override
+  String get badgeTitleOrg05 => '基本情報コンプリート';
+
+  @override
+  String get badgeDescriptionOrg05 => 'グッズ 20 点以上の基本情報を完成';
+
+  @override
+  String get badgeTitleOrg06 => '数量管理の達人';
+
+  @override
+  String get badgeDescriptionOrg06 => '数量 3 個以上のグッズを 1 点以上登録';
+
+  @override
+  String get badgeTitleOrg07 => '整理の百科事典';
+
+  @override
+  String get badgeDescriptionOrg07 => 'フォルダを 5 個以上管理';
+
+  @override
+  String get badgeTitleOrg08 => '未開封の守り人';
+
+  @override
+  String get badgeDescriptionOrg08 => '未開封のグッズを 10 点以上登録';
+
+  @override
+  String get badgeTitleOrg09 => '整理の達人';
+
+  @override
+  String get badgeDescriptionOrg09 => '整理のバッジを 5 個以上獲得';
+
+  @override
   String get officialXAccounts => '公式Xアカウント';
 
   @override
   String get officialXPost => '公式X投稿';
 
   @override
-  String get officialXOpenOriginal => 'Xで原文を見る';
+  String officialXSource(String account) {
+    return '出典：$account';
+  }
 
   @override
-  String get officialXPrivacy =>
-      '投稿と写真を読み込むと、Xが閲覧や端末の情報を収集する場合があります。翻訳時は公開投稿の本文を翻訳サービスに送信します。';
+  String get officialXLoading => '投稿を読み込み中…';
 
   @override
-  String get officialXPrivacyLink => 'Xのプライバシー情報と設定';
-
-  @override
-  String get officialXLoad => 'Xの原文と写真を読み込む';
+  String get officialXUnavailable => 'このX投稿を読み込めませんでした。';
 
   @override
   String get officialXTranslation => '自動翻訳';
-
-  @override
-  String get officialXTranslationUnavailable => '翻訳を読み込めませんでした。下の原文をご確認ください。';
 
   @override
   String get badgeEmptySlot => '空きスロット';
@@ -990,10 +1676,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCollected => '収集グッズ総数';
 
   @override
-  String get homeRecordCount => '記録総数';
+  String get homeFolderCount => 'フォルダ総数';
 
   @override
-  String get homeFavoriteGenre => 'お気に入りジャンル';
+  String get homeBadgeCount => 'バッジ総数';
 
   @override
   String get homeCollectorTitle => '新人コレクター';
@@ -1056,9 +1742,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeCosmeticOwned => '解放済み';
 
   @override
-  String get homeUnlockConfirm => 'ポイントで解放しますか？';
-
-  @override
   String get homeShareProfile => 'プロフィールカードを共有';
 
   @override
@@ -1066,9 +1749,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeShareError => 'プロフィール画像を作成または共有できませんでした。';
-
-  @override
-  String get homeAutoGenre => '自動選択';
 
   @override
   String get homeCatalog => 'グッズDB';
@@ -1086,7 +1766,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get informationNoticeCategory => 'お知らせ';
 
   @override
-  String get informationSearchHint => 'ハッシュタグや投稿を検索';
+  String get informationSearchHint => '投稿を検索';
 
   @override
   String get informationSort => '並べ替え';
@@ -1153,4 +1833,106 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cloudReloadWarning => '未保存の変更を破棄してサーバーの記録を読み込みますか？';
+
+  @override
+  String get catalogCollectionDestination => 'マイグッズ';
+
+  @override
+  String get catalogAddToChosenFolder => '選択したフォルダーに追加';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label（$count点）';
+  }
+
+  @override
+  String get catalogOriginalName => '元の商品名（自動翻訳）';
+
+  @override
+  String get catalogReferenceImage => 'シリーズ共通の参考画像';
+
+  @override
+  String get catalogProductPhotoPending => '個別の商品写真を確認中';
+
+  @override
+  String get folderIconStorage => '収納';
+
+  @override
+  String get folderIconGoods => 'グッズ';
+
+  @override
+  String get folderIconMood => '雰囲気';
+
+  @override
+  String get folderIconAlbum => 'アルバム';
+
+  @override
+  String get folderIconStatus => '状態';
+
+  @override
+  String get folderIconSchedule => '予定';
+
+  @override
+  String get folderIconPlaces => '場所';
+
+  @override
+  String get folderIconInterests => '趣味';
+
+  @override
+  String get folderIconCharacters => 'キャラクター';
+
+  @override
+  String get folderColorRose => 'ローズ / レッド / ピンク';
+
+  @override
+  String get folderColorPeach => 'ピーチ / オレンジ / イエロー';
+
+  @override
+  String get folderColorSand => 'サンド / ウォームニュートラル';
+
+  @override
+  String get folderColorOlive => 'オリーブ / グリーン';
+
+  @override
+  String get folderColorMint => 'ミント / ティール / シアン';
+
+  @override
+  String get folderColorSky => 'スカイブルー / ブルー';
+
+  @override
+  String get folderColorIndigo => 'インディゴ / バイオレット / パープル';
+
+  @override
+  String get folderColorNeutral => 'ニュートラル';
+
+  @override
+  String get catalogPickerTitle => 'グッズデータベース検索';
+
+  @override
+  String get catalogNameInput => 'グッズ名 *';
+
+  @override
+  String get catalogNameHint => 'グッズ名を入力するか、公開データベースを検索してください';
+
+  @override
+  String get catalogNameRequired => 'グッズ名を入力してください。';
+
+  @override
+  String get catalogPickerSearch => 'グッズ名、キャラクター、作品、販売店で検索';
+
+  @override
+  String get catalogPickerPrompt => '持っているグッズの名前やキャラクターで検索してください。';
+
+  @override
+  String get catalogPickerEmpty => '検索結果がありません。グッズ名を手入力できます。';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '検索結果 $count件';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '$count点所持済み';
+  }
 }

@@ -104,6 +104,1284 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
+  /// No description provided for @goodsDetailTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 상세'**
+  String get goodsDetailTitle;
+
+  /// No description provided for @goodsNameLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름'**
+  String get goodsNameLabel;
+
+  /// No description provided for @goodsSeriesLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'시리즈'**
+  String get goodsSeriesLabel;
+
+  /// No description provided for @goodsCategoryLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'카테고리'**
+  String get goodsCategoryLabel;
+
+  /// No description provided for @goodsStatusLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태'**
+  String get goodsStatusLabel;
+
+  /// No description provided for @goodsQuantityLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'개수'**
+  String get goodsQuantityLabel;
+
+  /// No description provided for @goodsListPrice.
+  ///
+  /// In ko, this message translates to:
+  /// **'정가'**
+  String get goodsListPrice;
+
+  /// No description provided for @goodsPaidPrice.
+  ///
+  /// In ko, this message translates to:
+  /// **'구매가'**
+  String get goodsPaidPrice;
+
+  /// No description provided for @goodsPriceCompare.
+  ///
+  /// In ko, this message translates to:
+  /// **'가격 비교'**
+  String get goodsPriceCompare;
+
+  /// No description provided for @goodsPurchaseDateLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'구매 날짜'**
+  String get goodsPurchaseDateLabel;
+
+  /// No description provided for @goodsMaker.
+  ///
+  /// In ko, this message translates to:
+  /// **'제조사'**
+  String get goodsMaker;
+
+  /// No description provided for @goodsMemo.
+  ///
+  /// In ko, this message translates to:
+  /// **'메모'**
+  String get goodsMemo;
+
+  /// No description provided for @goodsAtListPrice.
+  ///
+  /// In ko, this message translates to:
+  /// **'정가 구매'**
+  String get goodsAtListPrice;
+
+  /// No description provided for @goodsPriceSaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'{amount} 이득 ({rate}%)'**
+  String goodsPriceSaved(String amount, String rate);
+
+  /// No description provided for @goodsPriceOver.
+  ///
+  /// In ko, this message translates to:
+  /// **'{amount} 손해 ({rate}%)'**
+  String goodsPriceOver(String amount, String rate);
+
+  /// No description provided for @goodsConvertedListPrice.
+  ///
+  /// In ko, this message translates to:
+  /// **' (정가 환산 {amount})'**
+  String goodsConvertedListPrice(String amount);
+
+  /// No description provided for @goodsMovedToFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'보유 폴더로 이동했어요.'**
+  String get goodsMovedToFolder;
+
+  /// No description provided for @goodsImported.
+  ///
+  /// In ko, this message translates to:
+  /// **'DB에서 추가'**
+  String get goodsImported;
+
+  /// No description provided for @goodsImportedSource.
+  ///
+  /// In ko, this message translates to:
+  /// **'출처: {source}'**
+  String goodsImportedSource(String source);
+
+  /// No description provided for @settingsTermsBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'Deokive 이용약관 (요약)\n\n1. 서비스 목적\nDeokive는 굿즈 컬렉션을 기록하고 정리하기 위한 개인 아카이브 서비스입니다.\n\n2. 계정과 책임\n이용자는 닉네임, 기기 정보 등 자신의 연결 정보를 스스로 관리해야 하며, 부주의로 인한 문제에 대한 책임은 이용자 본인에게 있습니다.\n\n3. 콘텐츠\n이용자가 작성하거나 업로드한 글, 댓글, 이미지의 책임은 이용자에게 있습니다. Deokive는 서비스 제공을 위한 범위 안에서만 해당 데이터를 처리합니다.\n\n4. 금지 행위\n타인의 권리를 침해하는 행위, 불법 콘텐츠 게시, 서비스 운영을 방해하는 행위는 금지됩니다.\n\n5. 약관 변경\n약관이 변경되면 공지나 업데이트를 통해 안내합니다.'**
+  String get settingsTermsBody;
+
+  /// No description provided for @settingsPrivacyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'Deokive 개인정보 처리방침 (요약)\n\n1. 수집 항목\n- 기기/프로필: 기기 식별값, 닉네임, 프로필 이미지(선택)\n- 개인 보관 데이터: 사용자가 입력한 굿즈 정보, 폴더 정보, 개인 일정, 메모, 이미지\n- 공유 데이터: 게시판 글, 댓글, 좋아요, 조회 기록, 관리자 공지/정보글, 공유 일정\n- 선택 항목: 구글 계정 연동 시 구글이 제공하는 기본 프로필 정보 일부\n\n2. 이용 목적\n- 웹앱 기능 제공\n- 기기별 로컬 보관함 유지\n- 게시판/공유 일정/공지 데이터 동기화\n- 관리자 운영, 문의 응답, 기본적인 오류 대응\n\n3. 저장 위치\n- 개인 굿즈 보관함, 폴더, 개인 일정 등 대부분의 개인 데이터는 현재 이 기기의 브라우저 로컬 저장소에 저장됩니다.\n- 게시판 글/댓글, 좋아요, 조회 기록, 닉네임, 기기 식별값, 관리자 공지/정보글, 공유 일정처럼 여러 사용자가 함께 봐야 하는 데이터는 서버에 저장될 수 있습니다.\n- 현재 별도의 자동 클라우드 백업 기능은 제공하지 않습니다.\n\n4. 제3자 제공\n법령에 따른 경우를 제외하고 이용자 데이터를 외부에 판매하거나 임의 제공하지 않습니다.\n\n5. 이용자 권리\n- 이용자는 닉네임 변경, 기기 연결 해제, 브라우저 로컬 데이터 삭제 등을 직접 수행할 수 있습니다.\n- 브라우저 데이터 삭제 또는 기기 변경 시, 로컬에만 저장된 개인 보관 데이터는 복구되지 않을 수 있습니다.\n\n6. 오프라인 사용\n- 일부 화면과 개인 보관 데이터는 오프라인 상태에서도 기기 캐시를 통해 열람될 수 있습니다.\n- 오프라인 상태에서 변경한 내용은 서버 연결이 필요한 기능에 즉시 반영되지 않을 수 있습니다.\n\n문의: deokivecs@gmail.com'**
+  String get settingsPrivacyBody;
+
+  /// No description provided for @settingsNotice.
+  ///
+  /// In ko, this message translates to:
+  /// **'안내'**
+  String get settingsNotice;
+
+  /// No description provided for @paletteZeroTwo.
+  ///
+  /// In ko, this message translates to:
+  /// **'제로투 핑크'**
+  String get paletteZeroTwo;
+
+  /// No description provided for @palettePikachu.
+  ///
+  /// In ko, this message translates to:
+  /// **'피카츄 옐로우'**
+  String get palettePikachu;
+
+  /// No description provided for @paletteMidoriya.
+  ///
+  /// In ko, this message translates to:
+  /// **'미도리야 그린'**
+  String get paletteMidoriya;
+
+  /// No description provided for @paletteMiku.
+  ///
+  /// In ko, this message translates to:
+  /// **'미쿠 민트'**
+  String get paletteMiku;
+
+  /// No description provided for @paletteHoshino.
+  ///
+  /// In ko, this message translates to:
+  /// **'호시노 퍼플'**
+  String get paletteHoshino;
+
+  /// No description provided for @paletteKillua.
+  ///
+  /// In ko, this message translates to:
+  /// **'키르아 화이트'**
+  String get paletteKillua;
+
+  /// No description provided for @paletteHachiware.
+  ///
+  /// In ko, this message translates to:
+  /// **'하치와레 블루'**
+  String get paletteHachiware;
+
+  /// No description provided for @paletteKotori.
+  ///
+  /// In ko, this message translates to:
+  /// **'코토리 베이지'**
+  String get paletteKotori;
+
+  /// No description provided for @collectionManualHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'항목을 길게 눌러 원하는 위치로 이동하세요.'**
+  String get collectionManualHint;
+
+  /// No description provided for @collectionNameRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 이름을 입력해 주세요.'**
+  String get collectionNameRequired;
+
+  /// No description provided for @collectionReservedName.
+  ///
+  /// In ko, this message translates to:
+  /// **'위시리스트, 즐겨찾기 같은 시스템 이름은 사용할 수 없어요.'**
+  String get collectionReservedName;
+
+  /// No description provided for @collectionEditFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 폴더 수정'**
+  String get collectionEditFolder;
+
+  /// No description provided for @collectionEditGroup.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 묶음 수정'**
+  String get collectionEditGroup;
+
+  /// No description provided for @collectionCreateFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 폴더 만들기'**
+  String get collectionCreateFolder;
+
+  /// No description provided for @collectionCreateGroup.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 묶음 만들기'**
+  String get collectionCreateGroup;
+
+  /// No description provided for @collectionNewFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 굿즈 폴더'**
+  String get collectionNewFolder;
+
+  /// No description provided for @collectionNewGroup.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 굿즈 묶음'**
+  String get collectionNewGroup;
+
+  /// No description provided for @collectionFolderName.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 이름'**
+  String get collectionFolderName;
+
+  /// No description provided for @collectionGroupName.
+  ///
+  /// In ko, this message translates to:
+  /// **'묶음 이름'**
+  String get collectionGroupName;
+
+  /// No description provided for @collectionCreate.
+  ///
+  /// In ko, this message translates to:
+  /// **'생성'**
+  String get collectionCreate;
+
+  /// No description provided for @collectionIcon.
+  ///
+  /// In ko, this message translates to:
+  /// **'아이콘'**
+  String get collectionIcon;
+
+  /// No description provided for @collectionColor.
+  ///
+  /// In ko, this message translates to:
+  /// **'색상'**
+  String get collectionColor;
+
+  /// No description provided for @collectionFolderPreview.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 폴더 미리보기'**
+  String get collectionFolderPreview;
+
+  /// No description provided for @collectionGroupPreview.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 묶음 미리보기'**
+  String get collectionGroupPreview;
+
+  /// No description provided for @catalogSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈명, 작품, 캐릭터, 바코드 검색'**
+  String get catalogSearch;
+
+  /// No description provided for @catalogClearSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색어 지우기'**
+  String get catalogClearSearch;
+
+  /// No description provided for @catalogAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get catalogAll;
+
+  /// No description provided for @catalogMultiSelect.
+  ///
+  /// In ko, this message translates to:
+  /// **'여러 개 선택'**
+  String get catalogMultiSelect;
+
+  /// No description provided for @catalogSelected.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 선택됨'**
+  String catalogSelected(int count);
+
+  /// No description provided for @catalogCancelSelection.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택 취소'**
+  String get catalogCancelSelection;
+
+  /// No description provided for @catalogAddSelected.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 {count}개 추가'**
+  String catalogAddSelected(int count);
+
+  /// No description provided for @catalogAdd.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가하기'**
+  String get catalogAdd;
+
+  /// No description provided for @catalogAdding.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가 중'**
+  String get catalogAdding;
+
+  /// No description provided for @catalogAddOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 굿즈에 추가'**
+  String get catalogAddOwned;
+
+  /// No description provided for @catalogOwnedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 굿즈함 {count}개'**
+  String catalogOwnedCount(int count);
+
+  /// No description provided for @catalogAlreadyOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 내 굿즈함에 {count}개 있어요. 그래도 추가할 수 있어요.'**
+  String catalogAlreadyOwned(int count);
+
+  /// No description provided for @catalogPickFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 단계에서 저장할 폴더를 고를 수 있어요. 가장 위 폴더가 기본값이에요.'**
+  String get catalogPickFolder;
+
+  /// No description provided for @catalogDefaultFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{folder}\' 폴더가 기본 저장 위치로 먼저 선택돼요.'**
+  String catalogDefaultFolder(String folder);
+
+  /// No description provided for @catalogNoResults.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색 결과가 없어요'**
+  String get catalogNoResults;
+
+  /// No description provided for @catalogTryAnother.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색어를 줄이거나 다른 분류를 선택해 보세요.'**
+  String get catalogTryAnother;
+
+  /// No description provided for @catalogDestinationHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'DB 굿즈 추가 위치'**
+  String get catalogDestinationHeader;
+
+  /// No description provided for @catalogBatchDestinationHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 {count}개 추가 위치'**
+  String catalogBatchDestinationHeader(int count);
+
+  /// No description provided for @catalogDestinationHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'가지고 있는 굿즈는 폴더에, 사고 싶은 굿즈는 위시리스트에 담을 수 있어요.'**
+  String get catalogDestinationHint;
+
+  /// No description provided for @catalogDestinationFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장할 폴더'**
+  String get catalogDestinationFolder;
+
+  /// No description provided for @catalogChooseFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 선택 필요'**
+  String get catalogChooseFolder;
+
+  /// No description provided for @catalogSavedTo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{folder} 저장'**
+  String catalogSavedTo(String folder);
+
+  /// No description provided for @catalogViewFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 보기'**
+  String get catalogViewFolder;
+
+  /// No description provided for @catalogSavedGood.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}을(를) {folder}에 추가했어요.'**
+  String catalogSavedGood(String name, String folder);
+
+  /// No description provided for @catalogSavedBatch.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 {count}개를 {folder}에 추가했어요.'**
+  String catalogSavedBatch(int count, String folder);
+
+  /// No description provided for @catalogImportFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'DB 추가에 실패했어요.'**
+  String get catalogImportFailed;
+
+  /// No description provided for @catalogNoFolders.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 굿즈를 넣을 폴더를 만들어 주세요.'**
+  String get catalogNoFolders;
+
+  /// No description provided for @catalogDuplicateTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 보유 중인 굿즈예요'**
+  String get catalogDuplicateTitle;
+
+  /// No description provided for @catalogDuplicateConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 보유한 굿즈가 있어요. 선택한 굿즈를 추가할까요?'**
+  String get catalogDuplicateConfirm;
+
+  /// No description provided for @settingsNickname.
+  ///
+  /// In ko, this message translates to:
+  /// **'닉네임 설정'**
+  String get settingsNickname;
+
+  /// No description provided for @settingsUnlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴하기'**
+  String get settingsUnlink;
+
+  /// No description provided for @settingsUnlinked.
+  ///
+  /// In ko, this message translates to:
+  /// **'탈퇴했어요. 이 기기의 로컬 데이터는 그대로 유지돼요.'**
+  String get settingsUnlinked;
+
+  /// No description provided for @settingsPalette.
+  ///
+  /// In ko, this message translates to:
+  /// **'팔레트'**
+  String get settingsPalette;
+
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In ko, this message translates to:
+  /// **'글자 크기'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsFont.
+  ///
+  /// In ko, this message translates to:
+  /// **'글꼴'**
+  String get settingsFont;
+
+  /// No description provided for @settingsSmall.
+  ///
+  /// In ko, this message translates to:
+  /// **'작게'**
+  String get settingsSmall;
+
+  /// No description provided for @settingsMedium.
+  ///
+  /// In ko, this message translates to:
+  /// **'중간'**
+  String get settingsMedium;
+
+  /// No description provided for @settingsLarge.
+  ///
+  /// In ko, this message translates to:
+  /// **'크게'**
+  String get settingsLarge;
+
+  /// No description provided for @settingsDefaultFont.
+  ///
+  /// In ko, this message translates to:
+  /// **'Pretendard (기본)'**
+  String get settingsDefaultFont;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In ko, this message translates to:
+  /// **'이용약관'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In ko, this message translates to:
+  /// **'개인정보 처리방침'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In ko, this message translates to:
+  /// **'라이선스 / 저작권'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 버전'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsGoogleLink.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정 연동'**
+  String get settingsGoogleLink;
+
+  /// No description provided for @settingsGoogleHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 로그인으로도 같은 계정에 접속'**
+  String get settingsGoogleHint;
+
+  /// No description provided for @settingsAdjustPhoto.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로필 사진 조정'**
+  String get settingsAdjustPhoto;
+
+  /// No description provided for @settingsPhotoHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진을 드래그해서 중앙을 맞추고, 아래 슬라이더로 확대를 조정해 주세요.'**
+  String get settingsPhotoHint;
+
+  /// No description provided for @settingsZoom.
+  ///
+  /// In ko, this message translates to:
+  /// **'확대'**
+  String get settingsZoom;
+
+  /// No description provided for @settingsApply.
+  ///
+  /// In ko, this message translates to:
+  /// **'적용'**
+  String get settingsApply;
+
+  /// No description provided for @settingsNicknameLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'최대 15자'**
+  String get settingsNicknameLimit;
+
+  /// No description provided for @settingsAdminNickname.
+  ///
+  /// In ko, this message translates to:
+  /// **'관리자 닉네임은 변경할 수 없어요.'**
+  String get settingsAdminNickname;
+
+  /// No description provided for @settingsLicenseIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'Deokive는 자체 제작 코드와 오픈소스 Flutter 및 여러 서드파티 패키지를 함께 사용하고 있습니다.'**
+  String get settingsLicenseIntro;
+
+  /// No description provided for @settingsLicenseTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Deokive 라이선스 안내'**
+  String get settingsLicenseTitle;
+
+  /// No description provided for @settingsCopyright.
+  ///
+  /// In ko, this message translates to:
+  /// **'저작권'**
+  String get settingsCopyright;
+
+  /// No description provided for @settingsOpenSource.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용 중인 주요 오픈소스'**
+  String get settingsOpenSource;
+
+  /// No description provided for @settingsLicenseHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'각 오픈소스 라이선스 전문은 아래 버튼에서 확인할 수 있습니다.'**
+  String get settingsLicenseHint;
+
+  /// No description provided for @settingsLicenseButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 오픈소스 고지 보기'**
+  String get settingsLicenseButton;
+
+  /// No description provided for @collectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'컬렉션'**
+  String get collectionTitle;
+
+  /// No description provided for @collectionFavorites.
+  ///
+  /// In ko, this message translates to:
+  /// **'즐겨찾기'**
+  String get collectionFavorites;
+
+  /// No description provided for @collectionFavoriteRemove.
+  ///
+  /// In ko, this message translates to:
+  /// **'즐겨찾기 해제'**
+  String get collectionFavoriteRemove;
+
+  /// No description provided for @collectionItemCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개'**
+  String collectionItemCount(int count);
+
+  /// No description provided for @collectionChildCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'하위 {count}개'**
+  String collectionChildCount(int count);
+
+  /// No description provided for @collectionSelectedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}개 선택'**
+  String collectionSelectedCount(int count);
+
+  /// No description provided for @collectionItemQuantity.
+  ///
+  /// In ko, this message translates to:
+  /// **'수량 {count}개'**
+  String collectionItemQuantity(int count);
+
+  /// No description provided for @collectionSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 검색'**
+  String get collectionSearch;
+
+  /// No description provided for @collectionSearchAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 굿즈 검색'**
+  String get collectionSearchAll;
+
+  /// No description provided for @collectionSearchHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 이름, 시리즈, 바코드 검색'**
+  String get collectionSearchHint;
+
+  /// No description provided for @collectionSearchEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'연관된 굿즈가 없어요.'**
+  String get collectionSearchEmpty;
+
+  /// No description provided for @collectionSearchInstructions.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소 검색하듯 키워드를 입력하면 연관 굿즈를 바로 찾을 수 있어요.'**
+  String get collectionSearchInstructions;
+
+  /// No description provided for @collectionNoFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 없음'**
+  String get collectionNoFolder;
+
+  /// No description provided for @collectionAddGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 생성'**
+  String get collectionAddGoods;
+
+  /// No description provided for @collectionAddFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 생성'**
+  String get collectionAddFolder;
+
+  /// No description provided for @collectionAddGroup.
+  ///
+  /// In ko, this message translates to:
+  /// **'그룹폴더 생성'**
+  String get collectionAddGroup;
+
+  /// No description provided for @collectionSort.
+  ///
+  /// In ko, this message translates to:
+  /// **'정렬'**
+  String get collectionSort;
+
+  /// No description provided for @collectionGoodsSort.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 정렬'**
+  String get collectionGoodsSort;
+
+  /// No description provided for @collectionCustomSort.
+  ///
+  /// In ko, this message translates to:
+  /// **'커스텀'**
+  String get collectionCustomSort;
+
+  /// No description provided for @collectionSelect.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택'**
+  String get collectionSelect;
+
+  /// No description provided for @collectionSelectAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체선택'**
+  String get collectionSelectAll;
+
+  /// No description provided for @collectionAllSelected.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체선택됨'**
+  String get collectionAllSelected;
+
+  /// No description provided for @collectionDeselectAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택해제'**
+  String get collectionDeselectAll;
+
+  /// No description provided for @collectionMove.
+  ///
+  /// In ko, this message translates to:
+  /// **'이동'**
+  String get collectionMove;
+
+  /// No description provided for @collectionMoveFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 이동'**
+  String get collectionMoveFolder;
+
+  /// No description provided for @collectionDestination.
+  ///
+  /// In ko, this message translates to:
+  /// **'이동할 폴더'**
+  String get collectionDestination;
+
+  /// No description provided for @collectionNoDestination.
+  ///
+  /// In ko, this message translates to:
+  /// **'이동할 폴더가 없습니다.'**
+  String get collectionNoDestination;
+
+  /// No description provided for @collectionDeleteFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 삭제'**
+  String get collectionDeleteFolder;
+
+  /// No description provided for @collectionDeleteFolderPrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{folder}\' 폴더를 삭제할까요?'**
+  String collectionDeleteFolderPrompt(String folder);
+
+  /// No description provided for @collectionFolderNotEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더가 비어 있어야 삭제할 수 있습니다.'**
+  String get collectionFolderNotEmpty;
+
+  /// No description provided for @collectionCannotNestGroup.
+  ///
+  /// In ko, this message translates to:
+  /// **'그룹폴더는 다른 그룹폴더 안으로 이동할 수 없습니다.'**
+  String get collectionCannotNestGroup;
+
+  /// No description provided for @collectionLoginRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인이 필요합니다. 게스트 계정으로는 폴더나 굿즈를 추가할 수 없습니다.'**
+  String get collectionLoginRequired;
+
+  /// No description provided for @collectionEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈가 없습니다.'**
+  String get collectionEmpty;
+
+  /// No description provided for @collectionGroupEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 굿즈가 없어요. 오른쪽 아래 + 버튼으로 추가해 주세요.'**
+  String get collectionGroupEmpty;
+
+  /// No description provided for @collectionExportEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'내보낼 굿즈가 없습니다.'**
+  String get collectionExportEmpty;
+
+  /// No description provided for @collectionMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'더보기'**
+  String get collectionMore;
+
+  /// No description provided for @collectionEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'수정'**
+  String get collectionEdit;
+
+  /// No description provided for @collectionGroupGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 그룹의 굿즈'**
+  String get collectionGroupGoods;
+
+  /// No description provided for @collectionListView.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록형 보기'**
+  String get collectionListView;
+
+  /// No description provided for @collectionGridView.
+  ///
+  /// In ko, this message translates to:
+  /// **'격자형 보기'**
+  String get collectionGridView;
+
+  /// No description provided for @collectionNoDetails.
+  ///
+  /// In ko, this message translates to:
+  /// **'상세 정보 없음'**
+  String get collectionNoDetails;
+
+  /// No description provided for @badgeCollectionTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'배지 컬렉션'**
+  String get badgeCollectionTitle;
+
+  /// No description provided for @badgeEquippedTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착 배지'**
+  String get badgeEquippedTitle;
+
+  /// No description provided for @badgeEquippedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착 {count}/{total}'**
+  String badgeEquippedCount(int count, int total);
+
+  /// No description provided for @badgeEarnedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}/{total} 획득'**
+  String badgeEarnedCount(int count, int total);
+
+  /// No description provided for @badgeCollectionCategory.
+  ///
+  /// In ko, this message translates to:
+  /// **'수집 개수 배지'**
+  String get badgeCollectionCategory;
+
+  /// No description provided for @badgeSpendingCategory.
+  ///
+  /// In ko, this message translates to:
+  /// **'누적 금액 배지'**
+  String get badgeSpendingCategory;
+
+  /// No description provided for @badgeOrganizingCategory.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리 활동 배지'**
+  String get badgeOrganizingCategory;
+
+  /// No description provided for @badgeEquipLimit.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착 배지는 최대 {count}개까지 사용할 수 있습니다.'**
+  String badgeEquipLimit(int count);
+
+  /// No description provided for @badgeEquippedStatus.
+  ///
+  /// In ko, this message translates to:
+  /// **'장착 중'**
+  String get badgeEquippedStatus;
+
+  /// No description provided for @badgeTapToEquip.
+  ///
+  /// In ko, this message translates to:
+  /// **'탭해서 장착'**
+  String get badgeTapToEquip;
+
+  /// No description provided for @badgeLocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 잠겨 있어요'**
+  String get badgeLocked;
+
+  /// No description provided for @badgeBackgroundLocked.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 배경은 잠겨있어서 가장 높은 해금 배경으로 표시돼요.'**
+  String get badgeBackgroundLocked;
+
+  /// No description provided for @badgeRegisterGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 {count}개 이상 등록'**
+  String badgeRegisterGoods(int count);
+
+  /// No description provided for @badgeSpendAmount.
+  ///
+  /// In ko, this message translates to:
+  /// **'누적 실구매가 {amount} 이상'**
+  String badgeSpendAmount(String amount);
+
+  /// No description provided for @settingsGoogleUnlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정 연동 해제'**
+  String get settingsGoogleUnlink;
+
+  /// No description provided for @settingsUnlinkAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'해제'**
+  String get settingsUnlinkAction;
+
+  /// No description provided for @settingsGoogleLinked.
+  ///
+  /// In ko, this message translates to:
+  /// **'연동됨'**
+  String get settingsGoogleLinked;
+
+  /// No description provided for @settingsGoogleLinking.
+  ///
+  /// In ko, this message translates to:
+  /// **'연동 중...'**
+  String get settingsGoogleLinking;
+
+  /// No description provided for @settingsGoogleLinkAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정 연동하기'**
+  String get settingsGoogleLinkAction;
+
+  /// No description provided for @settingsGoogleSuccess.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정을 연동했어요.'**
+  String get settingsGoogleSuccess;
+
+  /// No description provided for @settingsGoogleUnlinked.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정 연동을 해제했어요.'**
+  String get settingsGoogleUnlinked;
+
+  /// No description provided for @settingsGoogleUnlinkHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'연동을 해제하면 구글 로그인으로는 이 계정에 자동 접속할 수 없게 돼요. 일반 닉네임 계정은 계속 사용할 수 있어요.'**
+  String get settingsGoogleUnlinkHint;
+
+  /// No description provided for @settingsGoogleLinkedHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'일반 로그인과 구글 로그인 모두 같은 계정으로 연결됩니다. 닉네임과 게시판 기록도 함께 유지돼요.'**
+  String get settingsGoogleLinkedHint;
+
+  /// No description provided for @settingsGoogleLinkSetup.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정을 연동하면 일반 로그인과 구글 로그인 모두 같은 계정으로 이어져서, 다른 기기에서도 같은 데이터를 이어서 사용할 수 있어요.'**
+  String get settingsGoogleLinkSetup;
+
+  /// No description provided for @settingsGoogleLinkError.
+  ///
+  /// In ko, this message translates to:
+  /// **'구글 계정 연동에 실패했어요.'**
+  String get settingsGoogleLinkError;
+
+  /// No description provided for @settingsGoogleLinkCancelled.
+  ///
+  /// In ko, this message translates to:
+  /// **'연동을 취소했어요.'**
+  String get settingsGoogleLinkCancelled;
+
+  /// No description provided for @settingsGoogleLinkTaken.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 구글 계정은 이미 다른 계정에 연동되어 있어요.'**
+  String get settingsGoogleLinkTaken;
+
+  /// No description provided for @settingsGoogleLinkLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'일반 계정 로그인 상태에서만 연동할 수 있어요.'**
+  String get settingsGoogleLinkLogin;
+
+  /// No description provided for @settingsGoogleLinkMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'계정 정보를 찾을 수 없어요. 다시 로그인해 주세요.'**
+  String get settingsGoogleLinkMissing;
+
+  /// No description provided for @goodsUnopened.
+  ///
+  /// In ko, this message translates to:
+  /// **'미개봉'**
+  String get goodsUnopened;
+
+  /// No description provided for @goodsOpened.
+  ///
+  /// In ko, this message translates to:
+  /// **'개봉'**
+  String get goodsOpened;
+
+  /// No description provided for @goodsUsed.
+  ///
+  /// In ko, this message translates to:
+  /// **'중고'**
+  String get goodsUsed;
+
+  /// No description provided for @goodsPreorder.
+  ///
+  /// In ko, this message translates to:
+  /// **'예약'**
+  String get goodsPreorder;
+
+  /// No description provided for @badgeTitleCount01.
+  ///
+  /// In ko, this message translates to:
+  /// **'갓 태어난 덕후'**
+  String get badgeTitleCount01;
+
+  /// No description provided for @badgeTitleCount02.
+  ///
+  /// In ko, this message translates to:
+  /// **'한 손이 부족해'**
+  String get badgeTitleCount02;
+
+  /// No description provided for @badgeTitleCount03.
+  ///
+  /// In ko, this message translates to:
+  /// **'두 손도 부족해'**
+  String get badgeTitleCount03;
+
+  /// No description provided for @badgeTitleCount04.
+  ///
+  /// In ko, this message translates to:
+  /// **'책상 점령군'**
+  String get badgeTitleCount04;
+
+  /// No description provided for @badgeTitleCount05.
+  ///
+  /// In ko, this message translates to:
+  /// **'장식장 입주민'**
+  String get badgeTitleCount05;
+
+  /// No description provided for @badgeTitleCount06.
+  ///
+  /// In ko, this message translates to:
+  /// **'방 안의 창고'**
+  String get badgeTitleCount06;
+
+  /// No description provided for @badgeTitleCount07.
+  ///
+  /// In ko, this message translates to:
+  /// **'전시회 개최자'**
+  String get badgeTitleCount07;
+
+  /// No description provided for @badgeTitleCount08.
+  ///
+  /// In ko, this message translates to:
+  /// **'박물관 관장님'**
+  String get badgeTitleCount08;
+
+  /// No description provided for @badgeTitleCount09.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈의 신'**
+  String get badgeTitleCount09;
+
+  /// No description provided for @badgeTitleSpend01.
+  ///
+  /// In ko, this message translates to:
+  /// **'지갑 오픈'**
+  String get badgeTitleSpend01;
+
+  /// No description provided for @badgeTitleSpend02.
+  ///
+  /// In ko, this message translates to:
+  /// **'소소한 플렉스'**
+  String get badgeTitleSpend02;
+
+  /// No description provided for @badgeTitleSpend03.
+  ///
+  /// In ko, this message translates to:
+  /// **'비상금 브레이커'**
+  String get badgeTitleSpend03;
+
+  /// No description provided for @badgeTitleSpend04.
+  ///
+  /// In ko, this message translates to:
+  /// **'지갑 브레이커'**
+  String get badgeTitleSpend04;
+
+  /// No description provided for @badgeTitleSpend05.
+  ///
+  /// In ko, this message translates to:
+  /// **'명예 VIP'**
+  String get badgeTitleSpend05;
+
+  /// No description provided for @badgeTitleSpend06.
+  ///
+  /// In ko, this message translates to:
+  /// **'월급 도둑'**
+  String get badgeTitleSpend06;
+
+  /// No description provided for @badgeTitleSpend07.
+  ///
+  /// In ko, this message translates to:
+  /// **'통장 무소유'**
+  String get badgeTitleSpend07;
+
+  /// No description provided for @badgeTitleSpend08.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 대주주'**
+  String get badgeTitleSpend08;
+
+  /// No description provided for @badgeTitleSpend09.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 집 마련 포기자'**
+  String get badgeTitleSpend09;
+
+  /// No description provided for @badgeTitleOrg01.
+  ///
+  /// In ko, this message translates to:
+  /// **'첫 기록의 시작'**
+  String get badgeTitleOrg01;
+
+  /// No description provided for @badgeDescriptionOrg01.
+  ///
+  /// In ko, this message translates to:
+  /// **'상세 정보가 입력된 굿즈 1개 이상'**
+  String get badgeDescriptionOrg01;
+
+  /// No description provided for @badgeTitleOrg02.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 정리 입문'**
+  String get badgeTitleOrg02;
+
+  /// No description provided for @badgeDescriptionOrg02.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용자 폴더 1개 이상 생성'**
+  String get badgeDescriptionOrg02;
+
+  /// No description provided for @badgeTitleOrg03.
+  ///
+  /// In ko, this message translates to:
+  /// **'카테고리 분류가'**
+  String get badgeTitleOrg03;
+
+  /// No description provided for @badgeDescriptionOrg03.
+  ///
+  /// In ko, this message translates to:
+  /// **'카테고리가 입력된 굿즈 10개 이상'**
+  String get badgeDescriptionOrg03;
+
+  /// No description provided for @badgeTitleOrg04.
+  ///
+  /// In ko, this message translates to:
+  /// **'정보 분석가'**
+  String get badgeTitleOrg04;
+
+  /// No description provided for @badgeDescriptionOrg04.
+  ///
+  /// In ko, this message translates to:
+  /// **'공식 가격이 입력된 굿즈 10개 이상'**
+  String get badgeDescriptionOrg04;
+
+  /// No description provided for @badgeTitleOrg05.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본기 완성'**
+  String get badgeTitleOrg05;
+
+  /// No description provided for @badgeDescriptionOrg05.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 정보가 완성된 굿즈 20개 이상'**
+  String get badgeDescriptionOrg05;
+
+  /// No description provided for @badgeTitleOrg06.
+  ///
+  /// In ko, this message translates to:
+  /// **'수량 보유 전문가'**
+  String get badgeTitleOrg06;
+
+  /// No description provided for @badgeDescriptionOrg06.
+  ///
+  /// In ko, this message translates to:
+  /// **'수량 3개 이상인 굿즈 1개 이상'**
+  String get badgeDescriptionOrg06;
+
+  /// No description provided for @badgeTitleOrg07.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리 백과사전'**
+  String get badgeTitleOrg07;
+
+  /// No description provided for @badgeDescriptionOrg07.
+  ///
+  /// In ko, this message translates to:
+  /// **'관리 중인 폴더 5개 이상'**
+  String get badgeDescriptionOrg07;
+
+  /// No description provided for @badgeTitleOrg08.
+  ///
+  /// In ko, this message translates to:
+  /// **'미개봉 보존가'**
+  String get badgeTitleOrg08;
+
+  /// No description provided for @badgeDescriptionOrg08.
+  ///
+  /// In ko, this message translates to:
+  /// **'미개봉 굿즈 10개 이상'**
+  String get badgeDescriptionOrg08;
+
+  /// No description provided for @badgeTitleOrg09.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리의 마스터'**
+  String get badgeTitleOrg09;
+
+  /// No description provided for @badgeDescriptionOrg09.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리 활동 배지 5개 이상 획득'**
+  String get badgeDescriptionOrg09;
+
   /// No description provided for @officialXAccounts.
   ///
   /// In ko, this message translates to:
@@ -116,41 +1394,29 @@ abstract class AppLocalizations {
   /// **'공식 X 게시물'**
   String get officialXPost;
 
-  /// No description provided for @officialXOpenOriginal.
+  /// No description provided for @officialXSource.
   ///
   /// In ko, this message translates to:
-  /// **'X에서 원문 보기'**
-  String get officialXOpenOriginal;
+  /// **'출처: {account}'**
+  String officialXSource(String account);
 
-  /// No description provided for @officialXPrivacy.
+  /// No description provided for @officialXLoading.
   ///
   /// In ko, this message translates to:
-  /// **'게시물과 사진을 불러오면 X가 방문 및 기기 정보를 수집할 수 있어요. 번역에는 공개 글의 본문을 번역 서비스에 전달해요.'**
-  String get officialXPrivacy;
+  /// **'게시물을 불러오는 중…'**
+  String get officialXLoading;
 
-  /// No description provided for @officialXPrivacyLink.
+  /// No description provided for @officialXUnavailable.
   ///
   /// In ko, this message translates to:
-  /// **'X 개인정보 안내 및 설정'**
-  String get officialXPrivacyLink;
-
-  /// No description provided for @officialXLoad.
-  ///
-  /// In ko, this message translates to:
-  /// **'X 원문과 사진 불러오기'**
-  String get officialXLoad;
+  /// **'이 X 게시물을 불러올 수 없어요.'**
+  String get officialXUnavailable;
 
   /// No description provided for @officialXTranslation.
   ///
   /// In ko, this message translates to:
   /// **'자동 번역'**
   String get officialXTranslation;
-
-  /// No description provided for @officialXTranslationUnavailable.
-  ///
-  /// In ko, this message translates to:
-  /// **'번역을 불러오지 못했어요. 아래에서 원문을 확인할 수 있어요.'**
-  String get officialXTranslationUnavailable;
 
   /// No description provided for @badgeEmptySlot.
   ///
@@ -2024,17 +3290,17 @@ abstract class AppLocalizations {
   /// **'총 수집 굿즈 수'**
   String get homeCollected;
 
-  /// No description provided for @homeRecordCount.
+  /// No description provided for @homeFolderCount.
   ///
   /// In ko, this message translates to:
-  /// **'총 기록 수'**
-  String get homeRecordCount;
+  /// **'총 폴더 수'**
+  String get homeFolderCount;
 
-  /// No description provided for @homeFavoriteGenre.
+  /// No description provided for @homeBadgeCount.
   ///
   /// In ko, this message translates to:
-  /// **'최애 장르'**
-  String get homeFavoriteGenre;
+  /// **'총 배지 수'**
+  String get homeBadgeCount;
 
   /// No description provided for @homeCollectorTitle.
   ///
@@ -2156,12 +3422,6 @@ abstract class AppLocalizations {
   /// **'보유 중'**
   String get homeCosmeticOwned;
 
-  /// No description provided for @homeUnlockConfirm.
-  ///
-  /// In ko, this message translates to:
-  /// **'포인트를 사용해 해금할까요?'**
-  String get homeUnlockConfirm;
-
   /// No description provided for @homeShareProfile.
   ///
   /// In ko, this message translates to:
@@ -2179,12 +3439,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'프로필 카드 이미지를 만들거나 공유할 수 없어요.'**
   String get homeShareError;
-
-  /// No description provided for @homeAutoGenre.
-  ///
-  /// In ko, this message translates to:
-  /// **'자동 선택'**
-  String get homeAutoGenre;
 
   /// No description provided for @homeCatalog.
   ///
@@ -2219,7 +3473,7 @@ abstract class AppLocalizations {
   /// No description provided for @informationSearchHint.
   ///
   /// In ko, this message translates to:
-  /// **'해시태그 또는 게시글 검색'**
+  /// **'게시글 검색'**
   String get informationSearchHint;
 
   /// No description provided for @informationSort.
@@ -2353,6 +3607,198 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 화면의 저장되지 않은 변경을 버리고 서버의 기록을 불러올까요?'**
   String get cloudReloadWarning;
+
+  /// No description provided for @catalogCollectionDestination.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 굿즈함'**
+  String get catalogCollectionDestination;
+
+  /// No description provided for @catalogAddToChosenFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'선택한 폴더에 추가'**
+  String get catalogAddToChosenFolder;
+
+  /// No description provided for @catalogDestinationBatchAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'{label} ({count}개)'**
+  String catalogDestinationBatchAction(String label, int count);
+
+  /// No description provided for @catalogOriginalName.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 (자동 번역)'**
+  String get catalogOriginalName;
+
+  /// No description provided for @catalogReferenceImage.
+  ///
+  /// In ko, this message translates to:
+  /// **'공통 참고 이미지'**
+  String get catalogReferenceImage;
+
+  /// No description provided for @catalogProductPhotoPending.
+  ///
+  /// In ko, this message translates to:
+  /// **'개별 상품 사진 확인 중'**
+  String get catalogProductPhotoPending;
+
+  /// No description provided for @folderIconStorage.
+  ///
+  /// In ko, this message translates to:
+  /// **'보관'**
+  String get folderIconStorage;
+
+  /// No description provided for @folderIconGoods.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈'**
+  String get folderIconGoods;
+
+  /// No description provided for @folderIconMood.
+  ///
+  /// In ko, this message translates to:
+  /// **'분위기'**
+  String get folderIconMood;
+
+  /// No description provided for @folderIconAlbum.
+  ///
+  /// In ko, this message translates to:
+  /// **'사진첩'**
+  String get folderIconAlbum;
+
+  /// No description provided for @folderIconStatus.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태'**
+  String get folderIconStatus;
+
+  /// No description provided for @folderIconSchedule.
+  ///
+  /// In ko, this message translates to:
+  /// **'일정'**
+  String get folderIconSchedule;
+
+  /// No description provided for @folderIconPlaces.
+  ///
+  /// In ko, this message translates to:
+  /// **'장소'**
+  String get folderIconPlaces;
+
+  /// No description provided for @folderIconInterests.
+  ///
+  /// In ko, this message translates to:
+  /// **'취향'**
+  String get folderIconInterests;
+
+  /// No description provided for @folderIconCharacters.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐릭터'**
+  String get folderIconCharacters;
+
+  /// No description provided for @folderColorRose.
+  ///
+  /// In ko, this message translates to:
+  /// **'로즈 / 레드 / 핑크'**
+  String get folderColorRose;
+
+  /// No description provided for @folderColorPeach.
+  ///
+  /// In ko, this message translates to:
+  /// **'피치 / 오렌지 / 옐로우'**
+  String get folderColorPeach;
+
+  /// No description provided for @folderColorSand.
+  ///
+  /// In ko, this message translates to:
+  /// **'샌드 / 웜 뉴트럴'**
+  String get folderColorSand;
+
+  /// No description provided for @folderColorOlive.
+  ///
+  /// In ko, this message translates to:
+  /// **'올리브 / 그린'**
+  String get folderColorOlive;
+
+  /// No description provided for @folderColorMint.
+  ///
+  /// In ko, this message translates to:
+  /// **'민트 / 틸 / 시안'**
+  String get folderColorMint;
+
+  /// No description provided for @folderColorSky.
+  ///
+  /// In ko, this message translates to:
+  /// **'스카이 / 블루'**
+  String get folderColorSky;
+
+  /// No description provided for @folderColorIndigo.
+  ///
+  /// In ko, this message translates to:
+  /// **'인디고 / 바이올렛 / 퍼플'**
+  String get folderColorIndigo;
+
+  /// No description provided for @folderColorNeutral.
+  ///
+  /// In ko, this message translates to:
+  /// **'뉴트럴'**
+  String get folderColorNeutral;
+
+  /// No description provided for @catalogPickerTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 DB 검색'**
+  String get catalogPickerTitle;
+
+  /// No description provided for @catalogNameInput.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 이름 *'**
+  String get catalogNameInput;
+
+  /// No description provided for @catalogNameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 입력하거나 돋보기를 눌러 공개 DB에서 찾아보세요'**
+  String get catalogNameHint;
+
+  /// No description provided for @catalogNameRequired.
+  ///
+  /// In ko, this message translates to:
+  /// **'굿즈 이름은 필수입니다.'**
+  String get catalogNameRequired;
+
+  /// No description provided for @catalogPickerSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름, 캐릭터, 작품, 판매처로 검색'**
+  String get catalogPickerSearch;
+
+  /// No description provided for @catalogPickerPrompt.
+  ///
+  /// In ko, this message translates to:
+  /// **'갖고 있는 굿즈 이름이나 캐릭터를 검색해 보세요.'**
+  String get catalogPickerPrompt;
+
+  /// No description provided for @catalogPickerEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색 결과가 없어요. 직접 입력으로 추가할 수 있어요.'**
+  String get catalogPickerEmpty;
+
+  /// No description provided for @catalogPickerCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색 결과 {count}개'**
+  String catalogPickerCount(int count);
+
+  /// No description provided for @catalogPickerOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'이미 {count}개 보유 중'**
+  String catalogPickerOwned(int count);
 }
 
 class _AppLocalizationsDelegate

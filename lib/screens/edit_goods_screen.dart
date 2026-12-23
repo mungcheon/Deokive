@@ -53,6 +53,8 @@ class _EditGoodsScreenState extends State<EditGoodsScreen> {
   late DateTime? plannedShippingDate;
   late List<Uint8List> selectedImages;
   late String? catalogImageUrl;
+  String? _initialDisplayName;
+  Map<String, String>? _pickedCatalogNames;
   bool showDetail = false;
 
   bool get isPreorder => itemCondition == ItemCondition.preorder;
@@ -90,6 +92,18 @@ class _EditGoodsScreenState extends State<EditGoodsScreen> {
     plannedShippingDate = item.plannedShippingDate;
     selectedImages = List<Uint8List>.from(item.imageBytesList);
     catalogImageUrl = item.imageUrl;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialDisplayName != null) return;
+    final name = context.read<AppState>().localizedGoodsName(
+          widget.item,
+          Localizations.localeOf(context).toLanguageTag(),
+        );
+    _initialDisplayName = name;
+    nameController.text = name;
   }
 
   int? get officialPrice =>
@@ -276,8 +290,15 @@ class _EditGoodsScreenState extends State<EditGoodsScreen> {
       return;
     }
     final appState = context.read<AppState>();
+    final name = nameController.text.trim();
+    final pickedNames = _pickedCatalogNames;
     final updated = widget.item.copyWith(
-      name: nameController.text.trim(),
+      name: pickedNames == null && name == _initialDisplayName
+          ? widget.item.name
+          : name,
+      catalogNames: pickedNames == null || pickedNames.containsValue(name)
+          ? pickedNames
+          : const {},
       category: categoryController.text.trim(),
       kind: kindController.text.trim().isEmpty
           ? null
@@ -386,7 +407,10 @@ class _EditGoodsScreenState extends State<EditGoodsScreen> {
               GoodsNameSearchField(
                 controller: nameController,
                 catalog: curatedCatalog,
-                onCatalogSelected: _applyCatalogEntry,
+                onCatalogSelected: (entry) {
+                  _pickedCatalogNames = entry.namesByLocale;
+                  _applyCatalogEntry(entry);
+                },
               ),
               const SizedBox(height: 16),
               FreeTextAutocomplete(

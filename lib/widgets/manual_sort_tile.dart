@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
+
 /// Allows a long press to move a card within its own collection.
 class ManualSortTile extends StatefulWidget {
   final String scope;
@@ -120,7 +122,7 @@ class ManualSortHint extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
               child: Text(
-            '항목을 길게 눌러 원하는 위치로 이동하세요.',
+            context.l10n.collectionManualHint,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           )),

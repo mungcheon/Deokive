@@ -30,10 +30,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.4'
-      - name: Refresh official X references
-        if: vars.DEOKIVE_X_AUTO_SYNC == 'true'
+      - name: Refresh official X feed
         env:
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_BEARER_TOKEN: ${{ vars.DEOKIVE_X_AUTO_SYNC == 'true' && secrets.X_BEARER_TOKEN || '' }}
         run: python3 tools/refresh_official_x_feed.py --previous-url https://deokive.kro.kr/assets/assets/official_x_feed.json
       - run: flutter pub get --enforce-lockfile
       - name: Build with browser-public configuration

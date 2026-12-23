@@ -15,6 +15,187 @@ CATALOG = ROOT / 'data/catalog_public.json'
 PRIVATE = ROOT / '_local'
 LANGS = ('name_ko', 'name_en', 'name_zh')
 
+# Repair Korean fragments carried through the earlier catalog translations.
+_HANGUL_FRAGMENT = re.compile(r'[\uac00-\ud7a3]+(?:[ \t]+[\uac00-\ud7a3]+)*')
+_FRAGMENT_EN = {"껌":"Gum","뿡":"Poot","츤":"Tsundere","꺄":"Aah","하하":"Haha","챨챨챨":"Charu Charu Charu"}
+_FRAGMENT_ZH = dict(line.split('|') for line in '''
+껌|口香糖
+후시미점 한정 후시미 이나리|伏见店限定 伏见稻荷
+딱정벌레|甲虫
+후시구로 메구미|伏黑惠
+내추럴|原色
+루프 달린 워시 타올|带挂环方巾
+트레이딩 반짝반짝 마지컬 미러 참|随机闪亮魔法镜挂件
+턱받이|围兜
+푹신 입체 쁘띠 볼체인|软绵绵立体迷你珠链挂件
+부풀어 입체 페어 키홀더|蓬松立体双款钥匙扣
+어처 초코 참|微缩巧克力挂件
+초코 스낵|巧克力零食
+트레딩 스테인드 글라스 스타일 미러|随机彩绘玻璃风镜子
+트레딩 스테인드 글라스 스타일 투명 북마커|随机彩绘玻璃风透明书签
+후시미점 한정 트레이딩|伏见店限定随机款
+우사기|乌萨奇
+후시미점 한정 이나리 다루마|伏见店限定稻荷达摩
+넥 커버|护颈套
+똑딱핀|啪嗒发夹
+주스업|Juice Up
+펜슬 네일 케어 오일|笔式指甲护理油
+호박|南瓜
+스마히에|SumaHie
+붙였다 떼는 스마트폰 냉각 시트|可反复粘贴的手机降温贴
+부풀어 오르는 어플리케|立体贴布绣
+진주 헤어 악세사리|珍珠发饰
+요술지팡이|魔法棒
+푹신푹신|软绵绵
+반점 숄더 스트랩|中华饭店肩带
+두더지고로케 특대 사컷토|鼹鼠可乐饼 超大酥脆款
+포동포동 손바닥|胖嘟嘟掌心款
+종|款
+폰탭 달린 비즈 스트랩|带手机夹片的串珠挂绳
+숙취|宿醉
+초벌구이 코스터|素烧陶瓷杯垫
+포동포동 다이컷 점착|胖嘟嘟异形便签
+뿡 말랑말랑 베개|噗呲软绵绵靠枕
+속싸개|包巾
+짜임 무늬|编织花纹
+접이식 양산|折叠遮阳伞
+퀼팅|绗缝
+컨버스 모바일 숄더백|Converse 手机斜挎包
+뿡|噗呲
+뿡 페이스 타올|噗呲面巾
+푹신푹신 와펜 배 모양|软绵绵船形布贴
+두근두근 유원지 스마트폰 케이스|心跳游乐园手机壳
+두근두근 유원지 스마트폰 링|心跳游乐园手机指环
+도자기 스택 머그|可叠放陶瓷马克杯
+달린 립 크림|带挂件的润唇膏
+모구모구 와소|Mogumogu 和装
+밀림|丛林
+해질녘|日暮
+넥 스트랩|挂脖绳
+살균 물티슈|除菌湿巾
+매입|嵌入式
+호화판|豪华版
+포동포동 크고 쫀득한|大号胖嘟嘟软糯款
+상|赏
+토벌봉 스타일 포크|讨伐棒造型叉
+컴팩트 양면 개폐 필통|便携双面开合笔盒
+접이식 우산 자외선 차단|防紫外线折叠伞
+펜|笔
+속건 페이스 타올|速干面巾
+렌게|汤匙
+반점 자가드 페트병 홀더|中华饭店提花瓶套
+이어커프|耳骨夹
+훔볼트펭귄|洪堡企鹅
+요정 무늬|小精灵图案
+격자 비닐|格纹塑料
+접이식 우산 캐릭터|角色款折叠伞
+꼬치튀김|炸串
+토벌창 펜|讨伐长枪造型笔
+후|呼
+모구모구 와소 끈|Mogumogu 和装束绳
+모구모구 와소 젓가락|Mogumogu 和装筷子
+모구모구 와소 스마트폰|Mogumogu 和装手机款
+지우개|橡皮擦
+나가노 곰 다정하게 지켜보다|长野熊温柔守望
+의기양양|得意洋洋
+츤|傲娇
+포무포무 푸린|布丁狗
+푹신한 꼬리|毛绒尾巴
+용산샵 한정 아크릴|龙山店限定亚克力周边
+기유|义勇
+강백호|樱木花道
+치비구루미 후시구로 메구미|Chibigurumi 伏黑惠
+치비구루미 페른|Chibigurumi 菲伦
+넨도로이드 플러스|黏土人 Plus
+원화전 한정 에후다|原画展限定画札
+포동포동|胖嘟嘟
+이불 커버|被套
+꾸물꾸물|慢吞吞
+액막이 부적|驱厄护身符
+넥 쿨러 글썽글썽 모두 옐로|降温颈圈 泪眼汪汪全员款（黄色）
+넥 쿨러 덜덜덜 트리오 블루|降温颈圈 发抖三人组（蓝色）
+문질문질|蹭来蹭去
+시원한 후드 달린 담요|凉感连帽毯
+삐쓰나 토끼|比耶乌萨奇
+거치형|立式
+수박|西瓜
+개|狗
+구운 초고등어|炙烤醋腌鲭鱼
+토벌봉 토끼|持讨伐棒的乌萨奇
+가위바위보 의태형|剪刀石头布拟态型
+연두|浅绿色
+투구벌레|独角仙
+삐에|呜咽
+간장 칩찹|酱油味 Chip Chop
+가마구치 런치 백|口金午餐包
+훗|呵
+세이가이하 문양|青海波图案
+속싸개 트리오|三人组包巾
+스테이셔너리 곰돌이 포쉐트|Stationery 小熊斜挎包
+밀폐용기|密封容器
+세로형 복주머니|竖款福袋
+비탓토 원푸시|Bitatto 一键开启湿巾盖
+속닥속닥 갑옷 씨|窃窃私语的盔甲先生
+원형|圆形
+단 도시락|层便当盒
+토벌창 블루|讨伐长枪（蓝色）
+오징어포|鱿鱼干
+턱받이 겸용 축의금 봉투|可作围兜的礼金袋
+챨챨챨|恰恰恰
+연|风筝
+숄더스트랩 달린 멀티 포켓|带肩带多功能收纳袋
+국물 튐 방지 오렌지|防汤汁飞溅（橙色）
+포근한 라이프|温馨生活
+우당탕|哐当
+따끈한 찐빵|热乎乎的蒸包
+쫀득|软糯
+딸기 하시|草莓筷
+털갈이한|换毛款
+반점 볶음밥 접시|中华饭店炒饭盘
+숙취 회피 부적|防宿醉护身符
+반죽 늘리는|拉伸面团款
+페이스 끈 주머니|脸型束口袋
+사봉|Savon
+풀 뽑기|拔草
+진흙놀이|玩泥巴
+풀풀|颤悠悠
+청운|青云
+수고하셨습니다|辛苦了
+두근두근 유원지 박스 롤|心跳游乐园盒装卷
+보온|保温
+보냉 수통|保冷水壶
+라면 덮밥|拉面饭碗
+캔 미러 피|圆形随身镜 哔
+하고 부는|吹哨的
+패브릭 포스터|布艺海报
+뺨|脸颊
+붙였다 떼는 웻티슈 뚜껑 항균|可反复粘贴的抗菌湿巾盖
+반점 아크릴 조립식 펜 홀더|中华饭店拼装亚克力笔架
+모구모구 혼포 굿즈|Mogumogu 本铺周边
+은혼 부쿠부 굿즈|银魂 × 大川ぶくぶ周边
+'''.strip().splitlines())
+
+
+def repair_hangul_fragments(row, traditional):
+    changed = False
+    for field, translations in (('name_en', _FRAGMENT_EN), ('name_zh', _FRAGMENT_ZH),
+                                ('name_zh_hant', _FRAGMENT_ZH)):
+        previous = row.get(field) or ''
+        if not _HANGUL_FRAGMENT.search(previous):
+            continue
+
+        def replace(match):
+            value = translations.get(match.group(), match.group())
+            return traditional.convert(value) if field == 'name_zh_hant' else value
+
+        repaired = _HANGUL_FRAGMENT.sub(replace, previous)
+        if repaired == previous:
+            continue
+        row[field] = repaired
+        add_alias(row, previous)
+        changed = True
+    return changed
+
 
 def triples(source):
     return {line.split('|')[0].strip(): tuple(part.strip() for part in line.split('|')[1:])
@@ -391,6 +572,7 @@ def main():
         row['name_zh'] = simplified.convert(row['name_zh'])
         fix_repeated_names(row, original)
         row['name_zh_hant'] = traditional.convert(row['name_zh'])
+        repair_hangul_fragments(row, traditional)
         if not row.get('machine_translated_names'):
             row.pop('machine_translated_names', None)
     refine_primary_images(rows)

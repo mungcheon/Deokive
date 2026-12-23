@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/badge_definitions.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/badge_labels.dart';
 import '../models/badge_item.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
@@ -63,8 +64,9 @@ Future<void> showOwnedBadgePicker(
                                           .colorScheme
                                           .onSurface),
                                 ),
-                                title: Text(badge.title),
-                                subtitle: Text(badge.description),
+                                title: Text(badge.titleFor(context.l10n)),
+                                subtitle:
+                                    Text(badge.descriptionFor(context.l10n)),
                                 trailing: const Icon(Icons.add_circle_outline),
                                 onTap: () {
                                   if (app.equipBadgeInSlot(slot, badge.id))
@@ -105,7 +107,7 @@ class _BadgeScreenState extends State<BadgeScreen> {
         final slots = appState.equippedBadgeSlots;
 
         return Scaffold(
-          appBar: deokiveAppBar(screenTitle: '배지 컬렉션'),
+          appBar: deokiveAppBar(screenTitle: context.l10n.badgeCollectionTitle),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1100),
@@ -119,7 +121,7 @@ class _BadgeScreenState extends State<BadgeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '장착 배지',
+                            context.l10n.badgeEquippedTitle,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                             ),
@@ -152,7 +154,8 @@ class _BadgeScreenState extends State<BadgeScreen> {
                                                           appState,
                                                           index))
                                               : _EquippedBadgeChip(
-                                                  title: badge.title,
+                                                  title: badge
+                                                      .titleFor(context.l10n),
                                                   icon: badge.icon,
                                                   color: badge.color,
                                                   onRemove: () =>
@@ -169,7 +172,9 @@ class _BadgeScreenState extends State<BadgeScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            '장착 ${appState.equippedBadges.length}/${appState.maxBadgeSlots}',
+                            context.l10n.badgeEquippedCount(
+                                appState.equippedBadges.length,
+                                appState.maxBadgeSlots),
                           ),
                         ],
                       ),
@@ -183,10 +188,11 @@ class _BadgeScreenState extends State<BadgeScreen> {
                   ),
                   const SizedBox(height: 16),
                   _BadgeAccordionSection(
-                    title: '수집 개수 배지',
+                    title: context.l10n.badgeCollectionCategory,
                     icon: Icons.inventory_2_outlined,
-                    progressText:
-                        '${progress.unlockedCountFor(collectionCountBadges)}/${collectionCountBadges.length} 획득',
+                    progressText: context.l10n.badgeEarnedCount(
+                        progress.unlockedCountFor(collectionCountBadges),
+                        collectionCountBadges.length),
                     expanded: collectionExpanded,
                     onToggle: () {
                       setState(() {
@@ -197,10 +203,11 @@ class _BadgeScreenState extends State<BadgeScreen> {
                   ),
                   const SizedBox(height: 12),
                   _BadgeAccordionSection(
-                    title: '누적 금액 배지',
+                    title: context.l10n.badgeSpendingCategory,
                     icon: Icons.payments_outlined,
-                    progressText:
-                        '${progress.unlockedCountFor(spendingBadges)}/${spendingBadges.length} 획득',
+                    progressText: context.l10n.badgeEarnedCount(
+                        progress.unlockedCountFor(spendingBadges),
+                        spendingBadges.length),
                     expanded: spendingExpanded,
                     onToggle: () {
                       setState(() {
@@ -211,10 +218,11 @@ class _BadgeScreenState extends State<BadgeScreen> {
                   ),
                   const SizedBox(height: 12),
                   _BadgeAccordionSection(
-                    title: '정리 활동 배지',
+                    title: context.l10n.badgeOrganizingCategory,
                     icon: Icons.edit_note_rounded,
-                    progressText:
-                        '${progress.unlockedCountFor(organizingBadges)}/${organizingBadges.length} 획득',
+                    progressText: context.l10n.badgeEarnedCount(
+                        progress.unlockedCountFor(organizingBadges),
+                        organizingBadges.length),
                     expanded: organizingExpanded,
                     onToggle: () {
                       setState(() {
@@ -327,8 +335,8 @@ class _BadgeGrid extends StatelessWidget {
         final equipped = appState.isBadgeEquipped(badge.id);
 
         return _BadgeCard(
-          title: badge.title,
-          description: badge.description,
+          title: badge.titleFor(context.l10n),
+          description: badge.descriptionFor(context.l10n),
           level: badge.level,
           icon: badge.icon,
           color: badge.color,
@@ -340,7 +348,7 @@ class _BadgeGrid extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          '장착 배지는 최대 ${appState.maxBadgeSlots}개까지 사용할 수 있습니다.',
+                          context.l10n.badgeEquipLimit(appState.maxBadgeSlots),
                         ),
                       ),
                     );
@@ -454,10 +462,10 @@ class _BadgeCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 equipped
-                    ? '장착 중'
+                    ? context.l10n.badgeEquippedStatus
                     : unlocked
-                        ? '탭해서 장착'
-                        : '아직 잠겨 있어요',
+                        ? context.l10n.badgeTapToEquip
+                        : context.l10n.badgeLocked,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -674,7 +682,7 @@ class _ShowcaseBackgroundPickerCard extends StatelessWidget {
             if (selected > maxUnlocked) ...[
               const SizedBox(height: 12),
               Text(
-                '선택한 배경은 잠겨있어서 가장 높은 해금 배경으로 표시돼요.',
+                context.l10n.badgeBackgroundLocked,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   fontSize: 12,

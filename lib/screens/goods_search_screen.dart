@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../models/folder_item.dart';
 import '../models/goods_item.dart';
 import '../state/app_state.dart';
@@ -59,8 +61,10 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
     final filtered = items.where((item) {
       final target = [
         item.name,
+        appState.localizedGoodsName(item, context.l10n.localeName),
         item.seriesName,
         item.category,
+        goodsCategoryLabel(item.category, context.l10n),
         item.companyName ?? '',
         item.barcode ?? '',
         item.memo ?? '',
@@ -75,9 +79,9 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
   String _folderName(AppState appState, GoodsItem item) {
     final folder = appState.folders.where((value) => value.id == item.folderId);
     if (folder.isEmpty) {
-      return '폴더 없음';
+      return context.l10n.collectionNoFolder;
     }
-    return folder.first.name;
+    return folder.first.nameFor(context.l10n);
   }
 
   @override
@@ -87,7 +91,7 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
         final results = _filteredItems(appState);
 
         return Scaffold(
-          appBar: deokiveAppBar(screenTitle: '굿즈 검색'),
+          appBar: deokiveAppBar(screenTitle: context.l10n.collectionSearch),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -100,7 +104,7 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: '굿즈 이름, 시리즈, 바코드 검색',
+                  hintText: context.l10n.collectionSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: query.isEmpty
                       ? null
@@ -117,12 +121,12 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
               ),
               const SizedBox(height: 16),
               if (query.trim().isEmpty)
-                const _SearchGuideCard(
-                  text: '주소 검색하듯 키워드를 입력하면 연관 굿즈를 바로 찾을 수 있어요.',
+                _SearchGuideCard(
+                  text: context.l10n.collectionSearchInstructions,
                 )
               else if (results.isEmpty)
-                const _SearchGuideCard(
-                  text: '연관된 굿즈가 없어요.',
+                _SearchGuideCard(
+                  text: context.l10n.collectionSearchEmpty,
                 )
               else
                 ...results.map(
@@ -147,13 +151,14 @@ class _GoodsSearchScreenState extends State<GoodsSearchScreen> {
                           ),
                         ),
                         title: Text(
-                          item.name,
+                          appState.localizedGoodsName(
+                              item, context.l10n.localeName),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                          '${_folderName(appState, item)} · ${item.seriesName.isEmpty ? item.category : item.seriesName}',
+                          '${_folderName(appState, item)} · ${item.seriesName.isEmpty ? goodsCategoryLabel(item.category, context.l10n) : item.seriesName}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

@@ -8,11 +8,14 @@ import '../data/board_posts.dart';
 import '../data/information_feed.dart';
 import 'free_translation_service.dart';
 
-/// Fetches the public post from X at view time. The HTML is parsed as inert
-/// text and neither the original nor the translation is persisted by the app.
-Future<String?> translateOfficialXPost(BoardPost post, String language) async {
+typedef OfficialXPostText = ({String content, String? language});
+
+/// Reads public text at view time for the translation and embed fallback.
+Future<OfficialXPostText> loadOfficialXPostText(BoardPost post) async {
   final id = post.xPostId;
-  if (id == null || !isXPostId(id)) return null;
+  if (id == null || !isXPostId(id)) {
+    throw const FormatException('Invalid X post ID');
+  }
   final url = Uri.https('publish.x.com', '/oembed', {
     'url': 'https://x.com/i/status/$id',
     'omit_script': 'true',
@@ -31,9 +34,10 @@ Future<String?> translateOfficialXPost(BoardPost post, String language) async {
   }
   final author = Uri.tryParse(data['author_url'] as String);
   if (author == null ||
+      author.scheme != 'https' ||
       !{'x.com', 'twitter.com'}.contains(author.host) ||
-      author.pathSegments.isEmpty ||
-      '@${author.pathSegments.first.toLowerCase()}' !=
+      author.pathSegments.length != 1 ||
+      '@${author.pathSegments.single.toLowerCase()}' !=
           post.author.toLowerCase()) {
     throw const FormatException('Unexpected X author');
   }
@@ -43,8 +47,16 @@ Future<String?> translateOfficialXPost(BoardPost post, String language) async {
   for (final br in body.querySelectorAll('br')) {
     br.replaceWith(Text('\n'));
   }
-  final text = body.text.trim();
-  final source = body.attributes['lang']?.toLowerCase();
+  return (
+    content: body.text.trim(),
+    language: body.attributes['lang']?.toLowerCase()
+  );
+}
+
+Future<String?> translateOfficialXPost(
+    OfficialXPostText post, String language) async {
+  final text = post.content;
+  final source = post.language;
   if (text.isEmpty ||
       source == language.toLowerCase() ||
       source == language.split('_').first && source != 'zh') {

@@ -15,28 +15,12 @@ import '../widgets/deokive_section_tabs.dart';
 import '../widgets/official_x_embed.dart';
 import 'board_post_editor_screen.dart';
 
-String? _topicName(AppLocalizations l, InformationGenre? genre) =>
-    switch (genre) {
-      InformationGenre.chiikawa => l.informationChiikawa,
-      InformationGenre.pokemon => l.informationPokemon,
-      InformationGenre.figures => l.informationFigures,
-      InformationGenre.lottery => l.informationLottery,
-      _ => null,
-    };
-
-List<String> _tagsFor(BoardPost post, AppLocalizations l) =>
-    post.tag != BoardPostTag.info
-        ? const []
-        : readBoardHashtags([
-            ...post.hashtags,
-            if (_topicName(l, informationGenreFor(post)) case final name?) name,
-            for (final match
-                in RegExp(r'(?:^|\s)#([^\s#.,;!?/]+)').allMatches(post.content))
-              match.group(1)!,
-          ]);
-
-String _tagKey(String value) =>
-    value.toLowerCase().replaceAll(RegExp(r'[#_\s-]'), '');
+String _xSourceName(BoardPost post, AppState app) {
+  final handle = post.author.replaceFirst('@', '');
+  return app.officialXAccounts[handle]
+          ?.nameFor(app.appLanguage.translationCode) ??
+      post.author;
+}
 
 class InformationScreen extends StatefulWidget {
   const InformationScreen(
@@ -60,27 +44,9 @@ class _InformationScreenState extends State<InformationScreen> {
     super.dispose();
   }
 
-  void _selectTag(String tag) {
-    setState(() {
-      _category = BoardPostTag.info;
-      _search.text = '#$tag';
-      _search.selection = TextSelection.collapsed(offset: _search.text.length);
-    });
-  }
-
-  bool _matches(BoardPost post, AppLocalizations l, AppState app) {
+  bool _matches(BoardPost post, AppState app) {
     final query = _search.text.trim().toLowerCase();
     if (query.isEmpty) return true;
-    final tags = _tagsFor(post, l);
-    final genre = informationGenreFor(post);
-    final keys = {
-      for (final tag in tags) _tagKey(tag),
-      if (genre != null && genre != InformationGenre.other) _tagKey(genre.name),
-    };
-    if (query.startsWith('#')) {
-      final requested = _tagKey(query);
-      return requested.isEmpty || keys.any((tag) => tag.contains(requested));
-    }
     final translated =
         app.cachedTranslationFor(post.id, app.appLanguage.translationCode);
     final searchable = [
@@ -89,25 +55,19 @@ class _InformationScreenState extends State<InformationScreen> {
       post.content,
       translated?.title ?? '',
       translated?.summary ?? '',
-      ...tags,
-      ...keys,
+      translated?.content ?? '',
+      if (post.xPostId != null) ...[post.author, _xSourceName(post, app)],
     ].join(' ').toLowerCase();
     return query.split(RegExp(r'\s+')).every(searchable.contains);
   }
 
   void _openPost(BoardPost post) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _InformationDetail(
-        post: post,
-        onTag: (tag) {
-          _selectTag(tag);
-          Navigator.of(context).pop();
-        },
-      ),
+      builder: (_) => _InformationDetail(post: post),
     ));
   }
 
-  void _openXAccounts(List<String> accounts) {
+  void _openXAccounts(Iterable<OfficialXAccount> accounts, String language) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -116,11 +76,14 @@ class _InformationScreenState extends State<InformationScreen> {
           children: [
             ListTile(
                 title: Text(AppLocalizations.of(context).officialXAccounts)),
-            for (final handle in accounts)
+            for (final account in accounts)
               ListTile(
-                title: Text('@$handle'),
+                title: Text(account.nameFor(language)),
+                subtitle: account.names.containsKey(language)
+                    ? Text('@${account.handle}')
+                    : null,
                 trailing: const Icon(Icons.open_in_new_rounded),
-                onTap: () => launchUrl(Uri.https('x.com', '/$handle'),
+                onTap: () => launchUrl(Uri.https('x.com', '/${account.handle}'),
                     mode: LaunchMode.externalApplication),
               ),
           ],
@@ -139,7 +102,7 @@ class _InformationScreenState extends State<InformationScreen> {
     final posts = app.informationPosts
         .where((post) => post.tag == _category)
         .where((post) => !_savedOnly || app.isPostBookmarked(post.id))
-        .where((post) => _matches(post, l, app))
+        .where((post) => _matches(post, app))
         .toList()
       ..sort((a, b) {
         final dateOrder =
@@ -241,7 +204,9 @@ class _InformationScreenState extends State<InformationScreen> {
                     IconButton(
                       icon: const Icon(Icons.alternate_email_rounded),
                       tooltip: l.officialXAccounts,
-                      onPressed: () => _openXAccounts(app.officialXAccounts),
+                      onPressed: () => _openXAccounts(
+                          app.officialXAccounts.values,
+                          app.appLanguage.translationCode),
                     ),
                   PopupMenuButton<bool>(
                     tooltip: l.informationSort,
@@ -281,10 +246,12 @@ class _InformationScreenState extends State<InformationScreen> {
                     final post = posts[index];
                     final translation = app.cachedTranslationFor(
                         post.id, app.appLanguage.translationCode);
-                    final summary = post.xPostId == null
-                        ? translation?.summary ?? post.summary
-                        : l.officialXPost;
-                    final tags = _tagsFor(post, l);
+                    final summary = translation?.summary ?? post.summary;
+                    final title = post.xPostId == null
+                        ? translation?.title ?? post.title
+                        : post.title.isEmpty
+                            ? l.officialXPost
+                            : post.title;
                     return Card(
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -337,9 +304,8 @@ class _InformationScreenState extends State<InformationScreen> {
                                       ),
                                       const SizedBox(width: 8),
                                       Expanded(
-                                          child: Text(
-                                              translation?.title ?? post.title,
-                                              maxLines: 1,
+                                          child: Text(title,
+                                              maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                   fontSize: 14.5,
@@ -353,8 +319,6 @@ class _InformationScreenState extends State<InformationScreen> {
                                     Text(summary,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis),
-                                  if (tags.isNotEmpty)
-                                    _PostTags(tags: tags, onTag: _selectTag),
                                 ],
                               )),
                               _Bookmark(post: post),
@@ -383,27 +347,6 @@ class _PostDate extends StatelessWidget {
   Widget build(BuildContext context) => Text(
         MaterialLocalizations.of(context).formatMediumDate(post.date.toLocal()),
         style: Theme.of(context).textTheme.labelMedium,
-      );
-}
-
-class _PostTags extends StatelessWidget {
-  const _PostTags({required this.tags, required this.onTag});
-
-  final List<String> tags;
-  final ValueChanged<String> onTag;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 6,
-        runSpacing: 4,
-        children: [
-          for (final tag in tags)
-            ActionChip(
-              visualDensity: VisualDensity.compact,
-              label: Text('#$tag'),
-              onPressed: () => onTag(tag),
-            ),
-        ],
       );
 }
 
@@ -446,10 +389,9 @@ class _PostPhoto extends StatelessWidget {
 }
 
 class _InformationDetail extends StatelessWidget {
-  const _InformationDetail({required this.post, required this.onTag});
+  const _InformationDetail({required this.post});
 
   final BoardPost post;
-  final ValueChanged<String> onTag;
 
   @override
   Widget build(BuildContext context) {
@@ -462,7 +404,12 @@ class _InformationDetail extends StatelessWidget {
     final translation =
         app.cachedTranslationFor(current.id, app.appLanguage.translationCode);
     final source = Uri.tryParse(current.sourceUrl ?? '');
-    final tags = _tagsFor(current, l);
+    final isXPost = current.xPostId != null;
+    final title = isXPost
+        ? current.title.isEmpty
+            ? l.officialXPost
+            : current.title
+        : translation?.title ?? current.title;
     return Scaffold(
       appBar: deokiveAppBar(
         screenTitle: current.tag == BoardPostTag.notice
@@ -490,23 +437,18 @@ class _InformationDetail extends StatelessWidget {
           children: [
             _PostDate(current),
             const SizedBox(height: 8),
-            Text(translation?.title ?? current.title,
-                style: Theme.of(context).textTheme.headlineSmall),
+            Text(title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 14),
-            if (_PostPhoto.hasImage(current)) ...[
+            if (!isXPost && _PostPhoto.hasImage(current)) ...[
               ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: _PostPhoto(post: current)),
               const SizedBox(height: 16),
             ],
-            if (current.xPostId != null)
+            if (isXPost)
               _OfficialXContent(post: current)
             else
               SelectableText(translation?.content ?? current.content),
-            if (tags.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _PostTags(tags: tags, onTag: onTag),
-            ],
             if (source != null &&
                 source.scheme == 'https' &&
                 source.host.isNotEmpty &&
@@ -517,9 +459,9 @@ class _InformationDetail extends StatelessWidget {
                   onPressed: () =>
                       launchUrl(source, mode: LaunchMode.externalApplication),
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: Text(current.xPostId == null
-                      ? l.informationSource
-                      : l.officialXOpenOriginal),
+                  label: Text(isXPost
+                      ? l.officialXSource(_xSourceName(current, app))
+                      : l.informationSource),
                 ),
               ),
           ],
@@ -539,38 +481,21 @@ class _OfficialXContent extends StatefulWidget {
 }
 
 class _OfficialXContentState extends State<_OfficialXContent> {
+  Future<OfficialXPostText>? _original;
   Future<String?>? _translation;
   String? _translationKey;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final app = context.watch<AppState>();
-    if (!app.officialXContentAllowed) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.officialXPrivacy),
-          TextButton(
-            onPressed: () => launchUrl(
-                Uri.parse(
-                    'https://help.x.com/en/x-for-websites-ads-info-and-privacy'),
-                mode: LaunchMode.externalApplication),
-            child: Text(l.officialXPrivacyLink),
-          ),
-          FilledButton(
-            onPressed: app.allowOfficialXContent,
-            child: Text(l.officialXLoad),
-          ),
-        ],
-      );
-    }
-    final language = app.appLanguage.translationCode;
+    final language = context.watch<AppState>().appLanguage.translationCode;
     final id = widget.post.xPostId!;
     final key = '$id:$language';
     if (_translationKey != key) {
       _translationKey = key;
-      _translation = translateOfficialXPost(widget.post, language);
+      _original ??= loadOfficialXPostText(widget.post);
+      _translation =
+          _original!.then((text) => translateOfficialXPost(text, language));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -579,10 +504,6 @@ class _OfficialXContentState extends State<_OfficialXContent> {
           key: ValueKey(key),
           future: _translation,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done)
-              return const LinearProgressIndicator();
-            if (snapshot.hasError)
-              return Text(l.officialXTranslationUnavailable);
             if (!snapshot.hasData) return const SizedBox.shrink();
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,7 +517,35 @@ class _OfficialXContentState extends State<_OfficialXContent> {
             );
           },
         ),
-        officialXEmbed(id, language, l.officialXPost),
+        officialXEmbed(
+          id,
+          language,
+          l.officialXPost,
+          fallback: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_PostPhoto.hasImage(widget.post)) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: _PostPhoto(post: widget.post),
+                ),
+                const SizedBox(height: 16),
+              ],
+              FutureBuilder<OfficialXPostText>(
+                future: _original,
+                builder: (context, snapshot) {
+                  if (snapshot.data?.content case final String content
+                      when content.isNotEmpty) {
+                    return SelectableText(content);
+                  }
+                  return Text(snapshot.connectionState == ConnectionState.done
+                      ? l.officialXUnavailable
+                      : l.officialXLoading);
+                },
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -3,6 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'app_language.dart';
 import 'generated/app_localizations.dart';
 
+extension LocalizedBuildContext on BuildContext {
+  AppLocalizations get l10n => AppStrings.translations(this);
+}
+
 /// Compat wrapper over the gen_l10n [AppLocalizations] class.
 ///
 /// Existing call sites use `AppStrings.of(language).keyName` without a

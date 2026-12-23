@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -31,11 +30,6 @@ Uri raidGoogleMapUri(RaidMapRegion region, RaidMapPlace? place,
     'zoom': zoom,
   });
 }
-
-const _tileUrl = String.fromEnvironment(
-  'DEOKIVE_MAP_TILE_URL',
-  defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-);
 
 const _icons = {
   RaidMapCategory.popup: Icons.event_outlined,
@@ -107,39 +101,42 @@ class _MapLabels {
 }
 
 class RaidMapScreen extends StatefulWidget {
-  const RaidMapScreen({super.key, this.tileProvider, this.showHeader = true});
+  const RaidMapScreen({super.key, this.showHeader = true});
 
   final bool showHeader;
-
-  final TileProvider? tileProvider;
 
   @override
   State<RaidMapScreen> createState() => _RaidMapScreenState();
 }
 
 class _RaidMapScreenState extends State<RaidMapScreen> {
-  final _mapController = MapController();
   RaidMapRegion _region = RaidMapRegion.korea;
   RaidMapCategory? _category;
-  RaidMapPlace? _googlePlace;
-  bool _preferGoogle = true;
-
-  bool get _hasGoogleMap => kIsWeb && widget.tileProvider == null;
-  bool get _usingGoogleMap => _hasGoogleMap && _preferGoogle;
-
-  @override
-  void dispose() {
-    _mapController.dispose();
-    super.dispose();
-  }
+  RaidMapPlace? _selectedPlace;
 
   void _selectRegion(RaidMapRegion region) {
     if (_region == region) return;
     setState(() {
       _region = region;
-      _googlePlace = null;
+      _selectedPlace = null;
     });
-    if (!_usingGoogleMap) _mapController.move(region.center, region.zoom);
+  }
+
+  Uri _googleMapLink(RaidMapPlace? place) {
+    final point = place?.point ?? _region.center;
+    final coordinates = '${point.latitude},${point.longitude}';
+    if (place != null) {
+      return Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': coordinates,
+      });
+    }
+    return Uri.https('www.google.com', '/maps/@', {
+      'api': '1',
+      'map_action': 'map',
+      'center': coordinates,
+      'zoom': '${_region.zoom.round()}',
+    });
   }
 
   Future<void> _openLink(Uri uri) async {
@@ -167,12 +164,7 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   Future<void> _showPlace(RaidMapPlace place) async {
     final labels = _MapLabels.of(context);
     final dates = _eventDates(place);
-    final point = place.point;
-    final externalMap = Uri.https(
-      'www.google.com',
-      '/maps/search/',
-      {'api': '1', 'query': '${point.latitude},${point.longitude}'},
-    );
+    final externalMap = _googleMapLink(place);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -269,7 +261,7 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                         selectedColor: primary.withValues(alpha: .20),
                         onSelected: (_) => setState(() {
                           _category = category;
-                          _googlePlace = null;
+                          _selectedPlace = null;
                         }),
                       ),
                     ),
@@ -278,42 +270,16 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  const SizedBox(width: 4),
-                  Expanded(
-                      child: Text(
-                    _usingGoogleMap ? 'Google Maps' : 'OpenStreetMap',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium,
-                  )),
-                  TextButton.icon(
-                    onPressed: _hasGoogleMap
-                        ? () => setState(() => _preferGoogle = !_preferGoogle)
-                        : () =>
-                            _openLink(Uri.https('www.google.com', '/maps/@', {
-                              'api': '1',
-                              'map_action': 'map',
-                              'center':
-                                  '${_region.center.latitude},${_region.center.longitude}',
-                              'zoom': '${_region.zoom.round()}',
-                            })),
-                    icon: Icon(
-                        _hasGoogleMap
-                            ? Icons.layers_outlined
-                            : Icons.open_in_new,
-                        size: 18),
-                    label: Text(_hasGoogleMap
-                        ? (_usingGoogleMap ? 'OpenStreetMap' : 'Google Maps')
-                        : labels.openMap),
-                  ),
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () => _openLink(_googleMapLink(_selectedPlace)),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: Text(labels.openMap),
+                ),
               ),
             ),
-            Expanded(
-                flex: 3,
-                child: _usingGoogleMap ? _buildGoogleMap() : _buildMap(places)),
+            if (kIsWeb) Expanded(flex: 3, child: _buildGoogleMap()),
             Expanded(
               flex: 2,
               child: places.isEmpty
@@ -336,11 +302,7 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
                             subtitle: Text(_eventDates(place) ?? place.address),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () {
-                              if (_usingGoogleMap) {
-                                setState(() => _googlePlace = place);
-                              } else {
-                                _mapController.move(place.point, 17);
-                              }
+                              setState(() => _selectedPlace = place);
                               _showPlace(place);
                             },
                           ),
@@ -355,83 +317,11 @@ class _RaidMapScreenState extends State<RaidMapScreen> {
   }
 
   Widget _buildGoogleMap() {
-    final uri = raidGoogleMapUri(_region, _googlePlace);
+    final uri = raidGoogleMapUri(_region, _selectedPlace);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ClipRRect(
           borderRadius: BorderRadius.circular(22), child: googleMapEmbed(uri)),
-    );
-  }
-
-  Widget _buildMap(List<RaidMapPlace> places) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: Stack(
-          children: [
-            FlutterMap(
-              mapController: _mapController,
-              options: MapOptions(
-                initialCenter: _region.center,
-                initialZoom: _region.zoom,
-                minZoom: 4,
-                maxZoom: 19,
-                backgroundColor: theme.colorScheme.surfaceContainer,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                ),
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: _tileUrl,
-                  tileProvider: widget.tileProvider,
-                  userAgentPackageName: 'kr.kro.deokive',
-                  panBuffer: 0,
-                ),
-                MarkerLayer(
-                  markers: [
-                    for (final place in places)
-                      Marker(
-                        key: ValueKey(place.name),
-                        point: place.point,
-                        width: 40,
-                        height: 40,
-                        child: IconButton.filled(
-                          tooltip: place.name,
-                          onPressed: () => _showPlace(place),
-                          iconSize: 19,
-                          icon: Icon(_icons[place.category]),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-            PositionedDirectional(
-              bottom: 4,
-              end: 4,
-              child: Material(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(5),
-                child: InkWell(
-                  onTap: () => _openLink(
-                    Uri.https('www.openstreetmap.org', '/copyright'),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Text(
-                      '© OpenStreetMap contributors',
-                      style: theme.textTheme.labelSmall,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

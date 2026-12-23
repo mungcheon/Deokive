@@ -259,13 +259,7 @@ class AppState extends ChangeNotifier {
   /// with older UI code paths, but the app no longer enables admin mode.
   bool adminMode = false;
   final List<BoardPost> boardPosts = [];
-  List<String> officialXAccounts = const [];
-  bool officialXContentAllowed = false;
-
-  void allowOfficialXContent() {
-    officialXContentAllowed = true;
-    notifyListeners();
-  }
+  Map<String, OfficialXAccount> officialXAccounts = const {};
 
   final List<TradePost> tradePosts = [];
 
@@ -2452,7 +2446,7 @@ class AppState extends ChangeNotifier {
       boardPosts.addAll(feed.posts);
       if (refresh) notifyListeners();
     } on Exception {
-      // Keep the last loaded references when refresh is unavailable.
+      // Keep the last loaded posts when refresh is unavailable.
     }
   }
 
@@ -2503,6 +2497,42 @@ class AppState extends ChangeNotifier {
           .toList(growable: false);
     }
     return kFullCatalog;
+  }
+
+  var _legacyCatalogNames = Expando<Map<String, String>>();
+
+  String localizedGoodsName(GoodsItem item, String locale) {
+    var names = item.catalogNames;
+    if (names.isNotEmpty && !names.containsValue(item.name)) return item.name;
+    final memo = item.memo;
+    if (names.isEmpty &&
+        memo != null &&
+        (memo == 'DB에서 추가' || memo.startsWith('DB에서 추가\n'))) {
+      names = _legacyCatalogNames[item] ??= _findLegacyCatalogNames(item);
+    }
+    return GoodsCatalogEntry.nameForLocale(names, locale) ?? item.name;
+  }
+
+  Map<String, String> _findLegacyCatalogNames(GoodsItem item) {
+    const sourcePrefix = 'DB에서 추가\n출처: ';
+    final memo = item.memo ?? '';
+    final source = memo.startsWith(sourcePrefix)
+        ? memo.substring(sourcePrefix.length).split('\n').first.trim()
+        : null;
+    final barcode = item.barcode?.trim();
+    Map<String, String>? match;
+    for (final entry in curatedCatalogEntries) {
+      if (source != null && entry.sourceUrl?.trim() != source) continue;
+      if (barcode != null &&
+          barcode.isNotEmpty &&
+          entry.barcode?.trim() != barcode) {
+        continue;
+      }
+      if (!entry.searchNames.contains(item.name)) continue;
+      if (match != null) return const {};
+      match = entry.namesByLocale;
+    }
+    return match ?? const {};
   }
 
   List<String> get curatedCatalogCategories {
@@ -2581,6 +2611,7 @@ class AppState extends ChangeNotifier {
       }
       final items = await _catalogApi.fetchAll();
       _remoteCatalogEntries = items;
+      _legacyCatalogNames = Expando<Map<String, String>>();
       _lastCatalogUpdatedAt = meta.latestUpdatedAt;
       catalogSyncedAt = DateTime.now();
       catalogSyncError = null;
@@ -4479,18 +4510,23 @@ class AppState extends ChangeNotifier {
         (item) => !item.isWishlistItem && !wishlistIds.contains(item.folderId));
   }
 
-  int get collectionPoints => (showcaseGoods.length * 100 +
-          totalUnlockedBadgeLevel * 100 -
-          _homeProfile.spent)
-      .clamp(0, 1 << 30);
+  int get collectedGoodsCount => showcaseGoods
+      .where((item) =>
+          !item.isFavorite && item.folderId != kSystemWishlistFolderId)
+      .fold(0, (total, item) => total + item.quantity);
+
+  int get collectionFolderCount => folders
+      .where((folder) =>
+          !folder.isSystemWishlist && folder.id != kSystemWishlistFolderId)
+      .length;
+
+  int get collectionPoints => 0;
 
   bool applyHomeCosmetic(HomeCosmetic? cosmetic, {required bool skinSlot}) {
-    if (cosmetic != null) {
-      if (cosmetic.isSkin != skinSlot) return false;
-      if (!_homeProfile.unlocked.contains(cosmetic) &&
-          collectionPoints < cosmetic.cost) {
-        return false;
-      }
+    if (cosmetic != null &&
+        (cosmetic.isSkin != skinSlot ||
+            !_homeProfile.unlocked.contains(cosmetic))) {
+      return false;
     }
     _updateHomeProfile(_homeProfile.apply(cosmetic, skinSlot: skinSlot));
     return true;

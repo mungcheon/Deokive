@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../models/folder_item.dart';
 import '../models/goods_catalog_entry.dart';
 import '../models/goods_item.dart';
@@ -22,7 +24,7 @@ Future<bool> showCatalogGoodsImportFlow(
     context,
     catalog: appState.curatedCatalogEntries,
     ownedCountBuilder: (entry) => _ownedCountForCatalogEntry(appState, entry),
-    actionLabel: '추가하기',
+    actionLabel: context.l10n.catalogAdd,
   );
   if (entry == null || !context.mounted) return false;
 
@@ -66,6 +68,7 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
   if (destination == null || !context.mounted) return false;
 
   try {
+    final addedAt = DateTime.now();
     final items = [
       for (final entry in entries)
         goodsItemFromCatalogEntry(
@@ -75,29 +78,28 @@ Future<bool> showCatalogGoodsImportFlowForEntries(
           locale: locale,
           addToWishlist: destination.addToWishlist,
           wishlistTargetFolder: destination.wishlistTargetFolder,
+          addedAt: addedAt,
         ),
     ];
     appState.addGoodsBatch(items);
   } catch (error) {
     if (!context.mounted) return false;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('DB 추가에 실패했어요. $error')),
+      SnackBar(content: Text(context.l10n.catalogImportFailed)),
     );
     return false;
   }
 
-  final addedLabel = entries.length == 1
-      ? "'${entries.single.displayName(locale: locale)}'을(를)"
-      : '굿즈 ${entries.length}개를';
+  final l = context.l10n;
+  final folderName = destination.folder.nameFor(l);
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(
-        destination.addToWishlist
-            ? '$addedLabel 위시리스트에 추가했어요.'
-            : '$addedLabel ${destination.folder.name}에 추가했어요.',
-      ),
+      content: Text(entries.length == 1
+          ? l.catalogSavedGood(
+              entries.single.displayName(locale: locale), folderName)
+          : l.catalogSavedBatch(entries.length, folderName)),
       action: SnackBarAction(
-        label: '폴더 보기',
+        label: context.l10n.catalogViewFolder,
         onPressed: () {
           Navigator.of(context).popUntil((route) => route.isFirst);
           appState.setTab(2);
@@ -114,7 +116,8 @@ Future<bool> _confirmDuplicateImport(
   List<GoodsCatalogEntry> entries,
 ) async {
   final folderNameById = {
-    for (final folder in appState.folders) folder.id: folder.name,
+    for (final folder in appState.folders)
+      folder.id: folder.nameFor(context.l10n),
   };
   final duplicates = <String>[];
   for (final entry in entries) {
@@ -124,7 +127,8 @@ Future<bool> _confirmDuplicateImport(
     );
     if (matches.isEmpty) continue;
     final folderNames = matches
-        .map((item) => folderNameById[item.folderId] ?? '알 수 없는 폴더')
+        .map((item) =>
+            folderNameById[item.folderId] ?? context.l10n.collectionNoFolder)
         .toSet()
         .join(', ');
     duplicates.add(
@@ -138,21 +142,21 @@ Future<bool> _confirmDuplicateImport(
     context: context,
     builder: (dialogContext) {
       return AlertDialog(
-        title: const Text('이미 보유 중인 굿즈예요'),
+        title: Text(context.l10n.catalogDuplicateTitle),
         scrollable: true,
-        content: Text(entries.length == 1
-            ? '${duplicates.single}에 이미 있어요.\n그래도 하나 더 추가할까요?'
-            : '선택한 굿즈 중 ${duplicates.length}개를 이미 보유하고 있어요.\n\n'
-                '$duplicatePreview${remaining > 0 ? '\n외 $remaining개' : ''}\n\n'
-                '선택한 굿즈 ${entries.length}개를 모두 추가할까요?'),
+        content: Text([
+          context.l10n.catalogDuplicateConfirm,
+          duplicatePreview,
+          if (remaining > 0) context.l10n.collectionItemCount(remaining),
+        ].join('\n\n')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('취소'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('추가'),
+            child: Text(context.l10n.catalogAdd),
           ),
         ],
       );
@@ -175,7 +179,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
   final wishlistFolder = _wishlistFolder(appState);
   if (refreshedFolders.isEmpty && wishlistFolder == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('먼저 굿즈를 넣을 폴더를 만들어 주세요.')),
+      SnackBar(content: Text(context.l10n.catalogNoFolders)),
     );
     return null;
   }
@@ -222,8 +226,9 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                     children: [
                       Text(
                         entryCount == 1
-                            ? 'DB 굿즈 추가 위치'
-                            : '굿즈 $entryCount개 추가 위치',
+                            ? context.l10n.catalogDestinationHeader
+                            : context.l10n
+                                .catalogBatchDestinationHeader(entryCount),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -231,7 +236,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '가지고 있는 굿즈는 폴더에, 사고 싶은 굿즈는 위시리스트에 담을 수 있어요.',
+                        context.l10n.catalogDestinationHint,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
@@ -248,10 +253,12 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                                 icon: Icons.inventory_2_rounded,
                                 iconColor:
                                     Theme.of(context).colorScheme.primary,
-                                title: '내 굿즈함',
+                                title:
+                                    context.l10n.catalogCollectionDestination,
                                 subtitle: selectedFolder == null
-                                    ? '폴더 선택 필요'
-                                    : '${selectedFolder.name} 저장',
+                                    ? context.l10n.catalogChooseFolder
+                                    : context.l10n.catalogSavedTo(
+                                        selectedFolder.nameFor(context.l10n)),
                                 selected:
                                     selectedKind == _CatalogImportKind.owned,
                                 compact: true,
@@ -270,8 +277,8 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                               child: _CatalogImportDestinationTile(
                                 icon: Icons.favorite_border_rounded,
                                 iconColor: wishlistFolder.color,
-                                title: '위시리스트',
-                                subtitle: '0원 · 위시',
+                                title: context.l10n.wishlistFolderName,
+                                subtitle: context.l10n.purchaseStateWished,
                                 selected:
                                     selectedKind == _CatalogImportKind.wishlist,
                                 compact: true,
@@ -286,7 +293,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '저장할 폴더',
+                        context.l10n.catalogDestinationFolder,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                               fontWeight: FontWeight.w900,
                             ),
@@ -298,12 +305,15 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                           itemCount: refreshedFolders.length,
                           itemBuilder: (context, index) {
                             final folder = refreshedFolders[index];
-                            final folderType = folder.isGroup ? '그룹' : '폴더';
+                            final folderType = folder.isGroup
+                                ? context.l10n.collectionGroupName
+                                : context.l10n.folderCountLabel;
                             final selected =
                                 selectedKind == _CatalogImportKind.owned &&
                                     folder.id == selectedId;
-                            final defaultLabel =
-                                index == 0 ? '기본 저장 위치' : folderType;
+                            final defaultLabel = index == 0
+                                ? context.l10n.defaultFolderName
+                                : folderType;
                             return Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               elevation: 0,
@@ -336,7 +346,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                                 },
                                 leading: Icon(folder.icon, color: folder.color),
                                 title: Text(
-                                  folder.name,
+                                  folder.nameFor(context.l10n),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -344,7 +354,7 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                                   ),
                                 ),
                                 subtitle: Text(
-                                  '$defaultLabel · 보유 ${appState.goodsCountForFolder(folder.id)}개',
+                                  "$defaultLabel · ${context.l10n.catalogOwnedCount(appState.goodsCountForFolder(folder.id))}",
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -370,15 +380,16 @@ Future<_CatalogImportDestination?> _pickDestinationForCatalogImport(
                           final canImport = destinationFolder != null;
                           final label =
                               selectedKind == _CatalogImportKind.wishlist
-                                  ? '위시리스트에 추가'
-                                  : '선택한 폴더에 추가';
+                                  ? context.l10n.addToWishlist
+                                  : context.l10n.catalogAddToChosenFolder;
                           return _CatalogImportActionButton(
                             key: const Key(
                               'catalog-import-destination-add-button',
                             ),
                             label: entryCount == 1
                                 ? label
-                                : '$label ($entryCount개)',
+                                : context.l10n.catalogDestinationBatchAction(
+                                    label, entryCount),
                             icon: Icons.add_rounded,
                             onPressed: canImport
                                 ? () => Navigator.pop(
@@ -613,6 +624,7 @@ GoodsItem goodsItemFromCatalogEntry({
   bool addToWishlist = false,
   FolderItem? wishlistTargetFolder,
   Uint8List? imageBytes,
+  DateTime? addedAt,
 }) {
   final officialPrice = entry.officialPriceJpy ?? entry.officialPriceKrw;
   final officialCurrency =
@@ -627,6 +639,7 @@ GoodsItem goodsItemFromCatalogEntry({
     id: const Uuid().v4(),
     folderId: folder.id,
     name: entry.displayName(locale: locale),
+    catalogNames: entry.namesByLocale,
     category: category,
     kind: entry.subSeries?.trim().isEmpty ?? true
         ? null
@@ -636,7 +649,9 @@ GoodsItem goodsItemFromCatalogEntry({
     paidPrice: addToWishlist ? 0 : officialPrice,
     priceCurrencyCode: paidCurrency.code,
     officialPriceCurrencyCode: officialCurrency.code,
-    purchaseDate: null,
+    purchaseDate: addToWishlist
+        ? null
+        : DateUtils.dateOnly((addedAt ?? DateTime.now()).toLocal()),
     isPreorder: false,
     itemCondition: addToWishlist ? ItemCondition.wish : ItemCondition.unopened,
     seriesName: entry.seriesName?.trim() ?? '',

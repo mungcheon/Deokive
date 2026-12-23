@@ -41,6 +41,7 @@ void main() {
       appState: appState,
       entry: entry,
       folder: folder,
+      addedAt: DateTime(2026, 2, 11, 21, 30),
     );
 
     expect(item.folderId, folder.id);
@@ -52,6 +53,7 @@ void main() {
     expect(item.paidPrice, 790);
     expect(item.priceCurrencyCode, Currency.jpy.code);
     expect(item.officialPriceCurrencyCode, Currency.jpy.code);
+    expect(item.purchaseDate, DateTime(2026, 2, 11));
     expect(item.purchaseState, PurchaseState.owned);
     expect(item.itemCondition, ItemCondition.unopened);
     expect(item.seriesName, '이치방쿠지 샘플');
@@ -299,6 +301,7 @@ void main() {
     expect(item.officialPriceCurrencyCode, Currency.jpy.code);
     expect(item.paidPrice, 0);
     expect(item.priceCurrencyCode, Currency.jpy.code);
+    expect(item.purchaseDate, isNull);
     expect(item.purchaseState, PurchaseState.wished);
     expect(item.itemCondition, ItemCondition.wish);
     expect(item.status, '위시');

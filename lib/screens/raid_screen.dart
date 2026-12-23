@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/deokive_header_title.dart';
@@ -10,9 +9,7 @@ import 'raid_map_screen.dart';
 enum _RaidView { calendar, map }
 
 class RaidScreen extends StatefulWidget {
-  const RaidScreen({super.key, this.tileProvider});
-
-  final TileProvider? tileProvider;
+  const RaidScreen({super.key});
 
   @override
   State<RaidScreen> createState() => _RaidScreenState();
@@ -58,8 +55,7 @@ class _RaidScreenState extends State<RaidScreen> {
               children: [
                 const CalendarScreen(showHeader: false),
                 if (_mapOpened)
-                  RaidMapScreen(
-                      showHeader: false, tileProvider: widget.tileProvider)
+                  const RaidMapScreen(showHeader: false)
                 else
                   const SizedBox.shrink(),
               ],

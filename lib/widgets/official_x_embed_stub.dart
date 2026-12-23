@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-Widget officialXEmbed(String id, String language, String label) =>
-    const SizedBox.shrink();
+Widget officialXEmbed(String id, String language, String label,
+        {required Widget fallback}) =>
+    fallback;

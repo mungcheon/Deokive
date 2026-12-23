@@ -4,6 +4,25 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/deokive_header_title.dart';
 
+const _supportEmail = 'deokivecs@gmail.com';
+
+Future<void> openSupportEmail(BuildContext context) async {
+  try {
+    final opened = await launchUrl(
+      Uri(scheme: 'mailto', path: _supportEmail),
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_top',
+    );
+    if (opened) return;
+  } on Exception {
+    // Show the same message when the platform cannot start a mail app.
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(AppLocalizations.of(context).mailLaunchFailed)),
+  );
+}
+
 class SupportWriteScreen extends StatefulWidget {
   const SupportWriteScreen({super.key});
 
@@ -59,7 +78,7 @@ ${_contentController.text.trim()}
 
     final uri = Uri(
       scheme: 'mailto',
-      path: 'deokivecs@gmail.com',
+      path: _supportEmail,
       queryParameters: {'subject': subject, 'body': body},
     );
 

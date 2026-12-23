@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:provider/provider.dart';
 
 import '../l10n/app_strings.dart';
+import '../l10n/badge_labels.dart';
 import '../models/goods_item.dart';
 import '../models/home_profile.dart';
 import '../state/app_state.dart';
@@ -135,7 +137,6 @@ class HomeProfileCard extends StatelessWidget {
   const HomeProfileCard({
     super.key,
     required this.app,
-    required this.genre,
     this.onAvatar,
     this.onCustomize,
     this.onBadges,
@@ -143,7 +144,6 @@ class HomeProfileCard extends StatelessWidget {
   });
 
   final AppState app;
-  final String? genre;
   final VoidCallback? onAvatar;
   final VoidCallback? onCustomize;
   final VoidCallback? onBadges;
@@ -193,55 +193,51 @@ class HomeProfileCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Flexible(
-                  flex: 6,
-                  child: HomeTap(onTap: onAvatar, child: _Avatar(app: app)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (onCustomize != null)
-                        Align(
-                          alignment: AlignmentDirectional.topEnd,
-                          child: IconButton(
-                            tooltip: l.homeCustomizeProfile,
-                            onPressed: onCustomize,
-                            icon: Icon(Icons.tune_rounded,
-                                size: 20, color: p.text),
-                          ),
-                        ),
-                      _ProfilePill(
-                        label:
-                            'Lv.${metrics.formatDecimal(app.totalUnlockedBadgeLevel)}',
-                        icon: Icons.workspace_premium_outlined,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(app.currentDisplayName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                              color: p.text, fontWeight: FontWeight.w800)),
-                      if (app.tag.isNotEmpty && app.tag != '@guest')
-                        Text(app.tag,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: p.text.withValues(alpha: .55))),
-                      if (genre != null) ...[
-                        const SizedBox(height: 6),
-                        _ProfilePill(
-                            label: genre!, icon: Icons.favorite_border_rounded),
-                      ],
-                    ],
+            LayoutBuilder(
+              builder: (context, constraints) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: math.min(178.0, constraints.maxWidth / 2),
+                    child: HomeTap(onTap: onAvatar, child: _Avatar(app: app)),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (onCustomize != null)
+                          Align(
+                            alignment: AlignmentDirectional.topEnd,
+                            child: IconButton(
+                              tooltip: l.homeCustomizeProfile,
+                              onPressed: onCustomize,
+                              icon: Icon(Icons.tune_rounded,
+                                  size: 20, color: p.text),
+                            ),
+                          ),
+                        _ProfilePill(
+                          label:
+                              'Lv.${metrics.formatDecimal(app.totalUnlockedBadgeLevel)}',
+                          icon: Icons.workspace_premium_outlined,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(app.currentDisplayName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                                color: p.text, fontWeight: FontWeight.w800)),
+                        if (app.tag.isNotEmpty && app.tag != '@guest')
+                          Text(app.tag,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  color: p.text.withValues(alpha: .55))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             Container(
@@ -251,13 +247,17 @@ class HomeProfileCard extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                       child: _ProfileMetric(l.homeCollected,
-                          metrics.formatDecimal(app.totalGoodsCount))),
+                          metrics.formatDecimal(app.collectedGoodsCount))),
                   Expanded(
-                      child: _ProfileMetric(l.homeRecordCount,
-                          metrics.formatDecimal(app.showcaseGoods.length))),
+                      child: _ProfileMetric(l.homeFolderCount,
+                          metrics.formatDecimal(app.collectionFolderCount))),
+                  Expanded(
+                      child: _ProfileMetric(l.homeBadgeCount,
+                          metrics.formatDecimal(app.totalUnlockedBadgeCount))),
                 ],
               ),
             ),
@@ -307,7 +307,7 @@ class HomeProfileCard extends StatelessWidget {
                                 ),
                                 child: badge != null
                                     ? Tooltip(
-                                        message: badge.title,
+                                        message: badge.titleFor(l),
                                         child: Column(
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
@@ -317,7 +317,7 @@ class HomeProfileCard extends StatelessWidget {
                                             const SizedBox(height: 3),
                                             Flexible(
                                                 child: Text(
-                                              badge.title,
+                                              badge.titleFor(l),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: theme.textTheme.labelSmall
@@ -438,7 +438,6 @@ class _Avatar extends StatelessWidget {
     final photo = app.avatarBodyType >= 0 ? null : homeAvatarImage(app);
     final shape = BorderRadius.circular(22);
     return Container(
-      width: 178,
       height: 202,
       padding: EdgeInsets.all(frame == null ? 4 : 5),
       decoration: BoxDecoration(
@@ -710,7 +709,12 @@ class _BentoTileState extends State<_BentoTile> {
   @override
   Widget build(BuildContext context) {
     final p = homePalette(context);
-    final title = widget.item?.name;
+    final item = widget.item;
+    final title = item == null
+        ? null
+        : context
+            .read<AppState>()
+            .localizedGoodsName(item, context.l10n.localeName);
     return LayoutBuilder(
       builder: (context, constraints) => Listener(
         onPointerDown: (event) => _track(event.localPosition, constraints),

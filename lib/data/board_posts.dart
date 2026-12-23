@@ -47,7 +47,6 @@ class BoardPost {
   final Uint8List? imageBytes;
   final bool approved;
   final String? informationGenre;
-  final List<String> hashtags;
   final String? xPostId;
 
   const BoardPost({
@@ -68,7 +67,6 @@ class BoardPost {
     this.imageBytes,
     this.approved = true,
     this.informationGenre,
-    this.hashtags = const [],
     this.xPostId,
   });
 
@@ -90,7 +88,6 @@ class BoardPost {
     Uint8List? imageBytes,
     bool clearImage = false,
     bool? approved,
-    List<String>? hashtags,
   }) {
     return BoardPost(
       id: id ?? this.id,
@@ -110,7 +107,6 @@ class BoardPost {
       imageBytes: clearImage ? null : (imageBytes ?? this.imageBytes),
       approved: approved ?? this.approved,
       informationGenre: informationGenre,
-      hashtags: hashtags ?? this.hashtags,
       xPostId: xPostId,
     );
   }
@@ -132,7 +128,6 @@ class BoardPost {
         'imageUrl': imageUrl,
         'approved': approved,
         if (informationGenre != null) 'informationGenre': informationGenre,
-        if (hashtags.isNotEmpty) 'hashtags': hashtags,
         if (xPostId != null) 'xPostId': xPostId,
         if (imageBytes != null) 'imageBytes': base64Encode(imageBytes!),
       };
@@ -166,23 +161,9 @@ class BoardPost {
       imageBytes: image,
       approved: json['approved'] as bool? ?? true,
       informationGenre: json['informationGenre'] as String?,
-      hashtags: readBoardHashtags(json['hashtags']),
       xPostId: json['xPostId'] as String?,
     );
   }
-}
-
-List<String> readBoardHashtags(Object? raw) {
-  if (raw is! List) return const [];
-  final tags = <String, String>{};
-  for (final value in raw.whereType<String>()) {
-    final tag = value.trim().replaceFirst(RegExp(r'^#+'), '').trim();
-    if (tag.isNotEmpty && tag.length <= 40) {
-      tags.putIfAbsent(tag.toLowerCase(), () => tag);
-    }
-    if (tags.length == 12) break;
-  }
-  return List.unmodifiable(tags.values);
 }
 
 class InfoBot {
@@ -325,7 +306,7 @@ final List<BoardPost> kSeedBoardPosts = <BoardPost>[
     title: '정보봇 시스템 안내',
     summary: '공식 X 계정별 정보봇이 굿즈 소식을 가져와 현재 언어로 자동 번역해 줍니다.',
     content:
-        '각 공식 X 계정마다 별도의 정보봇이 운영됩니다.\n- 치이카와 마켓 정보봇 (@chiikawa_m_kr)\n- 반다이 남코 정보봇 (@bandainamco_kr)\n- 이치방쿠지 정보봇 (@ichibankuji)\n- 굿스마일컴퍼니 정보봇 (@gsc_kr)\n- 포켓몬센터 정보봇 (@pokemoncenter)\n\n게시판 자유게시판 탭의 "정보봇 새로고침"으로 최신 정보를 가져올 수 있어요 (관리자 전용).\n\n외국어 게시글은 설정의 현재 앱 언어로 자동 번역됩니다. 번역은 무료 서비스를 사용하므로 별도 비용이나 키 설정이 필요 없어요. 게시글 상단의 "원문 보기"로 원문도 언제든 확인할 수 있습니다.\n\n조회수는 0에서 시작해 실제 클릭으로만 증가합니다.',
+        '정보 게시판에서 공식 X 계정의 굿즈 소식을 확인할 수 있어요. 글을 열면 본문과 사진이 표시되고, 글 하단에서 출처 계정을 확인할 수 있습니다.',
     date: DateTime(2026, 5, 22),
   ),
   BoardPost(

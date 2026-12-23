@@ -104,6 +104,17 @@ class GoodsCatalogEntry {
           if (value != null && value.trim().isNotEmpty) value.trim(),
       };
 
+  Map<String, String> get namesByLocale => {
+        for (final (locale, name) in [
+          ('ko', nameKo),
+          ('en', nameEn),
+          ('ja', nameJa),
+          ('zh', nameZh),
+          ('zh-Hant', nameZhHant),
+        ])
+          if (name != null && name.trim().isNotEmpty) locale: name.trim(),
+      };
+
   Set<String> get searchNames => {
         ...localizedNames,
         for (final name in nameAliases)
@@ -111,20 +122,36 @@ class GoodsCatalogEntry {
       };
 
   String displayName({String locale = 'ko'}) {
-    final language = locale.replaceAll('_', '-').toLowerCase();
-    final preferred = switch (language.split('-').first) {
-      'ja' => nameJa,
+    final preferred = switch (_localeKey(locale)) {
       'en' => nameEn,
+      'ja' => nameJa,
+      'zh' => nameZh,
+      'zh-Hant' => nameZhHant ?? nameZh,
+      _ => nameKo,
+    };
+    if (preferred != null && preferred.trim().isNotEmpty) {
+      return preferred.trim();
+    }
+    return localizedNames.firstOrNull ?? '';
+  }
+
+  static String? nameForLocale(Map<String, String> names, String locale) {
+    final key = _localeKey(locale);
+    return names[key] ?? (key == 'zh-Hant' ? names['zh'] : null);
+  }
+
+  static String _localeKey(String locale) {
+    final language = locale.replaceAll('_', '-').toLowerCase();
+    return switch (language.split('-').first) {
+      'ja' => 'ja',
+      'en' => 'en',
       'zh' => language.contains('hant') ||
               language.endsWith('-tw') ||
               language.endsWith('-hk')
-          ? nameZhHant ?? nameZh
-          : nameZh,
-      _ => nameKo,
+          ? 'zh-Hant'
+          : 'zh',
+      _ => 'ko',
     };
-    if (preferred != null && preferred.trim().isNotEmpty)
-      return preferred.trim();
-    return localizedNames.isEmpty ? '' : localizedNames.first;
   }
 
   String get normalizedCategory {

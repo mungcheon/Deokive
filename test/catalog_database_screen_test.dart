@@ -169,6 +169,7 @@ void main() {
     expect(appState.goodsItems, isEmpty);
     await tester.tap(addSelected);
     await tester.pumpAndSettle();
+    final beforeSave = DateUtils.dateOnly(DateTime.now());
     await tester.tap(addDestination);
     await tester.pumpAndSettle();
 
@@ -178,6 +179,11 @@ void main() {
     expect(appState.goodsItems.map((item) => item.id).toSet(), hasLength(2));
     expect(
         appState.goodsItems.map((item) => item.name).toSet(), {'포토카드', '아크릴'});
+    final purchaseDates =
+        appState.goodsItems.map((item) => item.purchaseDate).toSet();
+    expect(purchaseDates, hasLength(1));
+    expect(purchaseDates.single,
+        isIn([beforeSave, DateUtils.dateOnly(DateTime.now())]));
     expect(find.text('여러 개 선택'), findsOneWidget);
   });
 
@@ -234,6 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Default'), findsOneWidget);
 
+    final beforeSave = DateUtils.dateOnly(DateTime.now());
     await tester.tap(
       find.byKey(const Key('catalog-import-destination-add-button')),
     );
@@ -242,6 +249,8 @@ void main() {
     expect(appState.goodsItems, hasLength(1));
     expect(appState.goodsItems.single.name, entry.nameKo);
     expect(appState.goodsItems.single.folderId, 'default-folder');
+    expect(appState.goodsItems.single.purchaseDate,
+        isIn([beforeSave, DateUtils.dateOnly(DateTime.now())]));
   });
 
   testWidgets('catalog database can add to local guest storage',

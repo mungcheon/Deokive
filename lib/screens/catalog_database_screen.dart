@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../models/folder_item.dart';
@@ -302,7 +303,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              _entrySubtitle(entry),
+                              _entrySubtitle(context, entry),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -316,7 +317,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                                 entry.originalName != null) ...[
                               const SizedBox(height: 5),
                               Text(
-                                '${_originalLabel(context)} ${entry.originalName}',
+                                '${context.l10n.catalogOriginalName} ${entry.originalName}',
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall,
@@ -342,8 +343,9 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                   const SizedBox(height: 8),
                   Text(
                     widget.initialFolder == null
-                        ? '다음 단계에서 저장할 폴더를 고를 수 있어요. 가장 위 폴더가 기본값이에요.'
-                        : "'${widget.initialFolder!.name}' 폴더가 기본 저장 위치로 먼저 선택돼요.",
+                        ? context.l10n.catalogPickFolder
+                        : context.l10n.catalogDefaultFolder(
+                            widget.initialFolder!.nameFor(context.l10n)),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color:
                           theme.colorScheme.onSurface.withValues(alpha: 0.62),
@@ -370,7 +372,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '이미 내 굿즈함에 $ownedCount개 있어요. 그래도 추가할 수 있어요.',
+                              context.l10n.catalogAlreadyOwned(ownedCount),
                               style: const TextStyle(
                                 color: Color(0xFF6E4A08),
                                 fontSize: 12.5,
@@ -388,7 +390,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => Navigator.pop(sheetContext),
-                          child: const Text('취소'),
+                          child: Text(context.l10n.cancel),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -398,7 +400,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                           alignment: Alignment.centerRight,
                           child: _CatalogAddButton(
                             key: const Key('catalog-add-sheet-button'),
-                            label: '내 굿즈에 추가',
+                            label: context.l10n.catalogAddOwned,
                             icon: Icons.add_rounded,
                             expanded: true,
                             onPressed: () async {
@@ -442,7 +444,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
 
         return Scaffold(
           appBar: deokiveAppBar(
-            screenTitle: 'DB 보기',
+            screenTitle: context.l10n.homeOpenCatalog,
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 14),
@@ -470,12 +472,12 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                     onChanged: (value) => setState(() => _query = value),
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: '굿즈명, 작품, 캐릭터, 바코드 검색',
+                      hintText: context.l10n.catalogSearch,
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: '검색어 지우기',
+                              tooltip: context.l10n.catalogClearSearch,
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _query = '');
@@ -492,7 +494,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                     scrollDirection: Axis.horizontal,
                     children: [
                       _FilterChip(
-                        label: '전체',
+                        label: context.l10n.catalogAll,
                         selected: _category == null,
                         color: palette.primary,
                         onTap: () => setState(() => _category = null),
@@ -500,7 +502,7 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                       for (final category in categories) ...[
                         const SizedBox(width: 8),
                         _FilterChip(
-                          label: category,
+                          label: goodsCategoryLabel(category, context.l10n),
                           selected: _category == category,
                           color: palette.primary,
                           onTap: () => setState(() => _category = category),
@@ -514,7 +516,9 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                   child: Row(
                     children: [
                       if (_selecting)
-                        Text('${_selectedEntries.length}개 선택됨',
+                        Text(
+                            context.l10n
+                                .catalogSelected(_selectedEntries.length),
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: palette.primary,
                               fontWeight: FontWeight.w800,
@@ -532,7 +536,9 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                         icon: Icon(_selecting
                             ? Icons.close_rounded
                             : Icons.checklist_rounded),
-                        label: Text(_selecting ? '선택 취소' : '여러 개 선택'),
+                        label: Text(_selecting
+                            ? context.l10n.catalogCancelSelection
+                            : context.l10n.catalogMultiSelect),
                       ),
                     ],
                   ),
@@ -584,8 +590,9 @@ class _CatalogDatabaseScreenState extends State<CatalogDatabaseScreen> {
                         : _addSelectedEntries,
                     icon: const Icon(Icons.add_rounded),
                     label: Text(_batchImporting
-                        ? '추가 중'
-                        : '선택한 ${_selectedEntries.length}개 추가'),
+                        ? context.l10n.catalogAdding
+                        : context.l10n
+                            .catalogAddSelected(_selectedEntries.length)),
                   ),
                 )
               : null,
@@ -666,7 +673,7 @@ class _CatalogListTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        _entrySubtitle(entry),
+                        _entrySubtitle(context, entry),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -686,7 +693,7 @@ class _CatalogListTile extends StatelessWidget {
                       if (ownedCount > 0) ...[
                         const SizedBox(height: 7),
                         Text(
-                          '내 굿즈함 $ownedCount개',
+                          context.l10n.catalogOwnedCount(ownedCount),
                           style: TextStyle(
                             color: palette.primary,
                             fontSize: 12,
@@ -709,7 +716,9 @@ class _CatalogListTile extends StatelessWidget {
             else
               _CatalogAddButton(
                 key: const Key('catalog-add-list-button'),
-                label: isAdding ? '추가 중' : '추가하기',
+                label: isAdding
+                    ? context.l10n.catalogAdding
+                    : context.l10n.catalogAdd,
                 icon: isAdding ? Icons.more_horiz_rounded : Icons.add_rounded,
                 disabled: isAdding,
                 onPressed: () async => onAdd(),
@@ -883,13 +892,13 @@ class _EmptyCatalogResult extends StatelessWidget {
                   .withValues(alpha: 0.34),
             ),
             const SizedBox(height: 12),
-            const Text(
-              '검색 결과가 없어요',
+            Text(
+              context.l10n.catalogNoResults,
               style: TextStyle(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 4),
             Text(
-              '검색어를 줄이거나 다른 분류를 선택해 보세요.',
+              context.l10n.catalogTryAnother,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -899,38 +908,22 @@ class _EmptyCatalogResult extends StatelessWidget {
   }
 }
 
-String _entrySubtitle(GoodsCatalogEntry entry) {
+String _entrySubtitle(BuildContext context, GoodsCatalogEntry entry) {
   final parts = [
     entry.seriesName,
     entry.characterName,
-    entry.normalizedCategory,
+    goodsCategoryLabel(entry.normalizedCategory, context.l10n),
     entry.sourceStore,
   ]
       .whereType<String>()
       .map((value) => value.trim())
       .where((value) => value.isNotEmpty)
       .toList();
-  if (parts.isEmpty) return '상세 정보 없음';
+  if (parts.isEmpty) return context.l10n.collectionNoDetails;
   return parts.join(' · ');
 }
 
-String _originalLabel(BuildContext context) {
-  return switch (Localizations.localeOf(context).languageCode) {
-    'en' => 'Original name (machine translation)',
-    'ja' => '元の商品名（自動翻訳）',
-    'zh' => '原商品名（机器翻译）',
-    _ => '원문 (자동 번역)',
-  };
-}
-
-String _imageStatus(BuildContext context, GoodsCatalogEntry entry) {
-  final reference = entry.isReferenceImage;
-  return switch (Localizations.localeOf(context).languageCode) {
-    'en' => reference
-        ? 'Collection reference image'
-        : 'Individual product photo pending',
-    'ja' => reference ? '集合参考画像' : '個別商品写真確認中',
-    'zh' => reference ? '系列参考图片' : '商品单品图待确认',
-    _ => reference ? '공통 참고 이미지' : '개별 상품 사진 확인 중',
-  };
-}
+String _imageStatus(BuildContext context, GoodsCatalogEntry entry) =>
+    entry.isReferenceImage
+        ? context.l10n.catalogReferenceImage
+        : context.l10n.catalogProductPhotoPending;

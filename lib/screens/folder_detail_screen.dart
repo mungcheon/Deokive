@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_strings.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../models/folder_item.dart';
 import '../models/goods_item.dart';
 import '../state/app_state.dart';
@@ -13,25 +14,23 @@ import 'goods_search_screen.dart';
 import 'ledger_screen.dart';
 
 List<PopupMenuEntry<GoodsSortType>> goodsSortMenuItems(BuildContext context) =>
-    const [
-      PopupMenuItem(value: GoodsSortType.nameAsc, child: Text('이름순')),
-      PopupMenuItem(value: GoodsSortType.seriesAsc, child: Text('시리즈순')),
-      PopupMenuItem(value: GoodsSortType.characterAsc, child: Text('캐릭터순')),
-      PopupMenuItem(value: GoodsSortType.categoryAsc, child: Text('카테고리순')),
-      PopupMenuItem(value: GoodsSortType.priceAsc, child: Text('가격 낮은 순')),
-      PopupMenuItem(value: GoodsSortType.priceDesc, child: Text('가격 높은 순')),
-      PopupMenuItem(value: GoodsSortType.quantityDesc, child: Text('수량 많은 순')),
-      PopupMenuItem(
-          value: GoodsSortType.purchaseDateNewest, child: Text('구매일 최신순')),
-      PopupMenuItem(
-          value: GoodsSortType.purchaseDateOldest, child: Text('구매일 오래된 순')),
-      PopupMenuItem(
-          value: GoodsSortType.releaseDateNewest, child: Text('발매일 최신순')),
-      PopupMenuItem(
-          value: GoodsSortType.releaseDateOldest, child: Text('발매일 오래된 순')),
-      PopupMenuItem(
-          value: GoodsSortType.favoritesFirst, child: Text('즐겨찾기 우선')),
-      PopupMenuItem(value: GoodsSortType.custom, child: Text('커스텀')),
+    [
+      for (final sort in const [
+        GoodsSortType.nameAsc,
+        GoodsSortType.seriesAsc,
+        GoodsSortType.characterAsc,
+        GoodsSortType.categoryAsc,
+        GoodsSortType.priceAsc,
+        GoodsSortType.priceDesc,
+        GoodsSortType.quantityDesc,
+        GoodsSortType.purchaseDateNewest,
+        GoodsSortType.purchaseDateOldest,
+        GoodsSortType.releaseDateNewest,
+        GoodsSortType.releaseDateOldest,
+        GoodsSortType.favoritesFirst,
+        GoodsSortType.custom,
+      ])
+        PopupMenuItem(value: sort, child: Text(sort.labelFor(context.l10n))),
     ];
 
 class FolderDetailContent extends StatefulWidget {
@@ -90,12 +89,12 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('취소'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('삭제'),
+            child: Text(context.l10n.deleteAction),
           ),
         ],
       ),
@@ -120,19 +119,19 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('폴더 이동'),
+              title: Text(context.l10n.collectionMoveFolder),
               content: targetFolders.isEmpty
-                  ? const Text('이동할 폴더가 없습니다.')
+                  ? Text(context.l10n.collectionNoDestination)
                   : DropdownButtonFormField<String>(
                       initialValue: selectedFolderId,
-                      decoration: const InputDecoration(
-                        labelText: '이동할 폴더',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.collectionDestination,
                       ),
                       items: targetFolders
                           .map(
                             (folder) => DropdownMenuItem(
                               value: folder.id,
-                              child: Text(folder.name),
+                              child: Text(folder.nameFor(context.l10n)),
                             ),
                           )
                           .toList(),
@@ -145,7 +144,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: selectedFolderId == null
@@ -156,7 +155,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                           Navigator.pop(dialogContext);
                           exitSelectionMode();
                         },
-                  child: const Text('이동'),
+                  child: Text(context.l10n.collectionMove),
                 ),
               ],
             );
@@ -269,13 +268,15 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: '굿즈 검색',
+                    tooltip: context.l10n.collectionSearch,
                     onPressed: () => openGoodsSearch(appState),
                     icon: const Icon(Icons.search_rounded),
                   ),
                   if (!selectionMode)
                     IconButton(
-                      tooltip: listViewMode ? '격자형 보기' : '목록형 보기',
+                      tooltip: listViewMode
+                          ? context.l10n.collectionGridView
+                          : context.l10n.collectionListView,
                       onPressed: () {
                         setState(() {
                           listViewMode = !listViewMode;
@@ -297,11 +298,11 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                                 selectionMode = true;
                               });
                             },
-                      child: const Text('선택'),
+                      child: Text(context.l10n.collectionSelect),
                     ),
                   if (!selectionMode)
                     PopupMenuButton<GoodsSortType>(
-                      tooltip: '정렬',
+                      tooltip: context.l10n.collectionSort,
                       initialValue: appliedSort,
                       onSelected: (value) {
                         setState(() {
@@ -315,7 +316,7 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                   if (selectionMode) ...[
                     TextButton(
                       onPressed: exitSelectionMode,
-                      child: const Text('취소'),
+                      child: Text(context.l10n.cancel),
                     ),
                     Builder(builder: (context) {
                       final allSelected = items.isNotEmpty &&
@@ -334,7 +335,9 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                                   }
                                 });
                               },
-                        child: Text(allSelected ? '선택해제' : '전체선택'),
+                        child: Text(allSelected
+                            ? context.l10n.collectionDeselectAll
+                            : context.l10n.collectionSelectAll),
                       );
                     }),
                     IconButton(
@@ -360,10 +363,10 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
               ),
             Expanded(
               child: items.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
-                        '굿즈가 없습니다.',
-                        style: TextStyle(fontSize: 16),
+                        context.l10n.collectionEmpty,
+                        style: const TextStyle(fontSize: 16),
                       ),
                     )
                   : listViewMode
@@ -479,7 +482,10 @@ class _FolderDetailContentState extends State<FolderDetailContent> {
                                                         vertical: 8),
                                                 child: Center(
                                                   child: Text(
-                                                    item.name,
+                                                    appState.localizedGoodsName(
+                                                        item,
+                                                        context
+                                                            .l10n.localeName),
                                                     maxLines: 2,
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -583,7 +589,7 @@ class _GoodsListRow extends StatelessWidget {
     final subtitleParts = [
       item.seriesName,
       item.characterName,
-      item.category,
+      goodsCategoryLabel(item.category, context.l10n),
     ].where((value) => value.trim().isNotEmpty).toList();
 
     return Material(
@@ -623,7 +629,9 @@ class _GoodsListRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.name,
+                      context
+                          .read<AppState>()
+                          .localizedGoodsName(item, context.l10n.localeName),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -634,7 +642,7 @@ class _GoodsListRow extends StatelessWidget {
                     const SizedBox(height: 5),
                     Text(
                       subtitleParts.isEmpty
-                          ? '상세 정보 없음'
+                          ? context.l10n.collectionNoDetails
                           : subtitleParts.join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -645,7 +653,7 @@ class _GoodsListRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      '수량 ${item.quantity}개',
+                      context.l10n.collectionItemQuantity(item.quantity),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -665,7 +673,9 @@ class _GoodsListRow extends StatelessWidget {
                 )
               else
                 IconButton(
-                  tooltip: item.isFavorite ? '즐겨찾기 해제' : '즐겨찾기',
+                  tooltip: item.isFavorite
+                      ? context.l10n.collectionFavoriteRemove
+                      : context.l10n.collectionFavorites,
                   onPressed: onFavoriteTap,
                   icon: Icon(
                     item.isFavorite ? Icons.favorite : Icons.favorite_border,

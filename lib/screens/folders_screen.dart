@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import 'package:provider/provider.dart';
 
 import '../models/folder_item.dart';
@@ -35,8 +36,8 @@ class _FoldersScreenState extends State<FoldersScreen> {
 
   void _showLoginRequired() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('로그인이 필요합니다. 게스트 계정으로는 폴더나 굿즈를 추가할 수 없습니다.'),
+      SnackBar(
+        content: Text(context.l10n.collectionLoginRequired),
       ),
     );
   }
@@ -50,8 +51,8 @@ class _FoldersScreenState extends State<FoldersScreen> {
     final hasChildren = appState.folders.any((f) => f.parentId == folder.id);
     if (hasGoods || hasChildren) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('폴더가 비어 있어야 삭제할 수 있습니다.'),
+        SnackBar(
+          content: Text(context.l10n.collectionFolderNotEmpty),
         ),
       );
       return;
@@ -60,16 +61,17 @@ class _FoldersScreenState extends State<FoldersScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('폴더 삭제'),
-          content: Text("'${folder.name}' 폴더를 삭제할까요?"),
+          title: Text(context.l10n.collectionDeleteFolder),
+          content: Text(context.l10n
+              .collectionDeleteFolderPrompt(folder.nameFor(context.l10n))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('취소'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('삭제'),
+              child: Text(context.l10n.deleteAction),
             ),
           ],
         );
@@ -209,14 +211,14 @@ class _FoldersScreenState extends State<FoldersScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('폴더 이동'),
+              title: Text(context.l10n.collectionMoveFolder),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   RadioListTile<String?>(
                     value: null,
                     groupValue: selectedParentId,
-                    title: const Text('폴더'),
+                    title: Text(context.l10n.folderCountLabel),
                     onChanged: (value) {
                       setDialogState(() {
                         selectedParentId = value;
@@ -224,18 +226,18 @@ class _FoldersScreenState extends State<FoldersScreen> {
                     },
                   ),
                   if (containsGroupFolder)
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: Text(
-                        '그룹폴더는 다른 그룹폴더 안으로 이동할 수 없습니다.',
-                        style: TextStyle(fontSize: 13),
+                        context.l10n.collectionCannotNestGroup,
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ...targetGroups.map(
                     (folder) => RadioListTile<String?>(
                       value: folder.id,
                       groupValue: selectedParentId,
-                      title: Text(folder.name),
+                      title: Text(folder.nameFor(context.l10n)),
                       onChanged: (value) {
                         setDialogState(() {
                           selectedParentId = value;
@@ -248,7 +250,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('취소'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -257,7 +259,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
                     Navigator.pop(dialogContext);
                     _exitFolderSelection();
                   },
-                  child: const Text('이동'),
+                  child: Text(context.l10n.collectionMove),
                 ),
               ],
             );
@@ -491,7 +493,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
         actions: [
           _CircleFabAction(
             icon: Icons.add_box_outlined,
-            label: '굿즈 생성',
+            label: context.l10n.collectionAddGoods,
             onTap: () async {
               setState(() {
                 fabExpanded = false;
@@ -501,7 +503,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
           ),
           _CircleFabAction(
             icon: Icons.manage_search_rounded,
-            label: 'DB 보기',
+            label: context.l10n.homeOpenCatalog,
             onTap: () async {
               setState(() {
                 fabExpanded = false;
@@ -511,7 +513,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
           ),
           _CircleFabAction(
             icon: Icons.create_new_folder_outlined,
-            label: '폴더 생성',
+            label: context.l10n.collectionAddFolder,
             onTap: () async {
               setState(() {
                 fabExpanded = false;
@@ -535,7 +537,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
         actions: [
           _CircleFabAction(
             icon: Icons.add_box_outlined,
-            label: '굿즈 생성',
+            label: context.l10n.collectionAddGoods,
             onTap: () async {
               setState(() {
                 fabExpanded = false;
@@ -545,7 +547,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
           ),
           _CircleFabAction(
             icon: Icons.manage_search_rounded,
-            label: 'DB 보기',
+            label: context.l10n.homeOpenCatalog,
             onTap: () async {
               setState(() {
                 fabExpanded = false;
@@ -568,7 +570,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
       actions: [
         _CircleFabAction(
           icon: Icons.manage_search_rounded,
-          label: 'DB 보기',
+          label: context.l10n.homeOpenCatalog,
           onTap: () async {
             setState(() {
               fabExpanded = false;
@@ -578,7 +580,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
         ),
         _CircleFabAction(
           icon: Icons.create_new_folder_outlined,
-          label: '폴더 생성',
+          label: context.l10n.collectionAddFolder,
           onTap: () async {
             setState(() {
               fabExpanded = false;
@@ -588,7 +590,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
         ),
         _CircleFabAction(
           icon: Icons.folder_copy_outlined,
-          label: '그룹폴더 생성',
+          label: context.l10n.collectionAddGroup,
           onTap: () async {
             setState(() {
               fabExpanded = false;
@@ -648,39 +650,41 @@ class _FolderTopActionBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: '굿즈 검색',
+            tooltip: context.l10n.collectionSearch,
             onPressed: onSearchTap,
             icon: const Icon(Icons.search_rounded),
           ),
           const Spacer(),
           PopupMenuButton<FolderSortType>(
-            tooltip: '정렬',
+            tooltip: context.l10n.collectionSort,
             onSelected: onSortSelected,
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem(
                 value: FolderSortType.nameAsc,
-                child: Text('가나다순'),
+                child: Text(context.l10n.sortByName),
               ),
               PopupMenuItem(
                 value: FolderSortType.goodsCountDesc,
-                child: Text('굿즈 많은순'),
+                child: Text(context.l10n.sortByGoodsCount),
               ),
-              PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
+              PopupMenuItem(
+                  value: FolderSortType.custom,
+                  child: Text(context.l10n.collectionCustomSort)),
             ],
             icon: const Icon(Icons.sort),
           ),
           if (!selectionMode)
             TextButton(
               onPressed: hasItems ? onSelectTap : null,
-              child: const Text('선택'),
+              child: Text(context.l10n.collectionSelect),
             ),
           if (selectionMode) ...[
             TextButton(
               onPressed: onCancelTap,
-              child: const Text('취소'),
+              child: Text(context.l10n.cancel),
             ),
             IconButton(
-              tooltip: '폴더 이동',
+              tooltip: context.l10n.collectionMoveFolder,
               onPressed: hasSelection ? onMoveTap : null,
               icon: const Icon(Icons.drive_file_move_outline),
             ),
@@ -734,43 +738,47 @@ class _FolderTopActionBarFixed extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: '굿즈 검색',
+            tooltip: context.l10n.collectionSearch,
             onPressed: onSearchTap,
             icon: const Icon(Icons.search_rounded),
           ),
           const Spacer(),
           PopupMenuButton<FolderSortType>(
-            tooltip: '정렬',
+            tooltip: context.l10n.collectionSort,
             onSelected: onSortSelected,
-            itemBuilder: (context) => const [
+            itemBuilder: (context) => [
               PopupMenuItem(
                 value: FolderSortType.nameAsc,
-                child: Text('가나다순'),
+                child: Text(context.l10n.sortByName),
               ),
               PopupMenuItem(
                 value: FolderSortType.goodsCountDesc,
-                child: Text('굿즈 많은순'),
+                child: Text(context.l10n.sortByGoodsCount),
               ),
-              PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
+              PopupMenuItem(
+                  value: FolderSortType.custom,
+                  child: Text(context.l10n.collectionCustomSort)),
             ],
             icon: const Icon(Icons.sort),
           ),
           if (!selectionMode)
             TextButton(
               onPressed: hasItems ? onSelectTap : null,
-              child: const Text('선택'),
+              child: Text(context.l10n.collectionSelect),
             ),
           if (selectionMode) ...[
             TextButton(
               onPressed: hasItems ? onSelectAllTap : null,
-              child: Text(allSelected ? '전체선택됨' : '전체선택'),
+              child: Text(allSelected
+                  ? context.l10n.collectionAllSelected
+                  : context.l10n.collectionSelectAll),
             ),
             TextButton(
               onPressed: onCancelTap,
-              child: const Text('취소'),
+              child: Text(context.l10n.cancel),
             ),
             IconButton(
-              tooltip: '폴더 이동',
+              tooltip: context.l10n.collectionMoveFolder,
               onPressed: hasSelection ? onMoveTap : null,
               icon: const Icon(Icons.drive_file_move_outline),
             ),
@@ -822,22 +830,11 @@ class _FoldersCollectionView extends StatelessWidget {
     required this.onDeleteFolder,
   });
 
-  String _sortLabel(FolderSortType value) {
-    switch (value) {
-      case FolderSortType.nameAsc:
-        return '이름순';
-      case FolderSortType.goodsCountDesc:
-        return '굿즈 많은순';
-      case FolderSortType.custom:
-        return '커스텀';
-    }
-  }
-
   Future<void> _exportGoodsCsv(BuildContext context, AppState appState) async {
     final items = appState.goodsItems;
     if (items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('내보낼 굿즈가 없습니다.')),
+        SnackBar(content: Text(context.l10n.collectionExportEmpty)),
       );
       return;
     }
@@ -845,12 +842,12 @@ class _FoldersCollectionView extends StatelessWidget {
       await CsvExporter.exportGoodsToShare(items);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('굿즈 목록을 CSV로 저장했습니다.')),
+        SnackBar(content: Text(context.l10n.csvExportedMessage)),
       );
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('CSV 내보내기에 실패했습니다.')),
+        SnackBar(content: Text(context.l10n.csvExportFailed)),
       );
     }
   }
@@ -882,8 +879,9 @@ class _FoldersCollectionView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _FolderSummaryStatCard(
-                          label: '전체 굿즈',
-                          value: '$totalGoods개',
+                          label: context.l10n.totalGoodsCount,
+                          value: MaterialLocalizations.of(context)
+                              .formatDecimal(totalGoods),
                           accent: const Color(0xFFF08B88),
                         ),
                       ),
@@ -913,15 +911,21 @@ class _FoldersCollectionView extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Text(
-                      selectedFolder == null ? '컬렉션' : selectedFolder!.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    Expanded(
+                      child: Text(
+                        selectedFolder == null
+                            ? context.l10n.collectionTitle
+                            : selectedFolder!.nameFor(context.l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     _FolderSortChip(
-                      label: _sortLabel(appState.folderSortType),
+                      label: appState.folderSortType.labelFor(context.l10n),
                       onSelected: onSortSelected,
                     ),
                   ],
@@ -961,8 +965,8 @@ class _FoldersCollectionView extends StatelessWidget {
                 itemBuilder: (context, index) {
                   if (selectedFolder == null && index == 0) {
                     return _SpecialFolderCard(
-                      title: '즐겨찾기',
-                      subtitle: '$favoriteCount개',
+                      title: context.l10n.collectionFavorites,
+                      subtitle: context.l10n.collectionItemCount(favoriteCount),
                       icon: Icons.favorite_rounded,
                       color: const Color(0xFFF4A4B7),
                       onTap: onOpenFavorites,
@@ -973,8 +977,11 @@ class _FoldersCollectionView extends StatelessWidget {
                       ? topFolders[index - 1]
                       : childFolders[index];
                   final subtitle = folder.isGroup
-                      ? '하위 ${appState.folders.where((item) => item.parentId == folder.id).length}개'
-                      : '${appState.goodsCountForFolder(folder.id)}개';
+                      ? context.l10n.collectionChildCount(appState.folders
+                          .where((item) => item.parentId == folder.id)
+                          .length)
+                      : context.l10n.collectionItemCount(
+                          appState.goodsCountForFolder(folder.id));
                   final isSelected = selectedFolderIds.contains(folder.id);
 
                   final card = _FolderGridCard(
@@ -1017,7 +1024,7 @@ class _FoldersCollectionView extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => _exportGoodsCsv(context, appState),
                     icon: const Icon(Icons.ios_share_rounded, size: 18),
-                    label: const Text('CSV 내보내기'),
+                    label: Text(context.l10n.exportCsv),
                   ),
                 ),
               ],
@@ -1069,7 +1076,7 @@ class _FolderSearchButton extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '전체 굿즈 검색',
+                context.l10n.collectionSearchAll,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.36),
                   fontWeight: FontWeight.w700,
@@ -1160,16 +1167,18 @@ class _FolderSortChip extends StatelessWidget {
 
     return PopupMenuButton<FolderSortType>(
       onSelected: onSelected,
-      itemBuilder: (context) => const [
+      itemBuilder: (context) => [
         PopupMenuItem(
           value: FolderSortType.nameAsc,
-          child: Text('이름순'),
+          child: Text(context.l10n.sortByName),
         ),
         PopupMenuItem(
           value: FolderSortType.goodsCountDesc,
-          child: Text('굿즈 많은순'),
+          child: Text(context.l10n.sortByGoodsCount),
         ),
-        PopupMenuItem(value: FolderSortType.custom, child: Text('커스텀')),
+        PopupMenuItem(
+            value: FolderSortType.custom,
+            child: Text(context.l10n.collectionCustomSort)),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1271,7 +1280,7 @@ class _FolderGridCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    folder.name,
+                    folder.nameFor(context.l10n),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -1298,7 +1307,7 @@ class _FolderGridCard extends StatelessWidget {
                 top: 4,
                 right: 4,
                 child: PopupMenuButton<String>(
-                  tooltip: '더보기',
+                  tooltip: context.l10n.collectionMore,
                   icon: const Icon(Icons.more_vert_rounded, size: 20),
                   onSelected: (value) {
                     if (value == 'edit') {
@@ -1307,9 +1316,13 @@ class _FolderGridCard extends StatelessWidget {
                       onDelete();
                     }
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'edit', child: Text('수정')),
-                    PopupMenuItem(value: 'delete', child: Text('삭제')),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                        value: 'edit',
+                        child: Text(context.l10n.collectionEdit)),
+                    PopupMenuItem(
+                        value: 'delete',
+                        child: Text(context.l10n.deleteAction)),
                   ],
                 ),
               ),
@@ -1622,16 +1635,17 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
       context: context,
       builder: (dctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('폴더 이동'),
+          title: Text(context.l10n.collectionMoveFolder),
           content: candidates.isEmpty
-              ? const Text('이동할 폴더가 없습니다.')
+              ? Text(context.l10n.collectionNoDestination)
               : DropdownButtonFormField<String>(
                   value: targetId,
-                  decoration: const InputDecoration(labelText: '이동할 폴더'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.collectionDestination),
                   items: candidates
                       .map((f) => DropdownMenuItem(
                             value: f.id,
-                            child: Text(f.name),
+                            child: Text(f.nameFor(context.l10n)),
                           ))
                       .toList(),
                   onChanged: (v) => setDialogState(() => targetId = v),
@@ -1639,7 +1653,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dctx),
-              child: const Text('취소'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: targetId == null
@@ -1649,7 +1663,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                       Navigator.pop(dctx);
                       _exitSelection();
                     },
-              child: const Text('이동'),
+              child: Text(context.l10n.collectionMove),
             ),
           ],
         ),
@@ -1667,14 +1681,14 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dctx, false),
-            child: const Text('취소'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dctx).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(dctx, true),
-            child: const Text('삭제'),
+            child: Text(context.l10n.deleteAction),
           ),
         ],
       ),
@@ -1701,7 +1715,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
             const Icon(Icons.inventory_2_outlined, size: 18),
             const SizedBox(width: 6),
             Text(
-              '이 그룹의 굿즈',
+              context.l10n.collectionGroupGoods,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -1709,7 +1723,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
             const Spacer(),
             if (_selectionMode) ...[
               Text(
-                '${_selectedIds.length}개 선택',
+                context.l10n.collectionSelectedCount(_selectedIds.length),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -1718,11 +1732,11 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
               ),
               TextButton(
                 onPressed: _exitSelection,
-                child: const Text('취소'),
+                child: Text(context.l10n.cancel),
               ),
             ] else ...[
               Text(
-                '${items.length}개',
+                context.l10n.collectionItemCount(items.length),
                 style: TextStyle(
                   fontSize: 12,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -1731,10 +1745,10 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
               if (items.isNotEmpty)
                 TextButton(
                   onPressed: () => setState(() => _selectionMode = true),
-                  child: const Text('선택'),
+                  child: Text(context.l10n.collectionSelect),
                 ),
               PopupMenuButton<GoodsSortType>(
-                tooltip: '굿즈 정렬',
+                tooltip: context.l10n.collectionGoodsSort,
                 initialValue: appState.defaultGoodsSortType,
                 onSelected: appState.setDefaultGoodsSortType,
                 itemBuilder: goodsSortMenuItems,
@@ -1751,7 +1765,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                 child: OutlinedButton.icon(
                   onPressed: _selectedIds.isEmpty ? null : _moveSelected,
                   icon: const Icon(Icons.drive_file_move_outlined, size: 16),
-                  label: const Text('이동'),
+                  label: Text(context.l10n.collectionMove),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1759,7 +1773,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                 child: OutlinedButton.icon(
                   onPressed: _selectedIds.isEmpty ? null : _deleteSelected,
                   icon: const Icon(Icons.delete_outline, size: 16),
-                  label: const Text('삭제'),
+                  label: Text(context.l10n.deleteAction),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: theme.colorScheme.error,
                   ),
@@ -1787,7 +1801,7 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '아직 굿즈가 없어요. 오른쪽 아래 + 버튼으로 추가해 주세요.',
+                  context.l10n.collectionGroupEmpty,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -1876,7 +1890,8 @@ class _GroupFolderGoodsSectionState extends State<_GroupFolderGoodsSection> {
                                   horizontal: 8, vertical: 6),
                               child: Center(
                                 child: Text(
-                                  item.name,
+                                  widget.appState.localizedGoodsName(
+                                      item, context.l10n.localeName),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,

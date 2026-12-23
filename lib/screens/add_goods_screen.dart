@@ -57,6 +57,7 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
   bool showDetail = false;
   bool _currencyAligned = false;
   String? catalogImageUrl;
+  Map<String, String> _catalogNames = const {};
 
   bool get isPreorder => itemCondition == ItemCondition.preorder;
   final List<Uint8List> selectedImages = [];
@@ -261,10 +262,13 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
       );
       return;
     }
+    final name = nameController.text.trim();
     final item = GoodsItem(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       folderId: widget.folder.id,
-      name: nameController.text.trim(),
+      name: name,
+      catalogNames:
+          _catalogNames.containsValue(name) ? _catalogNames : const {},
       category: categoryController.text.trim(),
       kind: kindController.text.trim().isEmpty
           ? null
@@ -624,6 +628,7 @@ class _AddGoodsScreenState extends State<AddGoodsScreen> {
   Future<void> _applyCatalogEntry(GoodsCatalogEntry entry) async {
     final imageReference = catalogEntryImageReference(entry);
     setState(() {
+      _catalogNames = entry.namesByLocale;
       if (imageReference != null) {
         catalogImageUrl = imageReference;
       }

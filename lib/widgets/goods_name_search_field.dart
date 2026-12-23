@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../models/goods_catalog_entry.dart';
 import 'catalog_entry_image.dart';
 
@@ -30,7 +32,7 @@ class _GoodsNameSearchFieldState extends State<GoodsNameSearchField> {
       builder: (_) => _GoodsCatalogPickerDialog(
         catalog: widget.catalog,
         initialQuery: widget.controller.text.trim(),
-        actionLabel: '선택',
+        actionLabel: context.l10n.collectionSelect,
       ),
     );
     if (picked == null || !mounted) return;
@@ -43,22 +45,24 @@ class _GoodsNameSearchFieldState extends State<GoodsNameSearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return TextFormField(
       controller: widget.controller,
       onChanged: widget.onChanged,
       decoration: InputDecoration(
-        labelText: '굿즈 이름 *',
-        helperText: '직접 입력하거나 돋보기를 눌러 공개 DB에서 찾아보세요',
+        labelText: l.catalogNameInput,
+        helperText: l.catalogNameHint,
+        helperMaxLines: 2,
         prefixIcon: const Icon(Icons.inventory_2_outlined),
         suffixIcon: IconButton(
-          tooltip: '굿즈 DB 검색',
+          tooltip: l.catalogPickerTitle,
           icon: const Icon(Icons.search_rounded),
           onPressed: _openPicker,
         ),
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return '굿즈 이름은 필수입니다.';
+          return l.catalogNameRequired;
         }
         return null;
       },
@@ -73,14 +77,14 @@ Future<GoodsCatalogEntry?> showGoodsCatalogPicker(
   required List<GoodsCatalogEntry> catalog,
   String initialQuery = '',
   int Function(GoodsCatalogEntry entry)? ownedCountBuilder,
-  String actionLabel = '선택',
+  String? actionLabel,
 }) {
   return showDialog<GoodsCatalogEntry>(
     context: context,
     builder: (_) => _GoodsCatalogPickerDialog(
       catalog: catalog,
       initialQuery: initialQuery,
-      actionLabel: actionLabel,
+      actionLabel: actionLabel ?? context.l10n.collectionSelect,
       ownedCountBuilder: ownedCountBuilder,
     ),
   );
@@ -157,15 +161,15 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                 children: [
                   const Icon(Icons.search_rounded),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      '굿즈 DB 검색',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      context.l10n.catalogPickerTitle,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800),
                     ),
                   ),
                   IconButton(
-                    tooltip: '닫기',
+                    tooltip: context.l10n.close,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -179,13 +183,13 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                 autofocus: true,
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
-                  hintText: '이름, 캐릭터, 작품, 판매처로 검색',
+                  hintText: context.l10n.catalogPickerSearch,
                   isDense: true,
                   prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: '검색어 지우기',
+                          tooltip: context.l10n.catalogClearSearch,
                           icon: const Icon(Icons.close_rounded, size: 16),
                           onPressed: () {
                             _searchController.clear();
@@ -205,7 +209,7 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          '갖고 있는 굿즈 이름이나 캐릭터를 검색해 보세요.',
+                          context.l10n.catalogPickerPrompt,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: theme.colorScheme.onSurface
@@ -220,7 +224,7 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: Text(
-                              '검색 결과가 없어요. 직접 입력으로 추가할 수 있어요.',
+                              context.l10n.catalogPickerEmpty,
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: theme.colorScheme.onSurface
@@ -250,7 +254,7 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                   if (q.isNotEmpty)
                     Expanded(
                       child: Text(
-                        '검색 결과 ${results.length}개',
+                        context.l10n.catalogPickerCount(results.length),
                         style: TextStyle(
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.6),
@@ -262,7 +266,7 @@ class _GoodsCatalogPickerDialogState extends State<_GoodsCatalogPickerDialog> {
                     const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('취소'),
+                    child: Text(context.l10n.cancel),
                   ),
                 ],
               ),
@@ -336,7 +340,8 @@ class _CatalogRow extends StatelessWidget {
                   if (entry.normalizedCategory.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
-                      entry.normalizedCategory,
+                      goodsCategoryLabel(
+                          entry.normalizedCategory, context.l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -359,7 +364,7 @@ class _CatalogRow extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '이미 $ownedCount개 보유 중',
+                        context.l10n.catalogPickerOwned(ownedCount),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,

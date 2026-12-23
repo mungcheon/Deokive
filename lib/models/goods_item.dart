@@ -37,6 +37,7 @@ class GoodsItem {
 
   // Basic (required)
   final String name;
+  final Map<String, String> catalogNames;
   final String category;
   final String? kind;
   final int quantity;
@@ -84,6 +85,7 @@ class GoodsItem {
     required this.id,
     required this.folderId,
     required this.name,
+    this.catalogNames = const {},
     required this.category,
     required this.kind,
     required this.quantity,
@@ -142,6 +144,7 @@ class GoodsItem {
     String? id,
     String? folderId,
     String? name,
+    Map<String, String>? catalogNames,
     String? category,
     String? kind,
     int? quantity,
@@ -173,6 +176,7 @@ class GoodsItem {
       id: id ?? this.id,
       folderId: folderId ?? this.folderId,
       name: name ?? this.name,
+      catalogNames: catalogNames ?? this.catalogNames,
       category: category ?? this.category,
       kind: kind ?? this.kind,
       quantity: quantity ?? this.quantity,
@@ -209,6 +213,7 @@ class GoodsItem {
       'id': id,
       'folderId': folderId,
       'name': name,
+      if (catalogNames.isNotEmpty) 'catalogNames': catalogNames,
       'category': category,
       'kind': kind,
       'quantity': quantity,
@@ -255,6 +260,12 @@ class GoodsItem {
       id: json['id'] as String? ?? '',
       folderId: json['folderId'] as String? ?? '',
       name: json['name'] as String? ?? '',
+      catalogNames: Map.unmodifiable({
+        if (json['catalogNames'] case final Map names)
+          for (final entry in names.entries)
+            if (entry.key is String && entry.value is String)
+              entry.key as String: entry.value as String,
+      }),
       category: json['category'] as String? ?? '',
       kind: json['kind'] as String?,
       quantity: json['quantity'] as int? ?? 1,

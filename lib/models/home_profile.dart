@@ -27,8 +27,6 @@ class HomeProfile {
   final HomeCosmetic? frame;
   final String? favoriteGenre;
 
-  int get spent => unlocked.fold(0, (sum, cosmetic) => sum + cosmetic.cost);
-
   HomeProfile withSlots(List<String?> value) => HomeProfile(
         slots: List.unmodifiable(value),
         unlocked: unlocked,
@@ -48,8 +46,7 @@ class HomeProfile {
   HomeProfile apply(HomeCosmetic? value, {required bool skinSlot}) =>
       HomeProfile(
         slots: slots,
-        unlocked:
-            value == null ? unlocked : Set.unmodifiable({...unlocked, value}),
+        unlocked: unlocked,
         skin: skinSlot ? value : skin,
         frame: skinSlot ? frame : value,
         favoriteGenre: favoriteGenre,

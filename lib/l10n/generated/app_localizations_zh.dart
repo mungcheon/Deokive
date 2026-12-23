@@ -9,28 +9,711 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get goodsDetailTitle => '周边详情';
+
+  @override
+  String get goodsNameLabel => '名称';
+
+  @override
+  String get goodsSeriesLabel => '系列';
+
+  @override
+  String get goodsCategoryLabel => '分类';
+
+  @override
+  String get goodsStatusLabel => '状态';
+
+  @override
+  String get goodsQuantityLabel => '数量';
+
+  @override
+  String get goodsListPrice => '原价';
+
+  @override
+  String get goodsPaidPrice => '购买价格';
+
+  @override
+  String get goodsPriceCompare => '价格对比';
+
+  @override
+  String get goodsPurchaseDateLabel => '购买日期';
+
+  @override
+  String get goodsMaker => '制造商';
+
+  @override
+  String get goodsMemo => '备注';
+
+  @override
+  String get goodsAtListPrice => '按原价购买';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return '节省 $amount（$rate%）';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return '高于原价 $amount（$rate%）';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return '（原价换算：$amount）';
+  }
+
+  @override
+  String get goodsMovedToFolder => '已移入收藏文件夹。';
+
+  @override
+  String get goodsImported => '从数据库添加';
+
+  @override
+  String goodsImportedSource(String source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive 服务条款（摘要）\n\n1. 服务目的\nDeokive 是用于记录和整理周边收藏的个人档案服务。\n\n2. 账号与责任\n用户应自行管理昵称、设备信息等关联资料，并对因疏忽造成的问题负责。\n\n3. 内容\n用户对其撰写或上传的帖子、评论和图片负责。Deokive 仅在提供服务所需的范围内处理这些数据。\n\n4. 禁止行为\n禁止侵犯他人权利、发布非法内容或干扰服务运营。\n\n5. 条款变更\n条款变更将通过公告或更新通知。';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => '说明';
+
+  @override
+  String get paletteZeroTwo => '零二粉';
+
+  @override
+  String get palettePikachu => '皮卡丘黄';
+
+  @override
+  String get paletteMidoriya => '绿谷绿';
+
+  @override
+  String get paletteMiku => '初音薄荷绿';
+
+  @override
+  String get paletteHoshino => '星野紫';
+
+  @override
+  String get paletteKillua => '奇犽白';
+
+  @override
+  String get paletteHachiware => '小八猫蓝';
+
+  @override
+  String get paletteKotori => '小鸟米色';
+
+  @override
+  String get collectionManualHint => '长按项目可移动位置。';
+
+  @override
+  String get collectionNameRequired => '请输入文件夹名称。';
+
+  @override
+  String get collectionReservedName => '请选择愿望清单、收藏夹以外的名称。';
+
+  @override
+  String get collectionEditFolder => '编辑周边文件夹';
+
+  @override
+  String get collectionEditGroup => '编辑分组文件夹';
+
+  @override
+  String get collectionCreateFolder => '创建周边文件夹';
+
+  @override
+  String get collectionCreateGroup => '创建分组文件夹';
+
+  @override
+  String get collectionNewFolder => '新建周边文件夹';
+
+  @override
+  String get collectionNewGroup => '新建分组文件夹';
+
+  @override
+  String get collectionFolderName => '文件夹名称';
+
+  @override
+  String get collectionGroupName => '分组名称';
+
+  @override
+  String get collectionCreate => '创建';
+
+  @override
+  String get collectionIcon => '图标';
+
+  @override
+  String get collectionColor => '颜色';
+
+  @override
+  String get collectionFolderPreview => '周边文件夹预览';
+
+  @override
+  String get collectionGroupPreview => '分组文件夹预览';
+
+  @override
+  String get catalogSearch => '搜索名称、作品、角色或条码';
+
+  @override
+  String get catalogClearSearch => '清除搜索';
+
+  @override
+  String get catalogAll => '全部';
+
+  @override
+  String get catalogMultiSelect => '多选';
+
+  @override
+  String catalogSelected(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String get catalogCancelSelection => '取消选择';
+
+  @override
+  String catalogAddSelected(int count) {
+    return '添加已选的 $count 件';
+  }
+
+  @override
+  String get catalogAdd => '添加';
+
+  @override
+  String get catalogAdding => '正在添加…';
+
+  @override
+  String get catalogAddOwned => '添加到收藏';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return '收藏中有 $count 件';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return '收藏中已有 $count 件，仍可继续添加。';
+  }
+
+  @override
+  String get catalogPickFolder => '下一步可选择保存文件夹，默认选择最上面的文件夹。';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '默认将“$folder”选为保存位置。';
+  }
+
+  @override
+  String get catalogNoResults => '没有搜索结果';
+
+  @override
+  String get catalogTryAnother => '请缩短关键词或选择其他分类。';
+
+  @override
+  String get catalogDestinationHeader => '选择周边保存位置';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return '选择 $count 件周边的保存位置';
+  }
+
+  @override
+  String get catalogDestinationHint => '将已有周边保存到文件夹，想买的周边加入愿望清单。';
+
+  @override
+  String get catalogDestinationFolder => '保存文件夹';
+
+  @override
+  String get catalogChooseFolder => '请选择文件夹';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return '保存到 $folder';
+  }
+
+  @override
+  String get catalogViewFolder => '查看文件夹';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return '已将 $name 添加到 $folder。';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return '已将 $count 件周边添加到 $folder。';
+  }
+
+  @override
+  String get catalogImportFailed => '无法添加数据库周边。';
+
+  @override
+  String get catalogNoFolders => '请先创建文件夹再添加周边。';
+
+  @override
+  String get catalogDuplicateTitle => '收藏中已有此周边';
+
+  @override
+  String get catalogDuplicateConfirm => '部分周边已在收藏中。仍要添加所选周边吗？';
+
+  @override
+  String get settingsNickname => '设置昵称';
+
+  @override
+  String get settingsUnlink => '解除设备关联';
+
+  @override
+  String get settingsUnlinked => '已解除设备关联。本地数据仍保留在此设备上。';
+
+  @override
+  String get settingsPalette => '配色';
+
+  @override
+  String get settingsTextSize => '字号';
+
+  @override
+  String get settingsFont => '字体';
+
+  @override
+  String get settingsSmall => '小';
+
+  @override
+  String get settingsMedium => '中';
+
+  @override
+  String get settingsLarge => '大';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard（默认）';
+
+  @override
+  String get settingsTerms => '服务条款';
+
+  @override
+  String get settingsPrivacy => '隐私政策';
+
+  @override
+  String get settingsLicenses => '许可证与版权';
+
+  @override
+  String get settingsVersion => '应用版本';
+
+  @override
+  String get settingsGoogleLink => '关联 Google 账号';
+
+  @override
+  String get settingsGoogleHint => '使用 Google 登录同一账号';
+
+  @override
+  String get settingsAdjustPhoto => '调整头像';
+
+  @override
+  String get settingsPhotoHint => '拖动照片使其居中，并用滑块调整缩放。';
+
+  @override
+  String get settingsZoom => '缩放';
+
+  @override
+  String get settingsApply => '应用';
+
+  @override
+  String get settingsNicknameLimit => '最多 15 个字符';
+
+  @override
+  String get settingsAdminNickname => '管理员昵称为固定值。';
+
+  @override
+  String get settingsLicenseIntro => 'Deokive 使用自有代码、Flutter 和其他第三方软件包。';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive 许可证说明';
+
+  @override
+  String get settingsCopyright => '版权';
+
+  @override
+  String get settingsOpenSource => '主要开源组件';
+
+  @override
+  String get settingsLicenseHint => '点击下方按钮查看开源许可证全文。';
+
+  @override
+  String get settingsLicenseButton => '查看全部开源声明';
+
+  @override
+  String get collectionTitle => '收藏';
+
+  @override
+  String get collectionFavorites => '收藏夹';
+
+  @override
+  String get collectionFavoriteRemove => '取消收藏';
+
+  @override
+  String collectionItemCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    return '$count 个子文件夹';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return '数量：$count';
+  }
+
+  @override
+  String get collectionSearch => '搜索周边';
+
+  @override
+  String get collectionSearchAll => '搜索全部周边';
+
+  @override
+  String get collectionSearchHint => '按名称、系列或条码搜索';
+
+  @override
+  String get collectionSearchEmpty => '没有匹配的周边。';
+
+  @override
+  String get collectionSearchInstructions => '输入关键词查找收藏中的周边。';
+
+  @override
+  String get collectionNoFolder => '无文件夹';
+
+  @override
+  String get collectionAddGoods => '添加周边';
+
+  @override
+  String get collectionAddFolder => '创建文件夹';
+
+  @override
+  String get collectionAddGroup => '创建分组文件夹';
+
+  @override
+  String get collectionSort => '排序';
+
+  @override
+  String get collectionGoodsSort => '周边排序';
+
+  @override
+  String get collectionCustomSort => '自定义排序';
+
+  @override
+  String get collectionSelect => '选择';
+
+  @override
+  String get collectionSelectAll => '全选';
+
+  @override
+  String get collectionAllSelected => '已全选';
+
+  @override
+  String get collectionDeselectAll => '取消选择';
+
+  @override
+  String get collectionMove => '移动';
+
+  @override
+  String get collectionMoveFolder => '移动到文件夹';
+
+  @override
+  String get collectionDestination => '目标文件夹';
+
+  @override
+  String get collectionNoDestination => '没有可用的目标文件夹。';
+
+  @override
+  String get collectionDeleteFolder => '删除文件夹';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return '要删除文件夹“$folder”吗？';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => '请先清空文件夹再删除。';
+
+  @override
+  String get collectionCannotNestGroup => '分组文件夹不能嵌套。';
+
+  @override
+  String get collectionLoginRequired => '登录后可添加文件夹或周边。';
+
+  @override
+  String get collectionEmpty => '暂无周边。';
+
+  @override
+  String get collectionGroupEmpty => '暂无周边，点击 + 添加。';
+
+  @override
+  String get collectionExportEmpty => '没有可导出的周边。';
+
+  @override
+  String get collectionMore => '更多选项';
+
+  @override
+  String get collectionEdit => '编辑';
+
+  @override
+  String get collectionGroupGoods => '此分组中的周边';
+
+  @override
+  String get collectionListView => '列表视图';
+
+  @override
+  String get collectionGridView => '网格视图';
+
+  @override
+  String get collectionNoDetails => '暂无详情';
+
+  @override
+  String get badgeCollectionTitle => '徽章收藏';
+
+  @override
+  String get badgeEquippedTitle => '已佩戴徽章';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '已佩戴 $count/$total';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '已获得 $count/$total';
+  }
+
+  @override
+  String get badgeCollectionCategory => '收集数量徽章';
+
+  @override
+  String get badgeSpendingCategory => '累计消费徽章';
+
+  @override
+  String get badgeOrganizingCategory => '整理活动徽章';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return '最多可佩戴 $count 枚徽章。';
+  }
+
+  @override
+  String get badgeEquippedStatus => '佩戴中';
+
+  @override
+  String get badgeTapToEquip => '点击佩戴';
+
+  @override
+  String get badgeLocked => '尚未解锁';
+
+  @override
+  String get badgeBackgroundLocked => '所选背景尚未解锁，目前显示已解锁的最高级背景。';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    return '登记至少 $count 件周边';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return '累计记录至少 $amount 的实际消费';
+  }
+
+  @override
+  String get settingsGoogleUnlink => '取消 Google 账号关联';
+
+  @override
+  String get settingsUnlinkAction => '取消关联';
+
+  @override
+  String get settingsGoogleLinked => '已关联';
+
+  @override
+  String get settingsGoogleLinking => '正在关联…';
+
+  @override
+  String get settingsGoogleLinkAction => '关联 Google 账号';
+
+  @override
+  String get settingsGoogleSuccess => '已关联 Google 账号。';
+
+  @override
+  String get settingsGoogleUnlinked => '已取消 Google 账号关联。';
+
+  @override
+  String get settingsGoogleUnlinkHint => '取消关联后，此账号无法使用 Google 登录。仍可使用昵称登录。';
+
+  @override
+  String get settingsGoogleLinkedHint => '昵称与 Google 登录使用同一账号，共享个人资料和公告板记录。';
+
+  @override
+  String get settingsGoogleLinkSetup => '关联 Google 后，可在其他设备访问同一账号和数据。';
+
+  @override
+  String get settingsGoogleLinkError => '无法关联 Google 账号。';
+
+  @override
+  String get settingsGoogleLinkCancelled => '已取消关联操作。';
+
+  @override
+  String get settingsGoogleLinkTaken => '此 Google 账号已关联其他账号。';
+
+  @override
+  String get settingsGoogleLinkLogin => '请先使用昵称登录，再关联 Google。';
+
+  @override
+  String get settingsGoogleLinkMissing => '找不到账号信息，请重新登录。';
+
+  @override
+  String get goodsUnopened => '未拆封';
+
+  @override
+  String get goodsOpened => '已拆封';
+
+  @override
+  String get goodsUsed => '二手';
+
+  @override
+  String get goodsPreorder => '已预订';
+
+  @override
+  String get badgeTitleCount01 => '收藏新手';
+
+  @override
+  String get badgeTitleCount02 => '一只手不够';
+
+  @override
+  String get badgeTitleCount03 => '两只手也不够';
+
+  @override
+  String get badgeTitleCount04 => '桌面征服者';
+
+  @override
+  String get badgeTitleCount05 => '展示柜居民';
+
+  @override
+  String get badgeTitleCount06 => '房间里的仓库';
+
+  @override
+  String get badgeTitleCount07 => '展览主办人';
+
+  @override
+  String get badgeTitleCount08 => '博物馆馆长';
+
+  @override
+  String get badgeTitleCount09 => '周边收藏大神';
+
+  @override
+  String get badgeTitleSpend01 => '钱包初开';
+
+  @override
+  String get badgeTitleSpend02 => '小奢侈';
+
+  @override
+  String get badgeTitleSpend03 => '私房钱终结者';
+
+  @override
+  String get badgeTitleSpend04 => '钱包终结者';
+
+  @override
+  String get badgeTitleSpend05 => '荣誉 VIP';
+
+  @override
+  String get badgeTitleSpend06 => '薪水小偷';
+
+  @override
+  String get badgeTitleSpend07 => '账户清零俱乐部';
+
+  @override
+  String get badgeTitleSpend08 => '周边大股东';
+
+  @override
+  String get badgeTitleSpend09 => '买房基金没了';
+
+  @override
+  String get badgeTitleOrg01 => '初次记录';
+
+  @override
+  String get badgeDescriptionOrg01 => '为至少 1 件周边填写详细信息';
+
+  @override
+  String get badgeTitleOrg02 => '文件夹整理入门';
+
+  @override
+  String get badgeDescriptionOrg02 => '创建至少 1 个文件夹';
+
+  @override
+  String get badgeTitleOrg03 => '分类达人';
+
+  @override
+  String get badgeDescriptionOrg03 => '为至少 10 件周边分类';
+
+  @override
+  String get badgeTitleOrg04 => '信息分析师';
+
+  @override
+  String get badgeDescriptionOrg04 => '为至少 10 件周边记录官方价格';
+
+  @override
+  String get badgeTitleOrg05 => '基本信息齐全';
+
+  @override
+  String get badgeDescriptionOrg05 => '完善至少 20 件周边的基本信息';
+
+  @override
+  String get badgeTitleOrg06 => '数量管理专家';
+
+  @override
+  String get badgeDescriptionOrg06 => '记录至少 1 款数量达 3 件的周边';
+
+  @override
+  String get badgeTitleOrg07 => '整理百科全书';
+
+  @override
+  String get badgeDescriptionOrg07 => '管理至少 5 个文件夹';
+
+  @override
+  String get badgeTitleOrg08 => '未拆封守护者';
+
+  @override
+  String get badgeDescriptionOrg08 => '记录至少 10 件未拆封周边';
+
+  @override
+  String get badgeTitleOrg09 => '整理大师';
+
+  @override
+  String get badgeDescriptionOrg09 => '获得至少 5 枚整理徽章';
+
+  @override
   String get officialXAccounts => '官方 X 账号';
 
   @override
   String get officialXPost => '官方 X 帖子';
 
   @override
-  String get officialXOpenOriginal => '在 X 查看原文';
+  String officialXSource(String account) {
+    return '来源：$account';
+  }
 
   @override
-  String get officialXPrivacy => '加载帖子和图片时，X 可能收集浏览和设备信息。翻译时会将公开帖子正文发送至翻译服务。';
+  String get officialXLoading => '正在加载帖子…';
 
   @override
-  String get officialXPrivacyLink => 'X 隐私说明和设置';
-
-  @override
-  String get officialXLoad => '加载 X 原文及图片';
+  String get officialXUnavailable => '无法加载这条 X 帖子。';
 
   @override
   String get officialXTranslation => '自动翻译';
-
-  @override
-  String get officialXTranslationUnavailable => '无法加载翻译。请查看下方原文。';
 
   @override
   String get badgeEmptySlot => '空槽';
@@ -985,10 +1668,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeCollected => '收藏周边总数';
 
   @override
-  String get homeRecordCount => '记录总数';
+  String get homeFolderCount => '文件夹总数';
 
   @override
-  String get homeFavoriteGenre => '最爱类型';
+  String get homeBadgeCount => '徽章总数';
 
   @override
   String get homeCollectorTitle => '新手收藏家';
@@ -1051,9 +1734,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeCosmeticOwned => '已解锁';
 
   @override
-  String get homeUnlockConfirm => '使用积分解锁吗？';
-
-  @override
   String get homeShareProfile => '分享个人资料卡';
 
   @override
@@ -1061,9 +1741,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeShareError => '无法创建或分享个人资料图片。';
-
-  @override
-  String get homeAutoGenre => '自动选择';
 
   @override
   String get homeCatalog => '周边数据库';
@@ -1081,7 +1758,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get informationNoticeCategory => '公告';
 
   @override
-  String get informationSearchHint => '搜索话题标签或帖子';
+  String get informationSearchHint => '搜索帖子';
 
   @override
   String get informationSort => '排序';
@@ -1148,6 +1825,108 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cloudReloadWarning => '要放弃未保存的更改并从服务器重新加载记录吗？';
+
+  @override
+  String get catalogCollectionDestination => '我的周边';
+
+  @override
+  String get catalogAddToChosenFolder => '添加到所选文件夹';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label（$count件）';
+  }
+
+  @override
+  String get catalogOriginalName => '原商品名（机器翻译）';
+
+  @override
+  String get catalogReferenceImage => '系列参考图片';
+
+  @override
+  String get catalogProductPhotoPending => '单品图片待确认';
+
+  @override
+  String get folderIconStorage => '收纳';
+
+  @override
+  String get folderIconGoods => '周边';
+
+  @override
+  String get folderIconMood => '氛围';
+
+  @override
+  String get folderIconAlbum => '相册';
+
+  @override
+  String get folderIconStatus => '状态';
+
+  @override
+  String get folderIconSchedule => '日程';
+
+  @override
+  String get folderIconPlaces => '地点';
+
+  @override
+  String get folderIconInterests => '兴趣';
+
+  @override
+  String get folderIconCharacters => '角色';
+
+  @override
+  String get folderColorRose => '玫瑰色 / 红色 / 粉色';
+
+  @override
+  String get folderColorPeach => '蜜桃色 / 橙色 / 黄色';
+
+  @override
+  String get folderColorSand => '沙色 / 暖中性色';
+
+  @override
+  String get folderColorOlive => '橄榄色 / 绿色';
+
+  @override
+  String get folderColorMint => '薄荷色 / 蓝绿色 / 青色';
+
+  @override
+  String get folderColorSky => '天蓝色 / 蓝色';
+
+  @override
+  String get folderColorIndigo => '靛蓝色 / 紫罗兰色 / 紫色';
+
+  @override
+  String get folderColorNeutral => '中性色';
+
+  @override
+  String get catalogPickerTitle => '搜索周边数据库';
+
+  @override
+  String get catalogNameInput => '周边名称 *';
+
+  @override
+  String get catalogNameHint => '输入名称或在公开数据库中搜索';
+
+  @override
+  String get catalogNameRequired => '请输入周边名称。';
+
+  @override
+  String get catalogPickerSearch => '按名称、角色、作品或店铺搜索';
+
+  @override
+  String get catalogPickerPrompt => '可按已有周边的名称或角色搜索。';
+
+  @override
+  String get catalogPickerEmpty => '没有搜索结果。你可以手动输入名称。';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '$count 条搜索结果';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '已拥有 $count 件';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -1155,28 +1934,711 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get goodsDetailTitle => '周边详情';
+
+  @override
+  String get goodsNameLabel => '名称';
+
+  @override
+  String get goodsSeriesLabel => '系列';
+
+  @override
+  String get goodsCategoryLabel => '分类';
+
+  @override
+  String get goodsStatusLabel => '状态';
+
+  @override
+  String get goodsQuantityLabel => '数量';
+
+  @override
+  String get goodsListPrice => '原价';
+
+  @override
+  String get goodsPaidPrice => '购买价格';
+
+  @override
+  String get goodsPriceCompare => '价格对比';
+
+  @override
+  String get goodsPurchaseDateLabel => '购买日期';
+
+  @override
+  String get goodsMaker => '制造商';
+
+  @override
+  String get goodsMemo => '备注';
+
+  @override
+  String get goodsAtListPrice => '按原价购买';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return '节省 $amount（$rate%）';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return '高于原价 $amount（$rate%）';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return '（原价换算：$amount）';
+  }
+
+  @override
+  String get goodsMovedToFolder => '已移入收藏文件夹。';
+
+  @override
+  String get goodsImported => '从数据库添加';
+
+  @override
+  String goodsImportedSource(String source) {
+    return '来源：$source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive 服务条款（摘要）\n\n1. 服务目的\nDeokive 是用于记录和整理周边收藏的个人档案服务。\n\n2. 账号与责任\n用户应自行管理昵称、设备信息等关联资料，并对因疏忽造成的问题负责。\n\n3. 内容\n用户对其撰写或上传的帖子、评论和图片负责。Deokive 仅在提供服务所需的范围内处理这些数据。\n\n4. 禁止行为\n禁止侵犯他人权利、发布非法内容或干扰服务运营。\n\n5. 条款变更\n条款变更将通过公告或更新通知。';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive 隐私政策（摘要）\n\n1. 收集的信息\n• 设备与个人资料：设备标识符、昵称、可选头像\n• 个人档案：用户输入的周边和文件夹信息、私人日程、备注和图片\n• 共享数据：公告板帖子、评论、点赞、浏览记录、管理员公告和信息帖、共享日程\n• 可选信息：关联 Google 账号时，由 Google 提供的部分基本个人资料\n\n2. 使用目的\n• 提供网页应用功能，并维护各设备的本地档案\n• 同步公告板、共享日程和公告\n• 管理服务、回复咨询及处理基本错误\n\n3. 存储位置\n• 收藏、文件夹和私人日程等大多数个人数据保存在当前设备的浏览器本地存储中。\n• 帖子、评论、点赞、浏览记录、昵称、设备标识符、管理员帖和共享日程等共享数据可能保存在服务器上。\n• 目前不提供自动云端备份。\n\n4. 向第三方提供\n除法律要求外，我们不会出售用户数据或自行向第三方提供。\n\n5. 用户权利\n• 用户可自行更改昵称、解除设备关联或删除浏览器本地数据。\n• 删除浏览器数据或更换设备后，仅保存在本地的数据可能无法恢复。\n\n6. 离线使用\n• 部分页面和个人数据可通过设备缓存离线访问。\n• 离线更改可能无法立即反映在需要连接服务器的功能中。\n\n联系我们：deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => '说明';
+
+  @override
+  String get paletteZeroTwo => '零二粉';
+
+  @override
+  String get palettePikachu => '皮卡丘黄';
+
+  @override
+  String get paletteMidoriya => '绿谷绿';
+
+  @override
+  String get paletteMiku => '初音薄荷绿';
+
+  @override
+  String get paletteHoshino => '星野紫';
+
+  @override
+  String get paletteKillua => '奇犽白';
+
+  @override
+  String get paletteHachiware => '小八猫蓝';
+
+  @override
+  String get paletteKotori => '小鸟米色';
+
+  @override
+  String get collectionManualHint => '长按项目可移动位置。';
+
+  @override
+  String get collectionNameRequired => '请输入文件夹名称。';
+
+  @override
+  String get collectionReservedName => '请选择愿望清单、收藏夹以外的名称。';
+
+  @override
+  String get collectionEditFolder => '编辑周边文件夹';
+
+  @override
+  String get collectionEditGroup => '编辑分组文件夹';
+
+  @override
+  String get collectionCreateFolder => '创建周边文件夹';
+
+  @override
+  String get collectionCreateGroup => '创建分组文件夹';
+
+  @override
+  String get collectionNewFolder => '新建周边文件夹';
+
+  @override
+  String get collectionNewGroup => '新建分组文件夹';
+
+  @override
+  String get collectionFolderName => '文件夹名称';
+
+  @override
+  String get collectionGroupName => '分组名称';
+
+  @override
+  String get collectionCreate => '创建';
+
+  @override
+  String get collectionIcon => '图标';
+
+  @override
+  String get collectionColor => '颜色';
+
+  @override
+  String get collectionFolderPreview => '周边文件夹预览';
+
+  @override
+  String get collectionGroupPreview => '分组文件夹预览';
+
+  @override
+  String get catalogSearch => '搜索名称、作品、角色或条码';
+
+  @override
+  String get catalogClearSearch => '清除搜索';
+
+  @override
+  String get catalogAll => '全部';
+
+  @override
+  String get catalogMultiSelect => '多选';
+
+  @override
+  String catalogSelected(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String get catalogCancelSelection => '取消选择';
+
+  @override
+  String catalogAddSelected(int count) {
+    return '添加已选的 $count 件';
+  }
+
+  @override
+  String get catalogAdd => '添加';
+
+  @override
+  String get catalogAdding => '正在添加…';
+
+  @override
+  String get catalogAddOwned => '添加到收藏';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return '收藏中有 $count 件';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return '收藏中已有 $count 件，仍可继续添加。';
+  }
+
+  @override
+  String get catalogPickFolder => '下一步可选择保存文件夹，默认选择最上面的文件夹。';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '默认将“$folder”选为保存位置。';
+  }
+
+  @override
+  String get catalogNoResults => '没有搜索结果';
+
+  @override
+  String get catalogTryAnother => '请缩短关键词或选择其他分类。';
+
+  @override
+  String get catalogDestinationHeader => '选择周边保存位置';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return '选择 $count 件周边的保存位置';
+  }
+
+  @override
+  String get catalogDestinationHint => '将已有周边保存到文件夹，想买的周边加入愿望清单。';
+
+  @override
+  String get catalogDestinationFolder => '保存文件夹';
+
+  @override
+  String get catalogChooseFolder => '请选择文件夹';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return '保存到 $folder';
+  }
+
+  @override
+  String get catalogViewFolder => '查看文件夹';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return '已将 $name 添加到 $folder。';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return '已将 $count 件周边添加到 $folder。';
+  }
+
+  @override
+  String get catalogImportFailed => '无法添加数据库周边。';
+
+  @override
+  String get catalogNoFolders => '请先创建文件夹再添加周边。';
+
+  @override
+  String get catalogDuplicateTitle => '收藏中已有此周边';
+
+  @override
+  String get catalogDuplicateConfirm => '部分周边已在收藏中。仍要添加所选周边吗？';
+
+  @override
+  String get settingsNickname => '设置昵称';
+
+  @override
+  String get settingsUnlink => '解除设备关联';
+
+  @override
+  String get settingsUnlinked => '已解除设备关联。本地数据仍保留在此设备上。';
+
+  @override
+  String get settingsPalette => '配色';
+
+  @override
+  String get settingsTextSize => '字号';
+
+  @override
+  String get settingsFont => '字体';
+
+  @override
+  String get settingsSmall => '小';
+
+  @override
+  String get settingsMedium => '中';
+
+  @override
+  String get settingsLarge => '大';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard（默认）';
+
+  @override
+  String get settingsTerms => '服务条款';
+
+  @override
+  String get settingsPrivacy => '隐私政策';
+
+  @override
+  String get settingsLicenses => '许可证与版权';
+
+  @override
+  String get settingsVersion => '应用版本';
+
+  @override
+  String get settingsGoogleLink => '关联 Google 账号';
+
+  @override
+  String get settingsGoogleHint => '使用 Google 登录同一账号';
+
+  @override
+  String get settingsAdjustPhoto => '调整头像';
+
+  @override
+  String get settingsPhotoHint => '拖动照片使其居中，并用滑块调整缩放。';
+
+  @override
+  String get settingsZoom => '缩放';
+
+  @override
+  String get settingsApply => '应用';
+
+  @override
+  String get settingsNicknameLimit => '最多 15 个字符';
+
+  @override
+  String get settingsAdminNickname => '管理员昵称为固定值。';
+
+  @override
+  String get settingsLicenseIntro => 'Deokive 使用自有代码、Flutter 和其他第三方软件包。';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive 许可证说明';
+
+  @override
+  String get settingsCopyright => '版权';
+
+  @override
+  String get settingsOpenSource => '主要开源组件';
+
+  @override
+  String get settingsLicenseHint => '点击下方按钮查看开源许可证全文。';
+
+  @override
+  String get settingsLicenseButton => '查看全部开源声明';
+
+  @override
+  String get collectionTitle => '收藏';
+
+  @override
+  String get collectionFavorites => '收藏夹';
+
+  @override
+  String get collectionFavoriteRemove => '取消收藏';
+
+  @override
+  String collectionItemCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    return '$count 个子文件夹';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return '数量：$count';
+  }
+
+  @override
+  String get collectionSearch => '搜索周边';
+
+  @override
+  String get collectionSearchAll => '搜索全部周边';
+
+  @override
+  String get collectionSearchHint => '按名称、系列或条码搜索';
+
+  @override
+  String get collectionSearchEmpty => '没有匹配的周边。';
+
+  @override
+  String get collectionSearchInstructions => '输入关键词查找收藏中的周边。';
+
+  @override
+  String get collectionNoFolder => '无文件夹';
+
+  @override
+  String get collectionAddGoods => '添加周边';
+
+  @override
+  String get collectionAddFolder => '创建文件夹';
+
+  @override
+  String get collectionAddGroup => '创建分组文件夹';
+
+  @override
+  String get collectionSort => '排序';
+
+  @override
+  String get collectionGoodsSort => '周边排序';
+
+  @override
+  String get collectionCustomSort => '自定义排序';
+
+  @override
+  String get collectionSelect => '选择';
+
+  @override
+  String get collectionSelectAll => '全选';
+
+  @override
+  String get collectionAllSelected => '已全选';
+
+  @override
+  String get collectionDeselectAll => '取消选择';
+
+  @override
+  String get collectionMove => '移动';
+
+  @override
+  String get collectionMoveFolder => '移动到文件夹';
+
+  @override
+  String get collectionDestination => '目标文件夹';
+
+  @override
+  String get collectionNoDestination => '没有可用的目标文件夹。';
+
+  @override
+  String get collectionDeleteFolder => '删除文件夹';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return '要删除文件夹“$folder”吗？';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => '请先清空文件夹再删除。';
+
+  @override
+  String get collectionCannotNestGroup => '分组文件夹不能嵌套。';
+
+  @override
+  String get collectionLoginRequired => '登录后可添加文件夹或周边。';
+
+  @override
+  String get collectionEmpty => '暂无周边。';
+
+  @override
+  String get collectionGroupEmpty => '暂无周边，点击 + 添加。';
+
+  @override
+  String get collectionExportEmpty => '没有可导出的周边。';
+
+  @override
+  String get collectionMore => '更多选项';
+
+  @override
+  String get collectionEdit => '编辑';
+
+  @override
+  String get collectionGroupGoods => '此分组中的周边';
+
+  @override
+  String get collectionListView => '列表视图';
+
+  @override
+  String get collectionGridView => '网格视图';
+
+  @override
+  String get collectionNoDetails => '暂无详情';
+
+  @override
+  String get badgeCollectionTitle => '徽章收藏';
+
+  @override
+  String get badgeEquippedTitle => '已佩戴徽章';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '已佩戴 $count/$total';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '已获得 $count/$total';
+  }
+
+  @override
+  String get badgeCollectionCategory => '收集数量徽章';
+
+  @override
+  String get badgeSpendingCategory => '累计消费徽章';
+
+  @override
+  String get badgeOrganizingCategory => '整理活动徽章';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return '最多可佩戴 $count 枚徽章。';
+  }
+
+  @override
+  String get badgeEquippedStatus => '佩戴中';
+
+  @override
+  String get badgeTapToEquip => '点击佩戴';
+
+  @override
+  String get badgeLocked => '尚未解锁';
+
+  @override
+  String get badgeBackgroundLocked => '所选背景尚未解锁，目前显示已解锁的最高级背景。';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    return '登记至少 $count 件周边';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return '累计记录至少 $amount 的实际消费';
+  }
+
+  @override
+  String get settingsGoogleUnlink => '取消 Google 账号关联';
+
+  @override
+  String get settingsUnlinkAction => '取消关联';
+
+  @override
+  String get settingsGoogleLinked => '已关联';
+
+  @override
+  String get settingsGoogleLinking => '正在关联…';
+
+  @override
+  String get settingsGoogleLinkAction => '关联 Google 账号';
+
+  @override
+  String get settingsGoogleSuccess => '已关联 Google 账号。';
+
+  @override
+  String get settingsGoogleUnlinked => '已取消 Google 账号关联。';
+
+  @override
+  String get settingsGoogleUnlinkHint => '取消关联后，此账号无法使用 Google 登录。仍可使用昵称登录。';
+
+  @override
+  String get settingsGoogleLinkedHint => '昵称与 Google 登录使用同一账号，共享个人资料和公告板记录。';
+
+  @override
+  String get settingsGoogleLinkSetup => '关联 Google 后，可在其他设备访问同一账号和数据。';
+
+  @override
+  String get settingsGoogleLinkError => '无法关联 Google 账号。';
+
+  @override
+  String get settingsGoogleLinkCancelled => '已取消关联操作。';
+
+  @override
+  String get settingsGoogleLinkTaken => '此 Google 账号已关联其他账号。';
+
+  @override
+  String get settingsGoogleLinkLogin => '请先使用昵称登录，再关联 Google。';
+
+  @override
+  String get settingsGoogleLinkMissing => '找不到账号信息，请重新登录。';
+
+  @override
+  String get goodsUnopened => '未拆封';
+
+  @override
+  String get goodsOpened => '已拆封';
+
+  @override
+  String get goodsUsed => '二手';
+
+  @override
+  String get goodsPreorder => '已预订';
+
+  @override
+  String get badgeTitleCount01 => '收藏新手';
+
+  @override
+  String get badgeTitleCount02 => '一只手不够';
+
+  @override
+  String get badgeTitleCount03 => '两只手也不够';
+
+  @override
+  String get badgeTitleCount04 => '桌面征服者';
+
+  @override
+  String get badgeTitleCount05 => '展示柜居民';
+
+  @override
+  String get badgeTitleCount06 => '房间里的仓库';
+
+  @override
+  String get badgeTitleCount07 => '展览主办人';
+
+  @override
+  String get badgeTitleCount08 => '博物馆馆长';
+
+  @override
+  String get badgeTitleCount09 => '周边收藏大神';
+
+  @override
+  String get badgeTitleSpend01 => '钱包初开';
+
+  @override
+  String get badgeTitleSpend02 => '小奢侈';
+
+  @override
+  String get badgeTitleSpend03 => '私房钱终结者';
+
+  @override
+  String get badgeTitleSpend04 => '钱包终结者';
+
+  @override
+  String get badgeTitleSpend05 => '荣誉 VIP';
+
+  @override
+  String get badgeTitleSpend06 => '薪水小偷';
+
+  @override
+  String get badgeTitleSpend07 => '账户清零俱乐部';
+
+  @override
+  String get badgeTitleSpend08 => '周边大股东';
+
+  @override
+  String get badgeTitleSpend09 => '买房基金没了';
+
+  @override
+  String get badgeTitleOrg01 => '初次记录';
+
+  @override
+  String get badgeDescriptionOrg01 => '为至少 1 件周边填写详细信息';
+
+  @override
+  String get badgeTitleOrg02 => '文件夹整理入门';
+
+  @override
+  String get badgeDescriptionOrg02 => '创建至少 1 个文件夹';
+
+  @override
+  String get badgeTitleOrg03 => '分类达人';
+
+  @override
+  String get badgeDescriptionOrg03 => '为至少 10 件周边分类';
+
+  @override
+  String get badgeTitleOrg04 => '信息分析师';
+
+  @override
+  String get badgeDescriptionOrg04 => '为至少 10 件周边记录官方价格';
+
+  @override
+  String get badgeTitleOrg05 => '基本信息齐全';
+
+  @override
+  String get badgeDescriptionOrg05 => '完善至少 20 件周边的基本信息';
+
+  @override
+  String get badgeTitleOrg06 => '数量管理专家';
+
+  @override
+  String get badgeDescriptionOrg06 => '记录至少 1 款数量达 3 件的周边';
+
+  @override
+  String get badgeTitleOrg07 => '整理百科全书';
+
+  @override
+  String get badgeDescriptionOrg07 => '管理至少 5 个文件夹';
+
+  @override
+  String get badgeTitleOrg08 => '未拆封守护者';
+
+  @override
+  String get badgeDescriptionOrg08 => '记录至少 10 件未拆封周边';
+
+  @override
+  String get badgeTitleOrg09 => '整理大师';
+
+  @override
+  String get badgeDescriptionOrg09 => '获得至少 5 枚整理徽章';
+
+  @override
   String get officialXAccounts => '官方 X 账号';
 
   @override
   String get officialXPost => '官方 X 帖子';
 
   @override
-  String get officialXOpenOriginal => '在 X 查看原文';
+  String officialXSource(String account) {
+    return '来源：$account';
+  }
 
   @override
-  String get officialXPrivacy => '加载帖子和图片时，X 可能收集浏览和设备信息。翻译时会将公开帖子正文发送至翻译服务。';
+  String get officialXLoading => '正在加载帖子…';
 
   @override
-  String get officialXPrivacyLink => 'X 隐私说明和设置';
-
-  @override
-  String get officialXLoad => '加载 X 原文及图片';
+  String get officialXUnavailable => '无法加载这条 X 帖子。';
 
   @override
   String get officialXTranslation => '自动翻译';
-
-  @override
-  String get officialXTranslationUnavailable => '无法加载翻译。请查看下方原文。';
 
   @override
   String get badgeEmptySlot => '空槽';
@@ -2131,10 +3593,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get homeCollected => '收藏周边总数';
 
   @override
-  String get homeRecordCount => '记录总数';
+  String get homeFolderCount => '文件夹总数';
 
   @override
-  String get homeFavoriteGenre => '最爱类型';
+  String get homeBadgeCount => '徽章总数';
 
   @override
   String get homeCollectorTitle => '新手收藏家';
@@ -2197,9 +3659,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get homeCosmeticOwned => '已解锁';
 
   @override
-  String get homeUnlockConfirm => '使用积分解锁吗？';
-
-  @override
   String get homeShareProfile => '分享个人资料卡';
 
   @override
@@ -2207,9 +3666,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get homeShareError => '无法创建或分享个人资料图片。';
-
-  @override
-  String get homeAutoGenre => '自动选择';
 
   @override
   String get homeCatalog => '周边数据库';
@@ -2227,7 +3683,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get informationNoticeCategory => '公告';
 
   @override
-  String get informationSearchHint => '搜索话题标签或帖子';
+  String get informationSearchHint => '搜索帖子';
 
   @override
   String get informationSort => '排序';
@@ -2294,11 +3750,800 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get cloudReloadWarning => '要放弃未保存的更改并从服务器重新加载记录吗？';
+
+  @override
+  String get catalogCollectionDestination => '我的周边';
+
+  @override
+  String get catalogAddToChosenFolder => '添加到所选文件夹';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label（$count件）';
+  }
+
+  @override
+  String get catalogOriginalName => '原商品名（机器翻译）';
+
+  @override
+  String get catalogReferenceImage => '系列参考图片';
+
+  @override
+  String get catalogProductPhotoPending => '单品图片待确认';
+
+  @override
+  String get folderIconStorage => '收纳';
+
+  @override
+  String get folderIconGoods => '周边';
+
+  @override
+  String get folderIconMood => '氛围';
+
+  @override
+  String get folderIconAlbum => '相册';
+
+  @override
+  String get folderIconStatus => '状态';
+
+  @override
+  String get folderIconSchedule => '日程';
+
+  @override
+  String get folderIconPlaces => '地点';
+
+  @override
+  String get folderIconInterests => '兴趣';
+
+  @override
+  String get folderIconCharacters => '角色';
+
+  @override
+  String get folderColorRose => '玫瑰色 / 红色 / 粉色';
+
+  @override
+  String get folderColorPeach => '蜜桃色 / 橙色 / 黄色';
+
+  @override
+  String get folderColorSand => '沙色 / 暖中性色';
+
+  @override
+  String get folderColorOlive => '橄榄色 / 绿色';
+
+  @override
+  String get folderColorMint => '薄荷色 / 蓝绿色 / 青色';
+
+  @override
+  String get folderColorSky => '天蓝色 / 蓝色';
+
+  @override
+  String get folderColorIndigo => '靛蓝色 / 紫罗兰色 / 紫色';
+
+  @override
+  String get folderColorNeutral => '中性色';
+
+  @override
+  String get catalogPickerTitle => '搜索周边数据库';
+
+  @override
+  String get catalogNameInput => '周边名称 *';
+
+  @override
+  String get catalogNameHint => '输入名称或在公开数据库中搜索';
+
+  @override
+  String get catalogNameRequired => '请输入周边名称。';
+
+  @override
+  String get catalogPickerSearch => '按名称、角色、作品或店铺搜索';
+
+  @override
+  String get catalogPickerPrompt => '可按已有周边的名称或角色搜索。';
+
+  @override
+  String get catalogPickerEmpty => '没有搜索结果。你可以手动输入名称。';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '$count 条搜索结果';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '已拥有 $count 件';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get goodsDetailTitle => '周邊詳情';
+
+  @override
+  String get goodsNameLabel => '名稱';
+
+  @override
+  String get goodsSeriesLabel => '系列';
+
+  @override
+  String get goodsCategoryLabel => '分類';
+
+  @override
+  String get goodsStatusLabel => '狀態';
+
+  @override
+  String get goodsQuantityLabel => '數量';
+
+  @override
+  String get goodsListPrice => '原價';
+
+  @override
+  String get goodsPaidPrice => '購買價格';
+
+  @override
+  String get goodsPriceCompare => '價格比較';
+
+  @override
+  String get goodsPurchaseDateLabel => '購買日期';
+
+  @override
+  String get goodsMaker => '製造商';
+
+  @override
+  String get goodsMemo => '備註';
+
+  @override
+  String get goodsAtListPrice => '按原價購買';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return '節省 $amount（$rate%）';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return '高於原價 $amount（$rate%）';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return '（原價換算：$amount）';
+  }
+
+  @override
+  String get goodsMovedToFolder => '已移入收藏資料夾。';
+
+  @override
+  String get goodsImported => '從資料庫新增';
+
+  @override
+  String goodsImportedSource(String source) {
+    return '來源：$source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive 服務條款（摘要）\n\n1. 服務目的\nDeokive 是用於記錄和整理周邊收藏的個人檔案服務。\n\n2. 帳戶與責任\n使用者應自行管理暱稱、裝置資訊等連結資料，並對因疏忽造成的問題負責。\n\n3. 內容\n使用者對其撰寫或上傳的貼文、留言和圖片負責。Deokive 僅在提供服務所需的範圍內處理這些資料。\n\n4. 禁止行為\n禁止侵犯他人權利、發布非法內容或干擾服務營運。\n\n5. 條款變更\n條款變更將透過公告或更新通知。';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive 隱私權政策（摘要）\n\n1. 蒐集的資料\n• 裝置與個人資料：裝置識別碼、暱稱、選填的個人照片\n• 個人檔案：使用者輸入的周邊與資料夾資訊、私人行程、備註和圖片\n• 共享資料：公告板貼文、留言、按讚、瀏覽紀錄、管理員公告與資訊貼文、共享行程\n• 選填資料：連結 Google 帳戶時，由 Google 提供的部分基本個人資料\n\n2. 使用目的\n• 提供網頁應用程式功能，並維護各裝置的本機檔案\n• 同步公告板、共享行程和公告\n• 管理服務、回覆詢問與處理基本錯誤\n\n3. 儲存位置\n• 收藏、資料夾和私人行程等大多數個人資料儲存在當前裝置的瀏覽器本機儲存區。\n• 貼文、留言、按讚、瀏覽紀錄、暱稱、裝置識別碼、管理員貼文及共享行程等共享資料可能儲存在伺服器上。\n• 目前未提供自動雲端備份。\n\n4. 向第三方提供\n除法律要求外，我們不會出售使用者資料或自行向第三方提供。\n\n5. 使用者權利\n• 使用者可自行變更暱稱、解除裝置連結或刪除瀏覽器本機資料。\n• 刪除瀏覽器資料或更換裝置後，僅儲存在本機的資料可能無法復原。\n\n6. 離線使用\n• 部分頁面和個人資料可透過裝置快取在離線時查看。\n• 離線變更可能無法立即反映在需要連線至伺服器的功能中。\n\n聯絡我們：deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => '說明';
+
+  @override
+  String get paletteZeroTwo => '零二粉';
+
+  @override
+  String get palettePikachu => '皮卡丘黃';
+
+  @override
+  String get paletteMidoriya => '綠谷綠';
+
+  @override
+  String get paletteMiku => '初音薄荷綠';
+
+  @override
+  String get paletteHoshino => '星野紫';
+
+  @override
+  String get paletteKillua => '奇犽白';
+
+  @override
+  String get paletteHachiware => '小八貓藍';
+
+  @override
+  String get paletteKotori => '小鳥米色';
+
+  @override
+  String get collectionManualHint => '長按項目即可移動。';
+
+  @override
+  String get collectionNameRequired => '請輸入資料夾名稱。';
+
+  @override
+  String get collectionReservedName => '請選擇願望清單、我的最愛以外的名稱。';
+
+  @override
+  String get collectionEditFolder => '編輯周邊資料夾';
+
+  @override
+  String get collectionEditGroup => '編輯群組資料夾';
+
+  @override
+  String get collectionCreateFolder => '建立周邊資料夾';
+
+  @override
+  String get collectionCreateGroup => '建立群組資料夾';
+
+  @override
+  String get collectionNewFolder => '新建周邊資料夾';
+
+  @override
+  String get collectionNewGroup => '新建群組資料夾';
+
+  @override
+  String get collectionFolderName => '資料夾名稱';
+
+  @override
+  String get collectionGroupName => '群組名稱';
+
+  @override
+  String get collectionCreate => '建立';
+
+  @override
+  String get collectionIcon => '圖示';
+
+  @override
+  String get collectionColor => '顏色';
+
+  @override
+  String get collectionFolderPreview => '周邊資料夾預覽';
+
+  @override
+  String get collectionGroupPreview => '群組資料夾預覽';
+
+  @override
+  String get catalogSearch => '搜尋名稱、作品、角色或條碼';
+
+  @override
+  String get catalogClearSearch => '清除搜尋';
+
+  @override
+  String get catalogAll => '全部';
+
+  @override
+  String get catalogMultiSelect => '多選';
+
+  @override
+  String catalogSelected(int count) {
+    return '已選擇 $count 項';
+  }
+
+  @override
+  String get catalogCancelSelection => '取消選取';
+
+  @override
+  String catalogAddSelected(int count) {
+    return '新增已選的 $count 件';
+  }
+
+  @override
+  String get catalogAdd => '新增';
+
+  @override
+  String get catalogAdding => '正在新增…';
+
+  @override
+  String get catalogAddOwned => '新增到收藏';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return '收藏中有 $count 件';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return '收藏中已有 $count 件，仍可繼續新增。';
+  }
+
+  @override
+  String get catalogPickFolder => '下一步可選擇儲存資料夾，預設選取最上方的資料夾。';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '預設將「$folder」選為儲存位置。';
+  }
+
+  @override
+  String get catalogNoResults => '沒有搜尋結果';
+
+  @override
+  String get catalogTryAnother => '請縮短關鍵字或選擇其他分類。';
+
+  @override
+  String get catalogDestinationHeader => '選擇周邊儲存位置';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return '選擇 $count 件周邊的儲存位置';
+  }
+
+  @override
+  String get catalogDestinationHint => '將已擁有的周邊儲存到資料夾，想買的周邊加入願望清單。';
+
+  @override
+  String get catalogDestinationFolder => '儲存資料夾';
+
+  @override
+  String get catalogChooseFolder => '請選擇資料夾';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return '儲存到 $folder';
+  }
+
+  @override
+  String get catalogViewFolder => '查看資料夾';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return '已將 $name 新增到 $folder。';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return '已將 $count 件周邊新增到 $folder。';
+  }
+
+  @override
+  String get catalogImportFailed => '無法新增資料庫周邊。';
+
+  @override
+  String get catalogNoFolders => '請先建立資料夾再新增周邊。';
+
+  @override
+  String get catalogDuplicateTitle => '收藏中已有此周邊';
+
+  @override
+  String get catalogDuplicateConfirm => '部分周邊已在收藏中。仍要新增所選周邊嗎？';
+
+  @override
+  String get settingsNickname => '設定暱稱';
+
+  @override
+  String get settingsUnlink => '解除裝置連結';
+
+  @override
+  String get settingsUnlinked => '已解除裝置連結。本機資料仍保留在此裝置上。';
+
+  @override
+  String get settingsPalette => '配色';
+
+  @override
+  String get settingsTextSize => '字體大小';
+
+  @override
+  String get settingsFont => '字型';
+
+  @override
+  String get settingsSmall => '小';
+
+  @override
+  String get settingsMedium => '中';
+
+  @override
+  String get settingsLarge => '大';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard（預設）';
+
+  @override
+  String get settingsTerms => '服務條款';
+
+  @override
+  String get settingsPrivacy => '隱私權政策';
+
+  @override
+  String get settingsLicenses => '授權條款與著作權';
+
+  @override
+  String get settingsVersion => '應用程式版本';
+
+  @override
+  String get settingsGoogleLink => '連結 Google 帳戶';
+
+  @override
+  String get settingsGoogleHint => '使用 Google 登入同一帳戶';
+
+  @override
+  String get settingsAdjustPhoto => '調整個人照片';
+
+  @override
+  String get settingsPhotoHint => '拖曳照片使其置中，並用滑桿調整縮放。';
+
+  @override
+  String get settingsZoom => '縮放';
+
+  @override
+  String get settingsApply => '套用';
+
+  @override
+  String get settingsNicknameLimit => '最多 15 個字元';
+
+  @override
+  String get settingsAdminNickname => '管理員暱稱為固定值。';
+
+  @override
+  String get settingsLicenseIntro => 'Deokive 使用自有程式碼、Flutter 和其他第三方套件。';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive 授權說明';
+
+  @override
+  String get settingsCopyright => '著作權';
+
+  @override
+  String get settingsOpenSource => '主要開放原始碼元件';
+
+  @override
+  String get settingsLicenseHint => '按下方按鈕查看開放原始碼授權全文。';
+
+  @override
+  String get settingsLicenseButton => '查看所有開放原始碼聲明';
+
+  @override
+  String get collectionTitle => '收藏';
+
+  @override
+  String get collectionFavorites => '我的最愛';
+
+  @override
+  String get collectionFavoriteRemove => '從我的最愛移除';
+
+  @override
+  String collectionItemCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    return '$count 個子資料夾';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '已選擇 $count 項';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return '數量：$count';
+  }
+
+  @override
+  String get collectionSearch => '搜尋周邊';
+
+  @override
+  String get collectionSearchAll => '搜尋所有周邊';
+
+  @override
+  String get collectionSearchHint => '依名稱、系列或條碼搜尋';
+
+  @override
+  String get collectionSearchEmpty => '沒有符合的周邊。';
+
+  @override
+  String get collectionSearchInstructions => '輸入關鍵字搜尋收藏中的周邊。';
+
+  @override
+  String get collectionNoFolder => '無資料夾';
+
+  @override
+  String get collectionAddGoods => '新增周邊';
+
+  @override
+  String get collectionAddFolder => '建立資料夾';
+
+  @override
+  String get collectionAddGroup => '建立群組資料夾';
+
+  @override
+  String get collectionSort => '排序';
+
+  @override
+  String get collectionGoodsSort => '周邊排序';
+
+  @override
+  String get collectionCustomSort => '自訂排序';
+
+  @override
+  String get collectionSelect => '選擇';
+
+  @override
+  String get collectionSelectAll => '全選';
+
+  @override
+  String get collectionAllSelected => '已全選';
+
+  @override
+  String get collectionDeselectAll => '取消選取';
+
+  @override
+  String get collectionMove => '移動';
+
+  @override
+  String get collectionMoveFolder => '移動到資料夾';
+
+  @override
+  String get collectionDestination => '目的地資料夾';
+
+  @override
+  String get collectionNoDestination => '沒有可用的目的地資料夾。';
+
+  @override
+  String get collectionDeleteFolder => '刪除資料夾';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return '要刪除資料夾「$folder」嗎？';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => '請先清空資料夾再刪除。';
+
+  @override
+  String get collectionCannotNestGroup => '群組資料夾無法巢狀放置。';
+
+  @override
+  String get collectionLoginRequired => '登入後可新增資料夾或周邊。';
+
+  @override
+  String get collectionEmpty => '尚無周邊。';
+
+  @override
+  String get collectionGroupEmpty => '尚無周邊，點選 + 新增。';
+
+  @override
+  String get collectionExportEmpty => '沒有可匯出的周邊。';
+
+  @override
+  String get collectionMore => '更多選項';
+
+  @override
+  String get collectionEdit => '編輯';
+
+  @override
+  String get collectionGroupGoods => '此群組的周邊';
+
+  @override
+  String get collectionListView => '清單檢視';
+
+  @override
+  String get collectionGridView => '格狀檢視';
+
+  @override
+  String get collectionNoDetails => '尚無詳細資料';
+
+  @override
+  String get badgeCollectionTitle => '徽章收藏';
+
+  @override
+  String get badgeEquippedTitle => '已佩戴徽章';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '已佩戴 $count/$total';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '已獲得 $count/$total';
+  }
+
+  @override
+  String get badgeCollectionCategory => '收集數量徽章';
+
+  @override
+  String get badgeSpendingCategory => '累計消費徽章';
+
+  @override
+  String get badgeOrganizingCategory => '整理活動徽章';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return '最多可佩戴 $count 枚徽章。';
+  }
+
+  @override
+  String get badgeEquippedStatus => '佩戴中';
+
+  @override
+  String get badgeTapToEquip => '點選佩戴';
+
+  @override
+  String get badgeLocked => '尚未解鎖';
+
+  @override
+  String get badgeBackgroundLocked => '所選背景尚未解鎖，目前顯示已解鎖的最高級背景。';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    return '登記至少 $count 件周邊';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return '累計記錄至少 $amount 的實際消費';
+  }
+
+  @override
+  String get settingsGoogleUnlink => '取消 Google 帳戶連結';
+
+  @override
+  String get settingsUnlinkAction => '取消連結';
+
+  @override
+  String get settingsGoogleLinked => '已連結';
+
+  @override
+  String get settingsGoogleLinking => '正在連結…';
+
+  @override
+  String get settingsGoogleLinkAction => '連結 Google 帳戶';
+
+  @override
+  String get settingsGoogleSuccess => '已連結 Google 帳戶。';
+
+  @override
+  String get settingsGoogleUnlinked => '已取消 Google 帳戶連結。';
+
+  @override
+  String get settingsGoogleUnlinkHint => '取消連結後，此帳戶無法使用 Google 登入。仍可使用暱稱登入。';
+
+  @override
+  String get settingsGoogleLinkedHint => '暱稱與 Google 登入使用同一帳戶，共享個人資料和公告板紀錄。';
+
+  @override
+  String get settingsGoogleLinkSetup => '連結 Google 後，可在其他裝置存取同一帳戶與資料。';
+
+  @override
+  String get settingsGoogleLinkError => '無法連結 Google 帳戶。';
+
+  @override
+  String get settingsGoogleLinkCancelled => '已取消連結操作。';
+
+  @override
+  String get settingsGoogleLinkTaken => '此 Google 帳戶已連結其他帳戶。';
+
+  @override
+  String get settingsGoogleLinkLogin => '請先使用暱稱登入，再連結 Google。';
+
+  @override
+  String get settingsGoogleLinkMissing => '找不到帳戶資料，請重新登入。';
+
+  @override
+  String get goodsUnopened => '未拆封';
+
+  @override
+  String get goodsOpened => '已拆封';
+
+  @override
+  String get goodsUsed => '二手';
+
+  @override
+  String get goodsPreorder => '已預訂';
+
+  @override
+  String get badgeTitleCount01 => '收藏新手';
+
+  @override
+  String get badgeTitleCount02 => '一隻手不夠';
+
+  @override
+  String get badgeTitleCount03 => '兩隻手也不夠';
+
+  @override
+  String get badgeTitleCount04 => '桌面征服者';
+
+  @override
+  String get badgeTitleCount05 => '展示櫃居民';
+
+  @override
+  String get badgeTitleCount06 => '房間裡的倉庫';
+
+  @override
+  String get badgeTitleCount07 => '展覽主辦人';
+
+  @override
+  String get badgeTitleCount08 => '博物館館長';
+
+  @override
+  String get badgeTitleCount09 => '周邊收藏大神';
+
+  @override
+  String get badgeTitleSpend01 => '錢包初開';
+
+  @override
+  String get badgeTitleSpend02 => '小奢侈';
+
+  @override
+  String get badgeTitleSpend03 => '私房錢終結者';
+
+  @override
+  String get badgeTitleSpend04 => '錢包終結者';
+
+  @override
+  String get badgeTitleSpend05 => '榮譽 VIP';
+
+  @override
+  String get badgeTitleSpend06 => '薪水小偷';
+
+  @override
+  String get badgeTitleSpend07 => '帳戶清零俱樂部';
+
+  @override
+  String get badgeTitleSpend08 => '周邊大股東';
+
+  @override
+  String get badgeTitleSpend09 => '買房基金沒了';
+
+  @override
+  String get badgeTitleOrg01 => '初次記錄';
+
+  @override
+  String get badgeDescriptionOrg01 => '為至少 1 件周邊填寫詳細資料';
+
+  @override
+  String get badgeTitleOrg02 => '資料夾整理入門';
+
+  @override
+  String get badgeDescriptionOrg02 => '建立至少 1 個資料夾';
+
+  @override
+  String get badgeTitleOrg03 => '分類達人';
+
+  @override
+  String get badgeDescriptionOrg03 => '為至少 10 件周邊分類';
+
+  @override
+  String get badgeTitleOrg04 => '資訊分析師';
+
+  @override
+  String get badgeDescriptionOrg04 => '為至少 10 件周邊記錄官方價格';
+
+  @override
+  String get badgeTitleOrg05 => '基本資料齊全';
+
+  @override
+  String get badgeDescriptionOrg05 => '完善至少 20 件周邊的基本資料';
+
+  @override
+  String get badgeTitleOrg06 => '數量管理專家';
+
+  @override
+  String get badgeDescriptionOrg06 => '記錄至少 1 款數量達 3 件的周邊';
+
+  @override
+  String get badgeTitleOrg07 => '整理百科全書';
+
+  @override
+  String get badgeDescriptionOrg07 => '管理至少 5 個資料夾';
+
+  @override
+  String get badgeTitleOrg08 => '未拆封守護者';
+
+  @override
+  String get badgeDescriptionOrg08 => '記錄至少 10 件未拆封周邊';
+
+  @override
+  String get badgeTitleOrg09 => '整理大師';
+
+  @override
+  String get badgeDescriptionOrg09 => '獲得至少 5 枚整理徽章';
 
   @override
   String get officialXAccounts => '官方 X 帳號';
@@ -2307,22 +4552,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get officialXPost => '官方 X 貼文';
 
   @override
-  String get officialXOpenOriginal => '在 X 查看原文';
+  String officialXSource(String account) {
+    return '來源：$account';
+  }
 
   @override
-  String get officialXPrivacy => '載入貼文和圖片時，X 可能收集瀏覽及裝置資訊。翻譯時會將公開貼文正文傳送至翻譯服務。';
+  String get officialXLoading => '正在載入貼文…';
 
   @override
-  String get officialXPrivacyLink => 'X 隱私資訊和設定';
-
-  @override
-  String get officialXLoad => '載入 X 原文及圖片';
+  String get officialXUnavailable => '無法載入這則 X 貼文。';
 
   @override
   String get officialXTranslation => '自動翻譯';
-
-  @override
-  String get officialXTranslationUnavailable => '無法載入翻譯。請查看下方原文。';
 
   @override
   String get badgeEmptySlot => '空欄位';
@@ -3277,10 +5518,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeCollected => '收藏周邊總數';
 
   @override
-  String get homeRecordCount => '紀錄總數';
+  String get homeFolderCount => '資料夾總數';
 
   @override
-  String get homeFavoriteGenre => '最愛類型';
+  String get homeBadgeCount => '徽章總數';
 
   @override
   String get homeCollectorTitle => '新手收藏家';
@@ -3343,9 +5584,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeCosmeticOwned => '已解鎖';
 
   @override
-  String get homeUnlockConfirm => '使用點數解鎖嗎？';
-
-  @override
   String get homeShareProfile => '分享個人資料卡';
 
   @override
@@ -3353,9 +5591,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeShareError => '無法建立或分享個人資料圖片。';
-
-  @override
-  String get homeAutoGenre => '自動選擇';
 
   @override
   String get homeCatalog => '周邊資料庫';
@@ -3373,7 +5608,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get informationNoticeCategory => '公告';
 
   @override
-  String get informationSearchHint => '搜尋主題標籤或貼文';
+  String get informationSearchHint => '搜尋貼文';
 
   @override
   String get informationSort => '排序';
@@ -3440,4 +5675,106 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cloudReloadWarning => '要捨棄未儲存的變更並從伺服器重新載入紀錄嗎？';
+
+  @override
+  String get catalogCollectionDestination => '我的周邊';
+
+  @override
+  String get catalogAddToChosenFolder => '加入所選資料夾';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label（$count件）';
+  }
+
+  @override
+  String get catalogOriginalName => '原商品名稱（機器翻譯）';
+
+  @override
+  String get catalogReferenceImage => '系列參考圖片';
+
+  @override
+  String get catalogProductPhotoPending => '單品圖片待確認';
+
+  @override
+  String get folderIconStorage => '收納';
+
+  @override
+  String get folderIconGoods => '周邊';
+
+  @override
+  String get folderIconMood => '氛圍';
+
+  @override
+  String get folderIconAlbum => '相簿';
+
+  @override
+  String get folderIconStatus => '狀態';
+
+  @override
+  String get folderIconSchedule => '行程';
+
+  @override
+  String get folderIconPlaces => '地點';
+
+  @override
+  String get folderIconInterests => '興趣';
+
+  @override
+  String get folderIconCharacters => '角色';
+
+  @override
+  String get folderColorRose => '玫瑰色 / 紅色 / 粉色';
+
+  @override
+  String get folderColorPeach => '蜜桃色 / 橙色 / 黃色';
+
+  @override
+  String get folderColorSand => '沙色 / 暖中性色';
+
+  @override
+  String get folderColorOlive => '橄欖色 / 綠色';
+
+  @override
+  String get folderColorMint => '薄荷色 / 藍綠色 / 青色';
+
+  @override
+  String get folderColorSky => '天藍色 / 藍色';
+
+  @override
+  String get folderColorIndigo => '靛藍色 / 紫羅蘭色 / 紫色';
+
+  @override
+  String get folderColorNeutral => '中性色';
+
+  @override
+  String get catalogPickerTitle => '搜尋周邊資料庫';
+
+  @override
+  String get catalogNameInput => '周邊名稱 *';
+
+  @override
+  String get catalogNameHint => '輸入名稱或在公開資料庫中搜尋';
+
+  @override
+  String get catalogNameRequired => '請輸入周邊名稱。';
+
+  @override
+  String get catalogPickerSearch => '依名稱、角色、作品或店家搜尋';
+
+  @override
+  String get catalogPickerPrompt => '可依已有周邊的名稱或角色搜尋。';
+
+  @override
+  String get catalogPickerEmpty => '沒有搜尋結果。你可以手動輸入名稱。';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '$count 筆搜尋結果';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '已擁有 $count 件';
+  }
 }

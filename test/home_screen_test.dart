@@ -1,3 +1,4 @@
+import 'package:deokive/models/folder_item.dart';
 import 'package:deokive/models/goods_item.dart';
 import 'package:deokive/models/home_profile.dart';
 import 'package:deokive/screens/home_screen.dart';
@@ -100,25 +101,88 @@ void main() {
       await tester.binding.setSurfaceSize(Size(width, 820));
       await tester.pumpWidget(_testApp(app));
       await tester.pumpAndSettle();
-      final profile = find.byType(HomeProfileCard);
-      final badgeRow = find.descendant(
-        of: profile,
-        matching: find.byWidgetPredicate((widget) =>
-            widget is Row && widget.children.whereType<Expanded>().length == 3),
-      );
-      expect(badgeRow, findsOneWidget);
-      final slots =
-          find.descendant(of: badgeRow, matching: find.byType(Expanded));
-      final rects = slots
-          .evaluate()
-          .map((element) => tester.getRect(find.byElementPredicate(
-              (candidate) => identical(candidate, element))))
-          .toList();
-      expect(rects.length, 3);
+      final rects = List.generate(
+          3,
+          (index) =>
+              tester.getRect(find.byKey(ValueKey('home-badge-slot-$index'))));
       expect(rects[0].width, closeTo(rects[1].width, 0.1));
       expect(rects[1].width, closeTo(rects[2].width, 0.1));
       expect(rects.map((rect) => rect.top).toSet(), hasLength(1));
     }
+  });
+
+  testWidgets(
+      'profile controls and collection totals fit at phone and desktop widths',
+      (tester) async {
+    final app = AppState();
+    const group = FolderItem(
+      id: 'group',
+      name: 'Group',
+      icon: Icons.folder,
+      color: Colors.pink,
+      isGroup: true,
+    );
+    app.folders.addAll([
+      group,
+      group.copyWith(
+          id: 'child', name: 'Child', isGroup: false, parentId: group.id),
+      group.copyWith(
+          id: 'old-wishlist',
+          name: 'Wishlist',
+          isGroup: false,
+          isSystemWishlist: true),
+    ]);
+    app.goodsItems.addAll([
+      _good('owned', 'Owned').copyWith(folderId: 'child', quantity: 2),
+      _good('liked', 'Liked')
+          .copyWith(folderId: 'child', quantity: 4, isFavorite: true),
+      _good('wish', 'Wish', wishlist: true)
+          .copyWith(folderId: 'child', quantity: 6),
+      _good('older-item', 'Older wishlist item')
+          .copyWith(folderId: 'old-wishlist', quantity: 8),
+      _good('reserved-item', 'Reserved wishlist item')
+          .copyWith(folderId: kSystemWishlistFolderId, quantity: 1),
+    ]);
+
+    Finder profileMetric(String label) => find
+        .ancestor(of: find.text(label), matching: find.byType(Column))
+        .first;
+    void expectMetric(String label, int value) {
+      expect(
+          find.descendant(
+              of: profileMetric(label), matching: find.text('$value')),
+          findsOneWidget);
+    }
+
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final width in [320.0, 944.0]) {
+      await tester.binding.setSurfaceSize(Size(width, 820));
+      await tester.pumpWidget(_testApp(app));
+      await tester.pumpAndSettle();
+
+      final profile = find.byType(HomeProfileCard);
+      final edit = find.descendant(
+          of: profile,
+          matching: find.widgetWithIcon(IconButton, Icons.tune_rounded));
+      expect(tester.getRect(profile).right - tester.getRect(edit).right,
+          closeTo(14, .1));
+
+      expectMetric('총 수집 굿즈 수', 2);
+      expectMetric('총 폴더 수', 2);
+      expectMetric('총 배지 수', 5);
+      expect(find.text('총 기록 수'), findsNothing);
+      final metrics = ['총 수집 굿즈 수', '총 폴더 수', '총 배지 수']
+          .map((label) => tester.getRect(profileMetric(label)))
+          .toList();
+      expect(metrics.map((rect) => rect.top).toSet(), hasLength(1));
+      expect(metrics[0].width, closeTo(metrics[1].width, .1));
+      expect(metrics[1].width, closeTo(metrics[2].width, .1));
+    }
+
+    app.toggleFavorite('liked');
+    await tester.pumpAndSettle();
+    expectMetric('총 수집 굿즈 수', 6);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('home DB panel fits on a narrow phone screen', (tester) async {
@@ -185,18 +249,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('share sheet prepares the profile and showcase PNG',
+  testWidgets('profile screens omit the favorite genre and can share a PNG',
       (tester) async {
     final app = AppState();
     app.goodsItems.add(_good('acrylic', 'Acrylic stand'));
+    app.setFavoriteGenre('Animation');
     app.assignShowcaseSlot(0, 'acrylic');
     await tester.pumpWidget(_testApp(app));
+    expect(find.text('Animation'), findsNothing);
+    expect(find.text('0 P'), findsOneWidget);
+
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(
+        find.descendant(of: sheet, matching: find.text('0 P')), findsOneWidget);
+    expect(
+        tester.widget<ListTile>(find.widgetWithText(ListTile, '잔물결')).enabled,
+        isFalse);
+    expect(
+        find.descendant(of: sheet, matching: find.text('최애 장르')), findsNothing);
+    expect(find.descendant(of: sheet, matching: find.byType(ChoiceChip)),
+        findsNothing);
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byTooltip('프로필 카드 공유'));
     await tester.pumpAndSettle();
 
-    final sheet = find.byType(BottomSheet);
     expect(find.descendant(of: sheet, matching: find.byType(HomeProfileCard)),
         findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Animation')),
+        findsNothing);
     expect(find.descendant(of: sheet, matching: find.text('Acrylic stand')),
         findsOneWidget);
     final share = find.widgetWithText(FilledButton, '이미지 공유');
@@ -212,21 +296,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('unlocked profile styles survive serialization and apply without cost',
-      () {
+  test('goods and badges do not grant points or unlock profile styles', () {
     final app = AppState();
+    expect(app.collectionPoints, 0);
     expect(app.applyHomeCosmetic(HomeCosmetic.halo, skinSlot: false), isFalse);
     app.goodsItems.addAll([_good('a', 'A'), _good('b', 'B')]);
-    final balance = app.collectionPoints;
-    expect(app.applyHomeCosmetic(HomeCosmetic.halo, skinSlot: false), isTrue);
-    expect(app.collectionPoints, balance - HomeCosmetic.halo.cost);
-    app.applyHomeCosmetic(null, skinSlot: false);
-    app.applyHomeCosmetic(HomeCosmetic.halo, skinSlot: false);
-    expect(app.collectionPoints, balance - HomeCosmetic.halo.cost);
-    app.setFavoriteGenre('Figure');
-    app.assignShowcaseSlot(3, 'a');
-    final restored = HomeProfile.fromJson(app.homeProfile.toJson());
+    expect(app.totalUnlockedBadgeCount, greaterThan(0));
+    expect(app.collectionPoints, 0);
+    expect(app.applyHomeCosmetic(HomeCosmetic.halo, skinSlot: false), isFalse);
+    expect(app.homeProfile.unlocked, isEmpty);
+    expect(app.homeProfile.frame, isNull);
+  });
+
+  test('existing unlocked profile styles survive switching and serialization',
+      () {
+    final saved = HomeProfile.fromJson({
+      'slots': [null, null, null, 'a'],
+      'unlocked': ['halo'],
+      'frame': 'halo',
+      'genre': 'Figure',
+    });
+    final reapplied = saved
+        .apply(null, skinSlot: false)
+        .apply(HomeCosmetic.halo, skinSlot: false);
+    final restored = HomeProfile.fromJson(reapplied.toJson());
     expect(restored.frame, HomeCosmetic.halo);
+    expect(restored.unlocked, {HomeCosmetic.halo});
     expect(restored.favoriteGenre, 'Figure');
     expect(restored.slots[3], 'a');
   });

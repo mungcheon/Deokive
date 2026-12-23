@@ -9,30 +9,718 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get goodsDetailTitle => '굿즈 상세';
+
+  @override
+  String get goodsNameLabel => '이름';
+
+  @override
+  String get goodsSeriesLabel => '시리즈';
+
+  @override
+  String get goodsCategoryLabel => '카테고리';
+
+  @override
+  String get goodsStatusLabel => '상태';
+
+  @override
+  String get goodsQuantityLabel => '개수';
+
+  @override
+  String get goodsListPrice => '정가';
+
+  @override
+  String get goodsPaidPrice => '구매가';
+
+  @override
+  String get goodsPriceCompare => '가격 비교';
+
+  @override
+  String get goodsPurchaseDateLabel => '구매 날짜';
+
+  @override
+  String get goodsMaker => '제조사';
+
+  @override
+  String get goodsMemo => '메모';
+
+  @override
+  String get goodsAtListPrice => '정가 구매';
+
+  @override
+  String goodsPriceSaved(String amount, String rate) {
+    return '$amount 이득 ($rate%)';
+  }
+
+  @override
+  String goodsPriceOver(String amount, String rate) {
+    return '$amount 손해 ($rate%)';
+  }
+
+  @override
+  String goodsConvertedListPrice(String amount) {
+    return ' (정가 환산 $amount)';
+  }
+
+  @override
+  String get goodsMovedToFolder => '보유 폴더로 이동했어요.';
+
+  @override
+  String get goodsImported => 'DB에서 추가';
+
+  @override
+  String goodsImportedSource(String source) {
+    return '출처: $source';
+  }
+
+  @override
+  String get settingsTermsBody =>
+      'Deokive 이용약관 (요약)\n\n1. 서비스 목적\nDeokive는 굿즈 컬렉션을 기록하고 정리하기 위한 개인 아카이브 서비스입니다.\n\n2. 계정과 책임\n이용자는 닉네임, 기기 정보 등 자신의 연결 정보를 스스로 관리해야 하며, 부주의로 인한 문제에 대한 책임은 이용자 본인에게 있습니다.\n\n3. 콘텐츠\n이용자가 작성하거나 업로드한 글, 댓글, 이미지의 책임은 이용자에게 있습니다. Deokive는 서비스 제공을 위한 범위 안에서만 해당 데이터를 처리합니다.\n\n4. 금지 행위\n타인의 권리를 침해하는 행위, 불법 콘텐츠 게시, 서비스 운영을 방해하는 행위는 금지됩니다.\n\n5. 약관 변경\n약관이 변경되면 공지나 업데이트를 통해 안내합니다.';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Deokive 개인정보 처리방침 (요약)\n\n1. 수집 항목\n- 기기/프로필: 기기 식별값, 닉네임, 프로필 이미지(선택)\n- 개인 보관 데이터: 사용자가 입력한 굿즈 정보, 폴더 정보, 개인 일정, 메모, 이미지\n- 공유 데이터: 게시판 글, 댓글, 좋아요, 조회 기록, 관리자 공지/정보글, 공유 일정\n- 선택 항목: 구글 계정 연동 시 구글이 제공하는 기본 프로필 정보 일부\n\n2. 이용 목적\n- 웹앱 기능 제공\n- 기기별 로컬 보관함 유지\n- 게시판/공유 일정/공지 데이터 동기화\n- 관리자 운영, 문의 응답, 기본적인 오류 대응\n\n3. 저장 위치\n- 개인 굿즈 보관함, 폴더, 개인 일정 등 대부분의 개인 데이터는 현재 이 기기의 브라우저 로컬 저장소에 저장됩니다.\n- 게시판 글/댓글, 좋아요, 조회 기록, 닉네임, 기기 식별값, 관리자 공지/정보글, 공유 일정처럼 여러 사용자가 함께 봐야 하는 데이터는 서버에 저장될 수 있습니다.\n- 현재 별도의 자동 클라우드 백업 기능은 제공하지 않습니다.\n\n4. 제3자 제공\n법령에 따른 경우를 제외하고 이용자 데이터를 외부에 판매하거나 임의 제공하지 않습니다.\n\n5. 이용자 권리\n- 이용자는 닉네임 변경, 기기 연결 해제, 브라우저 로컬 데이터 삭제 등을 직접 수행할 수 있습니다.\n- 브라우저 데이터 삭제 또는 기기 변경 시, 로컬에만 저장된 개인 보관 데이터는 복구되지 않을 수 있습니다.\n\n6. 오프라인 사용\n- 일부 화면과 개인 보관 데이터는 오프라인 상태에서도 기기 캐시를 통해 열람될 수 있습니다.\n- 오프라인 상태에서 변경한 내용은 서버 연결이 필요한 기능에 즉시 반영되지 않을 수 있습니다.\n\n문의: deokivecs@gmail.com';
+
+  @override
+  String get settingsNotice => '안내';
+
+  @override
+  String get paletteZeroTwo => '제로투 핑크';
+
+  @override
+  String get palettePikachu => '피카츄 옐로우';
+
+  @override
+  String get paletteMidoriya => '미도리야 그린';
+
+  @override
+  String get paletteMiku => '미쿠 민트';
+
+  @override
+  String get paletteHoshino => '호시노 퍼플';
+
+  @override
+  String get paletteKillua => '키르아 화이트';
+
+  @override
+  String get paletteHachiware => '하치와레 블루';
+
+  @override
+  String get paletteKotori => '코토리 베이지';
+
+  @override
+  String get collectionManualHint => '항목을 길게 눌러 원하는 위치로 이동하세요.';
+
+  @override
+  String get collectionNameRequired => '폴더 이름을 입력해 주세요.';
+
+  @override
+  String get collectionReservedName => '위시리스트, 즐겨찾기 같은 시스템 이름은 사용할 수 없어요.';
+
+  @override
+  String get collectionEditFolder => '굿즈 폴더 수정';
+
+  @override
+  String get collectionEditGroup => '굿즈 묶음 수정';
+
+  @override
+  String get collectionCreateFolder => '굿즈 폴더 만들기';
+
+  @override
+  String get collectionCreateGroup => '굿즈 묶음 만들기';
+
+  @override
+  String get collectionNewFolder => '새 굿즈 폴더';
+
+  @override
+  String get collectionNewGroup => '새 굿즈 묶음';
+
+  @override
+  String get collectionFolderName => '폴더 이름';
+
+  @override
+  String get collectionGroupName => '묶음 이름';
+
+  @override
+  String get collectionCreate => '생성';
+
+  @override
+  String get collectionIcon => '아이콘';
+
+  @override
+  String get collectionColor => '색상';
+
+  @override
+  String get collectionFolderPreview => '굿즈 폴더 미리보기';
+
+  @override
+  String get collectionGroupPreview => '굿즈 묶음 미리보기';
+
+  @override
+  String get catalogSearch => '굿즈명, 작품, 캐릭터, 바코드 검색';
+
+  @override
+  String get catalogClearSearch => '검색어 지우기';
+
+  @override
+  String get catalogAll => '전체';
+
+  @override
+  String get catalogMultiSelect => '여러 개 선택';
+
+  @override
+  String catalogSelected(int count) {
+    return '$count개 선택됨';
+  }
+
+  @override
+  String get catalogCancelSelection => '선택 취소';
+
+  @override
+  String catalogAddSelected(int count) {
+    return '선택한 $count개 추가';
+  }
+
+  @override
+  String get catalogAdd => '추가하기';
+
+  @override
+  String get catalogAdding => '추가 중';
+
+  @override
+  String get catalogAddOwned => '내 굿즈에 추가';
+
+  @override
+  String catalogOwnedCount(int count) {
+    return '내 굿즈함 $count개';
+  }
+
+  @override
+  String catalogAlreadyOwned(int count) {
+    return '이미 내 굿즈함에 $count개 있어요. 그래도 추가할 수 있어요.';
+  }
+
+  @override
+  String get catalogPickFolder => '다음 단계에서 저장할 폴더를 고를 수 있어요. 가장 위 폴더가 기본값이에요.';
+
+  @override
+  String catalogDefaultFolder(String folder) {
+    return '\'$folder\' 폴더가 기본 저장 위치로 먼저 선택돼요.';
+  }
+
+  @override
+  String get catalogNoResults => '검색 결과가 없어요';
+
+  @override
+  String get catalogTryAnother => '검색어를 줄이거나 다른 분류를 선택해 보세요.';
+
+  @override
+  String get catalogDestinationHeader => 'DB 굿즈 추가 위치';
+
+  @override
+  String catalogBatchDestinationHeader(int count) {
+    return '굿즈 $count개 추가 위치';
+  }
+
+  @override
+  String get catalogDestinationHint =>
+      '가지고 있는 굿즈는 폴더에, 사고 싶은 굿즈는 위시리스트에 담을 수 있어요.';
+
+  @override
+  String get catalogDestinationFolder => '저장할 폴더';
+
+  @override
+  String get catalogChooseFolder => '폴더 선택 필요';
+
+  @override
+  String catalogSavedTo(String folder) {
+    return '$folder 저장';
+  }
+
+  @override
+  String get catalogViewFolder => '폴더 보기';
+
+  @override
+  String catalogSavedGood(String name, String folder) {
+    return '$name을(를) $folder에 추가했어요.';
+  }
+
+  @override
+  String catalogSavedBatch(int count, String folder) {
+    return '굿즈 $count개를 $folder에 추가했어요.';
+  }
+
+  @override
+  String get catalogImportFailed => 'DB 추가에 실패했어요.';
+
+  @override
+  String get catalogNoFolders => '먼저 굿즈를 넣을 폴더를 만들어 주세요.';
+
+  @override
+  String get catalogDuplicateTitle => '이미 보유 중인 굿즈예요';
+
+  @override
+  String get catalogDuplicateConfirm => '이미 보유한 굿즈가 있어요. 선택한 굿즈를 추가할까요?';
+
+  @override
+  String get settingsNickname => '닉네임 설정';
+
+  @override
+  String get settingsUnlink => '탈퇴하기';
+
+  @override
+  String get settingsUnlinked => '탈퇴했어요. 이 기기의 로컬 데이터는 그대로 유지돼요.';
+
+  @override
+  String get settingsPalette => '팔레트';
+
+  @override
+  String get settingsTextSize => '글자 크기';
+
+  @override
+  String get settingsFont => '글꼴';
+
+  @override
+  String get settingsSmall => '작게';
+
+  @override
+  String get settingsMedium => '중간';
+
+  @override
+  String get settingsLarge => '크게';
+
+  @override
+  String get settingsDefaultFont => 'Pretendard (기본)';
+
+  @override
+  String get settingsTerms => '이용약관';
+
+  @override
+  String get settingsPrivacy => '개인정보 처리방침';
+
+  @override
+  String get settingsLicenses => '라이선스 / 저작권';
+
+  @override
+  String get settingsVersion => '앱 버전';
+
+  @override
+  String get settingsGoogleLink => '구글 계정 연동';
+
+  @override
+  String get settingsGoogleHint => '구글 로그인으로도 같은 계정에 접속';
+
+  @override
+  String get settingsAdjustPhoto => '프로필 사진 조정';
+
+  @override
+  String get settingsPhotoHint => '사진을 드래그해서 중앙을 맞추고, 아래 슬라이더로 확대를 조정해 주세요.';
+
+  @override
+  String get settingsZoom => '확대';
+
+  @override
+  String get settingsApply => '적용';
+
+  @override
+  String get settingsNicknameLimit => '최대 15자';
+
+  @override
+  String get settingsAdminNickname => '관리자 닉네임은 변경할 수 없어요.';
+
+  @override
+  String get settingsLicenseIntro =>
+      'Deokive는 자체 제작 코드와 오픈소스 Flutter 및 여러 서드파티 패키지를 함께 사용하고 있습니다.';
+
+  @override
+  String get settingsLicenseTitle => 'Deokive 라이선스 안내';
+
+  @override
+  String get settingsCopyright => '저작권';
+
+  @override
+  String get settingsOpenSource => '사용 중인 주요 오픈소스';
+
+  @override
+  String get settingsLicenseHint => '각 오픈소스 라이선스 전문은 아래 버튼에서 확인할 수 있습니다.';
+
+  @override
+  String get settingsLicenseButton => '전체 오픈소스 고지 보기';
+
+  @override
+  String get collectionTitle => '컬렉션';
+
+  @override
+  String get collectionFavorites => '즐겨찾기';
+
+  @override
+  String get collectionFavoriteRemove => '즐겨찾기 해제';
+
+  @override
+  String collectionItemCount(int count) {
+    return '$count개';
+  }
+
+  @override
+  String collectionChildCount(int count) {
+    return '하위 $count개';
+  }
+
+  @override
+  String collectionSelectedCount(int count) {
+    return '$count개 선택';
+  }
+
+  @override
+  String collectionItemQuantity(int count) {
+    return '수량 $count개';
+  }
+
+  @override
+  String get collectionSearch => '굿즈 검색';
+
+  @override
+  String get collectionSearchAll => '전체 굿즈 검색';
+
+  @override
+  String get collectionSearchHint => '굿즈 이름, 시리즈, 바코드 검색';
+
+  @override
+  String get collectionSearchEmpty => '연관된 굿즈가 없어요.';
+
+  @override
+  String get collectionSearchInstructions =>
+      '주소 검색하듯 키워드를 입력하면 연관 굿즈를 바로 찾을 수 있어요.';
+
+  @override
+  String get collectionNoFolder => '폴더 없음';
+
+  @override
+  String get collectionAddGoods => '굿즈 생성';
+
+  @override
+  String get collectionAddFolder => '폴더 생성';
+
+  @override
+  String get collectionAddGroup => '그룹폴더 생성';
+
+  @override
+  String get collectionSort => '정렬';
+
+  @override
+  String get collectionGoodsSort => '굿즈 정렬';
+
+  @override
+  String get collectionCustomSort => '커스텀';
+
+  @override
+  String get collectionSelect => '선택';
+
+  @override
+  String get collectionSelectAll => '전체선택';
+
+  @override
+  String get collectionAllSelected => '전체선택됨';
+
+  @override
+  String get collectionDeselectAll => '선택해제';
+
+  @override
+  String get collectionMove => '이동';
+
+  @override
+  String get collectionMoveFolder => '폴더 이동';
+
+  @override
+  String get collectionDestination => '이동할 폴더';
+
+  @override
+  String get collectionNoDestination => '이동할 폴더가 없습니다.';
+
+  @override
+  String get collectionDeleteFolder => '폴더 삭제';
+
+  @override
+  String collectionDeleteFolderPrompt(String folder) {
+    return '\'$folder\' 폴더를 삭제할까요?';
+  }
+
+  @override
+  String get collectionFolderNotEmpty => '폴더가 비어 있어야 삭제할 수 있습니다.';
+
+  @override
+  String get collectionCannotNestGroup => '그룹폴더는 다른 그룹폴더 안으로 이동할 수 없습니다.';
+
+  @override
+  String get collectionLoginRequired =>
+      '로그인이 필요합니다. 게스트 계정으로는 폴더나 굿즈를 추가할 수 없습니다.';
+
+  @override
+  String get collectionEmpty => '굿즈가 없습니다.';
+
+  @override
+  String get collectionGroupEmpty => '아직 굿즈가 없어요. 오른쪽 아래 + 버튼으로 추가해 주세요.';
+
+  @override
+  String get collectionExportEmpty => '내보낼 굿즈가 없습니다.';
+
+  @override
+  String get collectionMore => '더보기';
+
+  @override
+  String get collectionEdit => '수정';
+
+  @override
+  String get collectionGroupGoods => '이 그룹의 굿즈';
+
+  @override
+  String get collectionListView => '목록형 보기';
+
+  @override
+  String get collectionGridView => '격자형 보기';
+
+  @override
+  String get collectionNoDetails => '상세 정보 없음';
+
+  @override
+  String get badgeCollectionTitle => '배지 컬렉션';
+
+  @override
+  String get badgeEquippedTitle => '장착 배지';
+
+  @override
+  String badgeEquippedCount(int count, int total) {
+    return '장착 $count/$total';
+  }
+
+  @override
+  String badgeEarnedCount(int count, int total) {
+    return '$count/$total 획득';
+  }
+
+  @override
+  String get badgeCollectionCategory => '수집 개수 배지';
+
+  @override
+  String get badgeSpendingCategory => '누적 금액 배지';
+
+  @override
+  String get badgeOrganizingCategory => '정리 활동 배지';
+
+  @override
+  String badgeEquipLimit(int count) {
+    return '장착 배지는 최대 $count개까지 사용할 수 있습니다.';
+  }
+
+  @override
+  String get badgeEquippedStatus => '장착 중';
+
+  @override
+  String get badgeTapToEquip => '탭해서 장착';
+
+  @override
+  String get badgeLocked => '아직 잠겨 있어요';
+
+  @override
+  String get badgeBackgroundLocked => '선택한 배경은 잠겨있어서 가장 높은 해금 배경으로 표시돼요.';
+
+  @override
+  String badgeRegisterGoods(int count) {
+    return '굿즈 $count개 이상 등록';
+  }
+
+  @override
+  String badgeSpendAmount(String amount) {
+    return '누적 실구매가 $amount 이상';
+  }
+
+  @override
+  String get settingsGoogleUnlink => '구글 계정 연동 해제';
+
+  @override
+  String get settingsUnlinkAction => '해제';
+
+  @override
+  String get settingsGoogleLinked => '연동됨';
+
+  @override
+  String get settingsGoogleLinking => '연동 중...';
+
+  @override
+  String get settingsGoogleLinkAction => '구글 계정 연동하기';
+
+  @override
+  String get settingsGoogleSuccess => '구글 계정을 연동했어요.';
+
+  @override
+  String get settingsGoogleUnlinked => '구글 계정 연동을 해제했어요.';
+
+  @override
+  String get settingsGoogleUnlinkHint =>
+      '연동을 해제하면 구글 로그인으로는 이 계정에 자동 접속할 수 없게 돼요. 일반 닉네임 계정은 계속 사용할 수 있어요.';
+
+  @override
+  String get settingsGoogleLinkedHint =>
+      '일반 로그인과 구글 로그인 모두 같은 계정으로 연결됩니다. 닉네임과 게시판 기록도 함께 유지돼요.';
+
+  @override
+  String get settingsGoogleLinkSetup =>
+      '구글 계정을 연동하면 일반 로그인과 구글 로그인 모두 같은 계정으로 이어져서, 다른 기기에서도 같은 데이터를 이어서 사용할 수 있어요.';
+
+  @override
+  String get settingsGoogleLinkError => '구글 계정 연동에 실패했어요.';
+
+  @override
+  String get settingsGoogleLinkCancelled => '연동을 취소했어요.';
+
+  @override
+  String get settingsGoogleLinkTaken => '이 구글 계정은 이미 다른 계정에 연동되어 있어요.';
+
+  @override
+  String get settingsGoogleLinkLogin => '일반 계정 로그인 상태에서만 연동할 수 있어요.';
+
+  @override
+  String get settingsGoogleLinkMissing => '계정 정보를 찾을 수 없어요. 다시 로그인해 주세요.';
+
+  @override
+  String get goodsUnopened => '미개봉';
+
+  @override
+  String get goodsOpened => '개봉';
+
+  @override
+  String get goodsUsed => '중고';
+
+  @override
+  String get goodsPreorder => '예약';
+
+  @override
+  String get badgeTitleCount01 => '갓 태어난 덕후';
+
+  @override
+  String get badgeTitleCount02 => '한 손이 부족해';
+
+  @override
+  String get badgeTitleCount03 => '두 손도 부족해';
+
+  @override
+  String get badgeTitleCount04 => '책상 점령군';
+
+  @override
+  String get badgeTitleCount05 => '장식장 입주민';
+
+  @override
+  String get badgeTitleCount06 => '방 안의 창고';
+
+  @override
+  String get badgeTitleCount07 => '전시회 개최자';
+
+  @override
+  String get badgeTitleCount08 => '박물관 관장님';
+
+  @override
+  String get badgeTitleCount09 => '굿즈의 신';
+
+  @override
+  String get badgeTitleSpend01 => '지갑 오픈';
+
+  @override
+  String get badgeTitleSpend02 => '소소한 플렉스';
+
+  @override
+  String get badgeTitleSpend03 => '비상금 브레이커';
+
+  @override
+  String get badgeTitleSpend04 => '지갑 브레이커';
+
+  @override
+  String get badgeTitleSpend05 => '명예 VIP';
+
+  @override
+  String get badgeTitleSpend06 => '월급 도둑';
+
+  @override
+  String get badgeTitleSpend07 => '통장 무소유';
+
+  @override
+  String get badgeTitleSpend08 => '굿즈 대주주';
+
+  @override
+  String get badgeTitleSpend09 => '내 집 마련 포기자';
+
+  @override
+  String get badgeTitleOrg01 => '첫 기록의 시작';
+
+  @override
+  String get badgeDescriptionOrg01 => '상세 정보가 입력된 굿즈 1개 이상';
+
+  @override
+  String get badgeTitleOrg02 => '폴더 정리 입문';
+
+  @override
+  String get badgeDescriptionOrg02 => '사용자 폴더 1개 이상 생성';
+
+  @override
+  String get badgeTitleOrg03 => '카테고리 분류가';
+
+  @override
+  String get badgeDescriptionOrg03 => '카테고리가 입력된 굿즈 10개 이상';
+
+  @override
+  String get badgeTitleOrg04 => '정보 분석가';
+
+  @override
+  String get badgeDescriptionOrg04 => '공식 가격이 입력된 굿즈 10개 이상';
+
+  @override
+  String get badgeTitleOrg05 => '기본기 완성';
+
+  @override
+  String get badgeDescriptionOrg05 => '기본 정보가 완성된 굿즈 20개 이상';
+
+  @override
+  String get badgeTitleOrg06 => '수량 보유 전문가';
+
+  @override
+  String get badgeDescriptionOrg06 => '수량 3개 이상인 굿즈 1개 이상';
+
+  @override
+  String get badgeTitleOrg07 => '정리 백과사전';
+
+  @override
+  String get badgeDescriptionOrg07 => '관리 중인 폴더 5개 이상';
+
+  @override
+  String get badgeTitleOrg08 => '미개봉 보존가';
+
+  @override
+  String get badgeDescriptionOrg08 => '미개봉 굿즈 10개 이상';
+
+  @override
+  String get badgeTitleOrg09 => '정리의 마스터';
+
+  @override
+  String get badgeDescriptionOrg09 => '정리 활동 배지 5개 이상 획득';
+
+  @override
   String get officialXAccounts => '공식 X 계정';
 
   @override
   String get officialXPost => '공식 X 게시물';
 
   @override
-  String get officialXOpenOriginal => 'X에서 원문 보기';
+  String officialXSource(String account) {
+    return '출처: $account';
+  }
 
   @override
-  String get officialXPrivacy =>
-      '게시물과 사진을 불러오면 X가 방문 및 기기 정보를 수집할 수 있어요. 번역에는 공개 글의 본문을 번역 서비스에 전달해요.';
+  String get officialXLoading => '게시물을 불러오는 중…';
 
   @override
-  String get officialXPrivacyLink => 'X 개인정보 안내 및 설정';
-
-  @override
-  String get officialXLoad => 'X 원문과 사진 불러오기';
+  String get officialXUnavailable => '이 X 게시물을 불러올 수 없어요.';
 
   @override
   String get officialXTranslation => '자동 번역';
-
-  @override
-  String get officialXTranslationUnavailable =>
-      '번역을 불러오지 못했어요. 아래에서 원문을 확인할 수 있어요.';
 
   @override
   String get badgeEmptySlot => '빈 슬롯';
@@ -993,10 +1681,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCollected => '총 수집 굿즈 수';
 
   @override
-  String get homeRecordCount => '총 기록 수';
+  String get homeFolderCount => '총 폴더 수';
 
   @override
-  String get homeFavoriteGenre => '최애 장르';
+  String get homeBadgeCount => '총 배지 수';
 
   @override
   String get homeCollectorTitle => '새내기 수집가';
@@ -1059,9 +1747,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeCosmeticOwned => '보유 중';
 
   @override
-  String get homeUnlockConfirm => '포인트를 사용해 해금할까요?';
-
-  @override
   String get homeShareProfile => '프로필 카드 공유';
 
   @override
@@ -1069,9 +1754,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeShareError => '프로필 카드 이미지를 만들거나 공유할 수 없어요.';
-
-  @override
-  String get homeAutoGenre => '자동 선택';
 
   @override
   String get homeCatalog => '굿즈 DB';
@@ -1089,7 +1771,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get informationNoticeCategory => '공지';
 
   @override
-  String get informationSearchHint => '해시태그 또는 게시글 검색';
+  String get informationSearchHint => '게시글 검색';
 
   @override
   String get informationSort => '정렬';
@@ -1157,4 +1839,106 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cloudReloadWarning => '이 화면의 저장되지 않은 변경을 버리고 서버의 기록을 불러올까요?';
+
+  @override
+  String get catalogCollectionDestination => '내 굿즈함';
+
+  @override
+  String get catalogAddToChosenFolder => '선택한 폴더에 추가';
+
+  @override
+  String catalogDestinationBatchAction(String label, int count) {
+    return '$label ($count개)';
+  }
+
+  @override
+  String get catalogOriginalName => '원문 (자동 번역)';
+
+  @override
+  String get catalogReferenceImage => '공통 참고 이미지';
+
+  @override
+  String get catalogProductPhotoPending => '개별 상품 사진 확인 중';
+
+  @override
+  String get folderIconStorage => '보관';
+
+  @override
+  String get folderIconGoods => '굿즈';
+
+  @override
+  String get folderIconMood => '분위기';
+
+  @override
+  String get folderIconAlbum => '사진첩';
+
+  @override
+  String get folderIconStatus => '상태';
+
+  @override
+  String get folderIconSchedule => '일정';
+
+  @override
+  String get folderIconPlaces => '장소';
+
+  @override
+  String get folderIconInterests => '취향';
+
+  @override
+  String get folderIconCharacters => '캐릭터';
+
+  @override
+  String get folderColorRose => '로즈 / 레드 / 핑크';
+
+  @override
+  String get folderColorPeach => '피치 / 오렌지 / 옐로우';
+
+  @override
+  String get folderColorSand => '샌드 / 웜 뉴트럴';
+
+  @override
+  String get folderColorOlive => '올리브 / 그린';
+
+  @override
+  String get folderColorMint => '민트 / 틸 / 시안';
+
+  @override
+  String get folderColorSky => '스카이 / 블루';
+
+  @override
+  String get folderColorIndigo => '인디고 / 바이올렛 / 퍼플';
+
+  @override
+  String get folderColorNeutral => '뉴트럴';
+
+  @override
+  String get catalogPickerTitle => '굿즈 DB 검색';
+
+  @override
+  String get catalogNameInput => '굿즈 이름 *';
+
+  @override
+  String get catalogNameHint => '직접 입력하거나 돋보기를 눌러 공개 DB에서 찾아보세요';
+
+  @override
+  String get catalogNameRequired => '굿즈 이름은 필수입니다.';
+
+  @override
+  String get catalogPickerSearch => '이름, 캐릭터, 작품, 판매처로 검색';
+
+  @override
+  String get catalogPickerPrompt => '갖고 있는 굿즈 이름이나 캐릭터를 검색해 보세요.';
+
+  @override
+  String get catalogPickerEmpty => '검색 결과가 없어요. 직접 입력으로 추가할 수 있어요.';
+
+  @override
+  String catalogPickerCount(int count) {
+    return '검색 결과 $count개';
+  }
+
+  @override
+  String catalogPickerOwned(int count) {
+    return '이미 $count개 보유 중';
+  }
 }

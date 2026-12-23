@@ -41,11 +41,21 @@ const officialXPostPrefix = 'info_public_x_';
 
 final _xHandle = RegExp(r'^[A-Za-z0-9_]{1,15}$');
 final _xPostId = RegExp(r'^[1-9][0-9]{15,19}$');
+final _xPhotoPath = RegExp(r'^/media/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9]+)?$');
 
 bool isXPostId(String value) => _xPostId.hasMatch(value);
 
-({List<String> accounts, List<BoardPost> posts}) parseOfficialXFeed(
-    String raw) {
+class OfficialXAccount {
+  const OfficialXAccount(this.handle, this.names);
+
+  final String handle;
+  final Map<String, String> names;
+
+  String nameFor(String language) => names[language] ?? '@$handle';
+}
+
+({Map<String, OfficialXAccount> accounts, List<BoardPost> posts})
+    parseOfficialXFeed(String raw) {
   final data = jsonDecode(raw);
   if (data is! Map ||
       data['version'] != 1 ||
@@ -53,14 +63,27 @@ bool isXPostId(String value) => _xPostId.hasMatch(value);
       data['posts'] is! Map) {
     throw const FormatException('Invalid official X feed');
   }
-  final accounts = <String>[];
+  final accounts = <String, OfficialXAccount>{};
   final posts = <String, BoardPost>{};
+  final titles = data['titles'];
+  final photos = data['photos'];
+  final accountNames = data['accountNames'];
   final maximumDate = DateTime.now().toUtc().add(const Duration(days: 1));
   for (final MapEntry(:key, :value) in (data['accounts'] as Map).entries) {
     if (key is! String || !_xHandle.hasMatch(key) || value is! String) continue;
     final genre = InformationGenre.fromName(value);
     if (genre == null) continue;
-    accounts.add(key);
+    final names = accountNames is Map ? accountNames[key] : null;
+    accounts[key] = OfficialXAccount(
+      key,
+      Map.unmodifiable({
+        if (names is Map)
+          for (final language in ['ko', 'en', 'ja', 'zh_Hans', 'zh_Hant'])
+            if (names[language] case final String name
+                when name.trim().isNotEmpty)
+              language: name.trim(),
+      }),
+    );
     final ids = data['posts'][key];
     if (ids is! List) continue;
     for (final id in ids.whereType<String>().take(60)) {
@@ -69,22 +92,30 @@ bool isXPostId(String value) => _xPostId.hasMatch(value);
       final time = (BigInt.parse(id) >> 22).toInt() + 1288834974657;
       final date = DateTime.fromMillisecondsSinceEpoch(time, isUtc: true);
       if (date.isAfter(maximumDate)) continue;
+      final title = titles is Map ? titles[id] : null;
+      final photo = publicInformationImage(photos is Map ? photos[id] : null);
       posts[id] = BoardPost(
         id: '$officialXPostPrefix$id',
         xPostId: id,
         tag: BoardPostTag.info,
-        title: '@$key',
+        title: title is String ? title.trim() : '',
         summary: '',
         content: '',
         author: '@$key',
         date: date,
         sourceUrl: 'https://x.com/$key/status/$id',
+        imageUrl: photo != null &&
+                photo.host == 'pbs.twimg.com' &&
+                !photo.hasPort &&
+                _xPhotoPath.hasMatch(photo.path)
+            ? photo.toString()
+            : null,
         informationGenre: genre.name,
       );
     }
   }
   return (
-    accounts: List.unmodifiable(accounts),
+    accounts: Map.unmodifiable(accounts),
     posts: posts.values.toList(growable: false)
   );
 }
@@ -152,7 +183,6 @@ List<BoardPost> parsePublishedInformation(String source) {
       id: '$_publicInformationPrefix$id',
       tag: category == 'notice' ? BoardPostTag.notice : BoardPostTag.info,
       informationGenre: genre?.name,
-      hashtags: readBoardHashtags(item['hashtags']),
       title: title.trim(),
       summary:
           item['summary'] is String ? (item['summary'] as String).trim() : '',

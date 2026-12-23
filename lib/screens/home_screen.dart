@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../data/board_posts.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/collection_labels.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../models/goods_item.dart';
 import '../models/home_profile.dart';
@@ -61,8 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final app = context.watch<AppState>();
     final available = {for (final item in app.showcaseGoods) item.id: item};
     final items = [for (final id in app.homeProfile.slots) available[id]];
-    final genres = _genres(available.values);
-    final genre = app.homeProfile.favoriteGenre ?? genres.firstOrNull;
     final number = MaterialLocalizations.of(context).formatDecimal;
     final points = '${number(app.collectionPoints)} P';
 
@@ -92,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: HomeTap(
               onTap: () => _homeSheet<void>(
                 context,
-                _SharePreview(app: app, items: items, genre: genre),
+                _SharePreview(app: app, items: items),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(11),
@@ -107,7 +106,6 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           HomeProfileCard(
             app: app,
-            genre: genre,
             onAvatar: () => _open(const AvatarEditorScreen()),
             onBadges: () => _open(const BadgeScreen()),
             onEmptyBadge: (slot) => showOwnedBadgePicker(context, app, slot),
@@ -304,22 +302,6 @@ class _HomeShortcut extends StatelessWidget {
   }
 }
 
-List<String> _genres(Iterable<GoodsItem> goods) {
-  final counts = <String, int>{};
-  for (final item in goods) {
-    final name = item.category.trim();
-    if (name.isNotEmpty) {
-      counts.update(name, (count) => count + 1, ifAbsent: () => 1);
-    }
-  }
-  final genres = counts.keys.toList()
-    ..sort((a, b) {
-      final order = counts[b]!.compareTo(counts[a]!);
-      return order != 0 ? order : a.compareTo(b);
-    });
-  return genres;
-}
-
 Future<T?> _homeSheet<T>(BuildContext context, Widget content) {
   final p = homePalette(context);
   return showModalBottomSheet<T>(
@@ -454,14 +436,17 @@ class _ShowcasePickerState extends State<_ShowcasePicker> {
   Widget build(BuildContext context) {
     final p = homePalette(context);
     final l = AppStrings.translations(context);
-    final results = widget.app.showcaseGoods
-        .where((good) => [
-              good.name,
-              good.seriesName,
-              good.characterName,
-              good.category,
-            ].any((value) => value.toLowerCase().contains(_query)))
-        .toList();
+    final results = widget.app.showcaseGoods.where((good) {
+      if (_query.isEmpty) return true;
+      return [
+        good.name,
+        good.seriesName,
+        good.characterName,
+        good.category,
+        goodsCategoryLabel(good.category, l),
+        widget.app.localizedGoodsName(good, l.localeName),
+      ].any((value) => value.toLowerCase().contains(_query));
+    }).toList();
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(22),
       borderSide: BorderSide(color: p.text.withValues(alpha: .18)),
@@ -524,7 +509,9 @@ class _ShowcasePickerState extends State<_ShowcasePicker> {
                                     child: HomeGoodsPhoto(item: good)),
                               ),
                             ),
-                            title: Text(good.name,
+                            title: Text(
+                                widget.app
+                                    .localizedGoodsName(good, l.localeName),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -533,7 +520,7 @@ class _ShowcasePickerState extends State<_ShowcasePicker> {
                             subtitle: Text(
                                 good.seriesName.isNotEmpty
                                     ? good.seriesName
-                                    : good.category,
+                                    : goodsCategoryLabel(good.category, l),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -598,38 +585,6 @@ String _cosmeticLabel(AppLocalizations l, HomeCosmetic option) =>
 class _ProfileStyles extends StatelessWidget {
   const _ProfileStyles();
 
-  Future<void> _choose(
-      BuildContext context, AppState app, HomeCosmetic option) async {
-    if (app.homeProfile.unlocked.contains(option)) {
-      app.applyHomeCosmetic(option, skinSlot: option.isSkin);
-      return;
-    }
-    final l = AppStrings.translations(context);
-    final p = homePalette(context);
-    final points = MaterialLocalizations.of(context).formatDecimal(option.cost);
-    final accepted = await showDialog<bool>(
-      context: context,
-      barrierColor: p.text.withValues(alpha: .36),
-      builder: (context) => AlertDialog(
-        backgroundColor: p.softSurface,
-        surfaceTintColor: p.softSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l.homeUnlockConfirm, style: TextStyle(color: p.text)),
-        content: Text('${_cosmeticLabel(l, option)} · $points P',
-            style: TextStyle(color: p.text)),
-        actions: [
-          _HomeAction(
-              label: l.cancel, onTap: () => Navigator.pop(context, false)),
-          _HomeAction(
-              label: l.confirm, onTap: () => Navigator.pop(context, true)),
-        ],
-      ),
-    );
-    if (context.mounted && accepted == true) {
-      app.applyHomeCosmetic(option, skinSlot: option.isSkin);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
@@ -638,7 +593,6 @@ class _ProfileStyles extends StatelessWidget {
     final number = MaterialLocalizations.of(context).formatDecimal;
     final updated = app.homeProfile;
     final points = app.collectionPoints;
-    final genres = _genres(app.showcaseGoods);
 
     Widget section(bool skin) {
       final active = skin ? updated.skin : updated.frame;
@@ -648,36 +602,41 @@ class _ProfileStyles extends StatelessWidget {
           Text(skin ? l.homeProfileSkin : l.homeAvatarFrame,
               style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
-          for (final option in <HomeCosmetic?>[
+          ...<HomeCosmetic?>[
             null,
             ...HomeCosmetic.values.where((option) => option.isSkin == skin)
-          ])
-            HomeTap(
-              onTap: option == null
-                  ? () => app.applyHomeCosmetic(null, skinSlot: skin)
-                  : updated.unlocked.contains(option) || points >= option.cost
-                      ? () => _choose(context, app, option)
-                      : null,
+          ].map((option) {
+            final available =
+                option == null || updated.unlocked.contains(option);
+            return HomeTap(
+              onTap: available
+                  ? () => app.applyHomeCosmetic(option, skinSlot: skin)
+                  : null,
               child: ListTile(
+                enabled: available,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                 leading: Icon(
                     skin ? Icons.gradient_rounded : Icons.circle_outlined,
-                    color: active == option ? p.primary : p.accent),
+                    color: active == option
+                        ? p.primary
+                        : p.accent.withValues(alpha: available ? 1 : .45)),
                 title: Text(
                     option == null
                         ? l.homeCosmeticDefault
                         : _cosmeticLabel(l, option),
-                    style: TextStyle(color: p.text)),
+                    style: TextStyle(
+                        color: p.text.withValues(alpha: available ? 1 : .55))),
                 trailing: Text(
                   active == option
                       ? l.homeCosmeticApplied
-                      : option == null || updated.unlocked.contains(option)
+                      : available
                           ? l.homeCosmeticOwned
                           : '${number(option.cost)} P',
                   style: TextStyle(color: p.text.withValues(alpha: .55)),
                 ),
               ),
-            ),
+            );
+          }),
         ],
       );
     }
@@ -694,31 +653,6 @@ class _ProfileStyles extends StatelessWidget {
           section(true),
           const SizedBox(height: 12),
           section(false),
-          if (genres.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(l.homeFavoriteGenre,
-                style: TextStyle(color: p.text, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 7),
-            Wrap(
-              spacing: 6,
-              runSpacing: 5,
-              children: [
-                for (final genre in <String?>[null, ...genres])
-                  HomeSpring(
-                    child: ChoiceChip(
-                      label: Text(genre ?? l.homeAutoGenre),
-                      labelStyle: TextStyle(color: p.text),
-                      selected: updated.favoriteGenre == genre,
-                      showCheckmark: false,
-                      backgroundColor: p.background,
-                      selectedColor: p.primary.withValues(alpha: .26),
-                      side: BorderSide(color: p.text.withValues(alpha: .1)),
-                      onSelected: (_) => app.setFavoriteGenre(genre),
-                    ),
-                  ),
-              ],
-            ),
-          ],
           const SizedBox(height: 12),
           _HomeAction(
             label: l.homeBadgeShowcase,
@@ -733,12 +667,10 @@ class _ProfileStyles extends StatelessWidget {
 }
 
 class _SharePreview extends StatefulWidget {
-  const _SharePreview(
-      {required this.app, required this.items, required this.genre});
+  const _SharePreview({required this.app, required this.items});
 
   final AppState app;
   final List<GoodsItem?> items;
-  final String? genre;
 
   @override
   State<_SharePreview> createState() => _SharePreviewState();
@@ -842,7 +774,7 @@ class _SharePreviewState extends State<_SharePreview> {
                         children: [
                           const Center(child: _HomeLogo(size: 30)),
                           const SizedBox(height: 10),
-                          HomeProfileCard(app: widget.app, genre: widget.genre),
+                          HomeProfileCard(app: widget.app),
                           const SizedBox(height: 10),
                           HomeBento(slots: widget.items),
                         ],
