@@ -217,7 +217,7 @@ class AppState extends ChangeNotifier {
   final List<SupportInquiryItem> inquiries = [];
   final List<String> equippedBadgeIds = [];
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
+  late final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: const ['email'],
     clientId: GoogleAuthConfig.webClientId,
     serverClientId: GoogleAuthConfig.webServerClientId,
@@ -259,6 +259,14 @@ class AppState extends ChangeNotifier {
   /// with older UI code paths, but the app no longer enables admin mode.
   bool adminMode = false;
   final List<BoardPost> boardPosts = [];
+  List<String> officialXAccounts = const [];
+  bool officialXContentAllowed = false;
+
+  void allowOfficialXContent() {
+    officialXContentAllowed = true;
+    notifyListeners();
+  }
+
   final List<TradePost> tradePosts = [];
 
   /// Post IDs the current user has liked (heart).
@@ -444,7 +452,7 @@ class AppState extends ChangeNotifier {
       _storageBox = null;
       _ensureDefaultFolder();
     } finally {
-      await _loadPublishedInformation();
+      await Future.wait([_loadPublishedInformation(), _loadOfficialXFeed()]);
       startupResolved = true;
       notifyListeners();
     }
@@ -459,6 +467,7 @@ class AppState extends ChangeNotifier {
     // Snapshot so concurrent edits don't break the iteration.
     final snapshot = List<BoardPost>.from(boardPosts);
     for (final post in snapshot) {
+      if (post.xPostId != null) continue;
       if (cachedTranslationFor(post.id, code) != null) continue;
       if (post.title.trim().isEmpty && post.content.trim().isEmpty) continue;
       try {
@@ -836,19 +845,7 @@ class AppState extends ChangeNotifier {
               ? null
               : base64Encode(profileImageBytes!),
           'profileImageUrl': profileImageUrl,
-          'avatar': <String, dynamic>{
-            'bodyType': avatarBodyType,
-            'backgroundType': avatarBackgroundType,
-            'hairStyle': avatarHairStyle,
-            'hairColorIndex': avatarHairColorIndex,
-            'accentColorIndex': avatarAccentColorIndex,
-            'outfitColorIndex': avatarOutfitColorIndex,
-            'skinToneIndex': avatarSkinToneIndex,
-            'hasHat': avatarHasHat,
-            'hasCape': avatarHasCape,
-            'hasHandheld': avatarHasHandheld,
-            'hasBackRibbon': avatarHasBackRibbon,
-          },
+          'avatar': _avatarFields(),
         },
         'folders': folders.map((item) => item.toJson()).toList(),
         'goodsItems': goodsItems.map((item) => item.toJson()).toList(),
@@ -1128,25 +1125,47 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Map<String, dynamic> _avatarFields() => {
+        'bodyType': avatarBodyType,
+        'backgroundType': avatarBackgroundType,
+        'hairStyle': avatarHairStyle,
+        'hairColorIndex': avatarHairColorIndex,
+        'accentColorIndex': avatarAccentColorIndex,
+        'outfitColorIndex': avatarOutfitColorIndex,
+        'skinToneIndex': avatarSkinToneIndex,
+        'hasHat': avatarHasHat,
+        'hasCape': avatarHasCape,
+        'hasHandheld': avatarHasHandheld,
+        'hasBackRibbon': avatarHasBackRibbon,
+      };
+
+  void _applyAvatarFields(Map avatar) {
+    avatarBodyType = avatar['bodyType'] as int? ?? avatarBodyType;
+    avatarBackgroundType =
+        avatar['backgroundType'] as int? ?? avatarBackgroundType;
+    avatarHairStyle = avatar['hairStyle'] as int? ?? avatarHairStyle;
+    avatarHairColorIndex =
+        avatar['hairColorIndex'] as int? ?? avatarHairColorIndex;
+    avatarAccentColorIndex =
+        avatar['accentColorIndex'] as int? ?? avatarAccentColorIndex;
+    avatarOutfitColorIndex =
+        avatar['outfitColorIndex'] as int? ?? avatarOutfitColorIndex;
+    avatarSkinToneIndex =
+        avatar['skinToneIndex'] as int? ?? avatarSkinToneIndex;
+    avatarHasHat = avatar['hasHat'] as bool? ?? avatarHasHat;
+    avatarHasCape = avatar['hasCape'] as bool? ?? avatarHasCape;
+    avatarHasHandheld = avatar['hasHandheld'] as bool? ?? avatarHasHandheld;
+    avatarHasBackRibbon =
+        avatar['hasBackRibbon'] as bool? ?? avatarHasBackRibbon;
+  }
+
   Map<String, dynamic> _cloudProfileFields() => {
         'profileStyle': _homeProfile.toJson()
           ..remove('slots')
           ..['badgeBackgroundTier'] = selectedShowcaseBgTier,
         'profile': {
           'imageUrl': profileImageUrl,
-          'avatar': {
-            'bodyType': avatarBodyType,
-            'backgroundType': avatarBackgroundType,
-            'hairStyle': avatarHairStyle,
-            'hairColorIndex': avatarHairColorIndex,
-            'accentColorIndex': avatarAccentColorIndex,
-            'outfitColorIndex': avatarOutfitColorIndex,
-            'skinToneIndex': avatarSkinToneIndex,
-            'hasHat': avatarHasHat,
-            'hasCape': avatarHasCape,
-            'hasHandheld': avatarHasHandheld,
-            'hasBackRibbon': avatarHasBackRibbon,
-          },
+          'avatar': _avatarFields(),
         },
       };
 
@@ -1196,7 +1215,15 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic> createDeviceBackup() => {
         'format': 'deokive-device-backup',
         'version': 1,
-        'homeProfile': {'slots': _homeProfile.toJson()['slots']},
+        'homeProfile': _homeProfile.toJson(),
+        'deviceProfile': {
+          if (isValidNickname(displayName)) 'nickname': displayName,
+          'imageBytes': profileImageBytes == null
+              ? null
+              : base64Encode(profileImageBytes!),
+          'avatar': _avatarFields(),
+          'badgeBackgroundTier': selectedShowcaseBgTier,
+        },
         'ledgerExpenses':
             _ledgerExpenses.map((entry) => entry.toJson()).toList(),
         'folders': folders.map((folder) => folder.toJson()).toList(),
@@ -1242,10 +1269,43 @@ class AppState extends ChangeNotifier {
       return value.cast<String>().toList();
     }
 
-    final restoredHome = archive['homeProfile'] == null
+    final deviceProfile = archive['deviceProfile'];
+    final restoresProfile = deviceProfile is Map &&
+        authProvider == AuthProviderType.local &&
+        (deviceOnly || _deviceGuestMode);
+    final home = archive['homeProfile'];
+    final parsedHome = HomeProfile.fromJson(home);
+    final restoredHome = home == null
         ? _homeProfile
-        : _homeProfile
-            .withSlots(HomeProfile.fromJson(archive['homeProfile']).slots);
+        : restoresProfile
+            ? parsedHome
+            : _homeProfile.withSlots(parsedHome.slots);
+    String? restoredNickname;
+    Uint8List? restoredPhoto;
+    final restoredAvatar = _avatarFields();
+    var restoredBackground = selectedShowcaseBgTier;
+    if (restoresProfile) {
+      final nickname = deviceProfile['nickname'];
+      if (!isAdminSession && nickname is String && isValidNickname(nickname)) {
+        restoredNickname = nickname.trim();
+      }
+      final image = deviceProfile['imageBytes'];
+      if (image != null && image is! String) {
+        throw const FormatException('Invalid profile image in backup');
+      }
+      if (image is String) restoredPhoto = base64Decode(image);
+      final avatar = deviceProfile['avatar'];
+      if (avatar is Map) {
+        for (final key in restoredAvatar.keys) {
+          final value = avatar[key];
+          if (value.runtimeType == restoredAvatar[key].runtimeType) {
+            restoredAvatar[key] = value;
+          }
+        }
+      }
+      final background = deviceProfile['badgeBackgroundTier'];
+      if (background is int) restoredBackground = background.clamp(-1, 4);
+    }
     final restoredExpenses = archive['ledgerExpenses'] == null
         ? [..._ledgerExpenses]
         : LedgerExpense.readList(archive['ledgerExpenses']);
@@ -1284,6 +1344,16 @@ class AppState extends ChangeNotifier {
     ];
     final snapshot = {
       ...?existing,
+      if (restoresProfile)
+        'profile': {
+          'displayName': restoredNickname ?? displayName,
+          'lastDeviceNickname': restoredNickname ?? _bestKnownDeviceNickname,
+          'tag': restoredNickname == null ? tag : '@$restoredNickname',
+          'profileImageBytes':
+              restoredPhoto == null ? null : base64Encode(restoredPhoto),
+          'profileImageUrl': null,
+          'avatar': restoredAvatar,
+        },
       'folders': restoredFolders.map((item) => item.toJson()).toList(),
       'goodsItems': restoredGoods.map((item) => item.toJson()).toList(),
       'sorting': archive['sorting'],
@@ -1295,12 +1365,31 @@ class AppState extends ChangeNotifier {
       'bookmarkedPostIds': restoredBookmarks,
     };
     _deviceArchiveRevision++;
-    await _writeStoredAccountPayload(snapshot, accountKey: accountKey);
+    if (restoresProfile) {
+      await box.putAll({
+        _accountDataBoxKey(accountKey): jsonEncode(snapshot),
+        _showcaseBgTierKey: restoredBackground,
+        if (restoredNickname != null) _deviceNicknameKey: restoredNickname,
+        if (restoredNickname != null) _lastDeviceNicknameKey: restoredNickname,
+      });
+    } else {
+      await _writeStoredAccountPayload(snapshot, accountKey: accountKey);
+    }
     if (!identical(_cloudStore, store) ||
         _currentStorageAccountKey != accountKey ||
         _deviceArchiveRevision != revision + 1) return;
 
     _homeProfile = restoredHome;
+    if (restoresProfile) {
+      if (restoredNickname != null) {
+        displayName = restoredNickname;
+        tag = '@$restoredNickname';
+      }
+      profileImageBytes = restoredPhoto;
+      profileImageUrl = null;
+      _applyAvatarFields(restoredAvatar);
+      selectedShowcaseBgTier = restoredBackground;
+    }
     _ledgerExpenses
       ..clear()
       ..addAll(restoredExpenses);
@@ -1444,23 +1533,7 @@ class AppState extends ChangeNotifier {
       if (expectedStore == null && savedLastNickname.isNotEmpty) {
         await _storageBox?.put(_lastDeviceNicknameKey, savedLastNickname);
       }
-      avatarBodyType = avatar['bodyType'] as int? ?? avatarBodyType;
-      avatarBackgroundType =
-          avatar['backgroundType'] as int? ?? avatarBackgroundType;
-      avatarHairStyle = avatar['hairStyle'] as int? ?? avatarHairStyle;
-      avatarHairColorIndex =
-          avatar['hairColorIndex'] as int? ?? avatarHairColorIndex;
-      avatarAccentColorIndex =
-          avatar['accentColorIndex'] as int? ?? avatarAccentColorIndex;
-      avatarOutfitColorIndex =
-          avatar['outfitColorIndex'] as int? ?? avatarOutfitColorIndex;
-      avatarSkinToneIndex =
-          avatar['skinToneIndex'] as int? ?? avatarSkinToneIndex;
-      avatarHasHat = avatar['hasHat'] as bool? ?? avatarHasHat;
-      avatarHasCape = avatar['hasCape'] as bool? ?? avatarHasCape;
-      avatarHasHandheld = avatar['hasHandheld'] as bool? ?? avatarHasHandheld;
-      avatarHasBackRibbon =
-          avatar['hasBackRibbon'] as bool? ?? avatarHasBackRibbon;
+      _applyAvatarFields(avatar);
 
       _ensureDefaultFolder();
       if (_backfillCatalogImageReferences()) {
@@ -1681,7 +1754,7 @@ class AppState extends ChangeNotifier {
 
   String get nextDefaultTag => '@deokive$_signupSequence';
 
-  bool get supportsGoogleSignIn => kIsWeb;
+  bool get supportsGoogleSignIn => kIsWeb && !deviceOnly && !_accountSignIn;
 
   bool get hasRequiredGoogleSignInConfig {
     return (GoogleAuthConfig.webClientId ?? '').trim().isNotEmpty;
@@ -2347,7 +2420,9 @@ class AppState extends ChangeNotifier {
             .timeout(const Duration(seconds: 4));
       }
       final published = parsePublishedInformation(raw);
-      boardPosts.removeWhere((post) => isPublishedInformationId(post.id));
+      boardPosts.removeWhere((post) =>
+          isPublishedInformationId(post.id) &&
+          !post.id.startsWith(officialXPostPrefix));
       boardPosts.addAll(published);
       await _persistBoardPosts();
       if (refresh) notifyListeners();
@@ -2356,8 +2431,36 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<void> _loadOfficialXFeed({bool refresh = false}) async {
+    try {
+      const asset = 'assets/official_x_feed.json';
+      String raw;
+      if (refresh && kIsWeb) {
+        final uri = Uri.base.resolve('assets/$asset').replace(
+          queryParameters: {'v': '${DateTime.now().millisecondsSinceEpoch}'},
+        );
+        final response =
+            await http.get(uri).timeout(const Duration(seconds: 8));
+        if (response.statusCode != 200) return;
+        raw = utf8.decode(response.bodyBytes);
+      } else {
+        raw = await rootBundle.loadString(asset, cache: !refresh);
+      }
+      final feed = parseOfficialXFeed(raw);
+      officialXAccounts = feed.accounts;
+      boardPosts.removeWhere((post) => post.id.startsWith(officialXPostPrefix));
+      boardPosts.addAll(feed.posts);
+      if (refresh) notifyListeners();
+    } on Exception {
+      // Keep the last loaded references when refresh is unavailable.
+    }
+  }
+
   Future<void> refreshInformation() async {
-    await _loadPublishedInformation(refresh: true);
+    await Future.wait([
+      _loadPublishedInformation(refresh: true),
+      _loadOfficialXFeed(refresh: true)
+    ]);
     if (!readOnlyPublicSite) await syncBoardFromServer(force: true);
   }
 

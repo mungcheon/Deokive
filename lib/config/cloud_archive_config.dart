@@ -5,10 +5,11 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CloudArchiveConfig {
-  static const signInEnabled =
-      bool.fromEnvironment('DEOKIVE_ACCOUNT_SIGN_IN', defaultValue: true);
+  static const _signInRequested =
+      bool.fromEnvironment('DEOKIVE_ACCOUNT_SIGN_IN');
   static bool _initialized = false;
   static bool get initialized => _initialized;
+  static bool get signInEnabled => _signInRequested && initialized;
 
   static const _url = String.fromEnvironment(
     'DEOKIVE_SUPABASE_URL',
@@ -58,7 +59,7 @@ class CloudArchiveConfig {
   }
 
   static Future<void> initialize() async {
-    if (!configured) return;
+    if (!_signInRequested || !configured) return;
     try {
       await Supabase.initialize(url: _url, publishableKey: _key);
       _initialized = true;

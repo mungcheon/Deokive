@@ -37,6 +37,57 @@ InformationGenre? informationGenreFor(BoardPost post) {
 }
 
 const _publicInformationPrefix = 'info_public_';
+const officialXPostPrefix = 'info_public_x_';
+
+final _xHandle = RegExp(r'^[A-Za-z0-9_]{1,15}$');
+final _xPostId = RegExp(r'^[1-9][0-9]{15,19}$');
+
+bool isXPostId(String value) => _xPostId.hasMatch(value);
+
+({List<String> accounts, List<BoardPost> posts}) parseOfficialXFeed(
+    String raw) {
+  final data = jsonDecode(raw);
+  if (data is! Map ||
+      data['version'] != 1 ||
+      data['accounts'] is! Map ||
+      data['posts'] is! Map) {
+    throw const FormatException('Invalid official X feed');
+  }
+  final accounts = <String>[];
+  final posts = <String, BoardPost>{};
+  final maximumDate = DateTime.now().toUtc().add(const Duration(days: 1));
+  for (final MapEntry(:key, :value) in (data['accounts'] as Map).entries) {
+    if (key is! String || !_xHandle.hasMatch(key) || value is! String) continue;
+    final genre = InformationGenre.fromName(value);
+    if (genre == null) continue;
+    accounts.add(key);
+    final ids = data['posts'][key];
+    if (ids is! List) continue;
+    for (final id in ids.whereType<String>().take(60)) {
+      if (!isXPostId(id) || posts.containsKey(id)) continue;
+      // Decode the standard X Snowflake timestamp without using JS number shifts.
+      final time = (BigInt.parse(id) >> 22).toInt() + 1288834974657;
+      final date = DateTime.fromMillisecondsSinceEpoch(time, isUtc: true);
+      if (date.isAfter(maximumDate)) continue;
+      posts[id] = BoardPost(
+        id: '$officialXPostPrefix$id',
+        xPostId: id,
+        tag: BoardPostTag.info,
+        title: '@$key',
+        summary: '',
+        content: '',
+        author: '@$key',
+        date: date,
+        sourceUrl: 'https://x.com/$key/status/$id',
+        informationGenre: genre.name,
+      );
+    }
+  }
+  return (
+    accounts: List.unmodifiable(accounts),
+    posts: posts.values.toList(growable: false)
+  );
+}
 
 bool isPublishedInformationId(String id) =>
     id.startsWith(_publicInformationPrefix);

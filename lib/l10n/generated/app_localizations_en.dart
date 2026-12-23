@@ -9,6 +9,32 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get officialXAccounts => 'Official X accounts';
+
+  @override
+  String get officialXPost => 'Official X post';
+
+  @override
+  String get officialXOpenOriginal => 'View original on X';
+
+  @override
+  String get officialXPrivacy =>
+      'Loading the post and its photos lets X collect browsing and device information. The public post text is sent to the translation service.';
+
+  @override
+  String get officialXPrivacyLink => 'X privacy information and controls';
+
+  @override
+  String get officialXLoad => 'Load the original X post and photos';
+
+  @override
+  String get officialXTranslation => 'Automatic translation';
+
+  @override
+  String get officialXTranslationUnavailable =>
+      'Translation is unavailable. The original is shown below.';
+
+  @override
   String get badgeEmptySlot => 'Empty slot';
 
   @override
@@ -706,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceBackupDescription =>
-      'Move your goods, folders, photos, personal events and spending with a backup file. Open this screen on the other device and select the file you received. Store backup files securely.';
+      'Move your goods, folders, photos, personal events and spending without signing in. To restore your nickname and profile style too, start in device mode and select the backup file on this screen. Store backup files securely.';
 
   @override
   String get deviceBackupSave => 'Save backup file';
@@ -719,7 +745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceBackupReplace =>
-      'This replaces the current records on this device. Save a backup first to keep a copy of the current records.';
+      'This replaces the current records and any profile details restored in device mode. Save a backup first to keep a copy of your current data.';
 
   @override
   String get deviceBackupFileSaved => 'Backup file saved.';

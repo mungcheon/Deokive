@@ -104,6 +104,54 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
+  /// No description provided for @officialXAccounts.
+  ///
+  /// In ko, this message translates to:
+  /// **'공식 X 계정'**
+  String get officialXAccounts;
+
+  /// No description provided for @officialXPost.
+  ///
+  /// In ko, this message translates to:
+  /// **'공식 X 게시물'**
+  String get officialXPost;
+
+  /// No description provided for @officialXOpenOriginal.
+  ///
+  /// In ko, this message translates to:
+  /// **'X에서 원문 보기'**
+  String get officialXOpenOriginal;
+
+  /// No description provided for @officialXPrivacy.
+  ///
+  /// In ko, this message translates to:
+  /// **'게시물과 사진을 불러오면 X가 방문 및 기기 정보를 수집할 수 있어요. 번역에는 공개 글의 본문을 번역 서비스에 전달해요.'**
+  String get officialXPrivacy;
+
+  /// No description provided for @officialXPrivacyLink.
+  ///
+  /// In ko, this message translates to:
+  /// **'X 개인정보 안내 및 설정'**
+  String get officialXPrivacyLink;
+
+  /// No description provided for @officialXLoad.
+  ///
+  /// In ko, this message translates to:
+  /// **'X 원문과 사진 불러오기'**
+  String get officialXLoad;
+
+  /// No description provided for @officialXTranslation.
+  ///
+  /// In ko, this message translates to:
+  /// **'자동 번역'**
+  String get officialXTranslation;
+
+  /// No description provided for @officialXTranslationUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역을 불러오지 못했어요. 아래에서 원문을 확인할 수 있어요.'**
+  String get officialXTranslationUnavailable;
+
   /// No description provided for @badgeEmptySlot.
   ///
   /// In ko, this message translates to:
@@ -1457,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceBackupDescription.
   ///
   /// In ko, this message translates to:
-  /// **'굿즈, 폴더, 사진, 개인 일정, 가계부를 백업 파일로 옮길 수 있어요. 다른 기기에서 이 화면을 열고 받은 파일을 불러오세요. 개인 기록이 들어 있으니 파일은 안전한 곳에 보관하세요.'**
+  /// **'로그인 없이 굿즈, 폴더, 사진, 개인 일정, 가계부를 옮길 수 있어요. 받는 기기를 기기 모드로 시작하면 닉네임과 프로필 꾸미기도 복원돼요. 이 화면에서 받은 백업 파일을 불러오고 파일은 안전한 곳에 보관하세요.'**
   String get deviceBackupDescription;
 
   /// No description provided for @deviceBackupSave.
@@ -1481,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceBackupReplace.
   ///
   /// In ko, this message translates to:
-  /// **'이 기기의 현재 기록을 백업의 기록으로 교체해요. 지금 기록도 보관하려면 먼저 백업 파일을 저장하세요.'**
+  /// **'이 기기의 현재 기록과, 기기 모드에서 복원 가능한 프로필을 백업 내용으로 교체해요. 지금 데이터를 보관하려면 먼저 백업 파일을 저장하세요.'**
   String get deviceBackupReplace;
 
   /// No description provided for @deviceBackupFileSaved.

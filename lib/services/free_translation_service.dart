@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'claude_translation_service.dart' show ProcessedPostFields, TranslationException;
+import 'claude_translation_service.dart'
+    show ProcessedPostFields, TranslationException;
 
 /// Free translation provider — uses the unofficial Google Translate web
 /// endpoint that powers the Chrome built-in translator.
@@ -32,6 +33,12 @@ class FreeTranslationService {
       : _http = client ?? http.Client();
 
   void dispose() => _http.close();
+
+  Future<String> translateText(String text, String targetLanguageCode,
+          {String? sourceHint}) =>
+      _translateText(text,
+          sl: sourceHint == null ? 'auto' : _mapLangCode(sourceHint),
+          tl: _mapLangCode(targetLanguageCode));
 
   Future<ProcessedPostFields> process({
     required String rawTitle,
@@ -127,8 +134,7 @@ class FreeTranslationService {
       'dt': 't',
       'q': text,
     });
-    final resp =
-        await _http.get(uri).timeout(const Duration(seconds: 20));
+    final resp = await _http.get(uri).timeout(const Duration(seconds: 20));
     if (resp.statusCode != 200) {
       throw TranslationException(
         '번역 서버 응답 ${resp.statusCode}',

@@ -7,10 +7,12 @@ import '../data/information_feed.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../services/official_x_translation.dart';
 import '../state/app_state.dart';
 import '../theme/deokive_palette.dart';
 import '../widgets/deokive_header_title.dart';
 import '../widgets/deokive_section_tabs.dart';
+import '../widgets/official_x_embed.dart';
 import 'board_post_editor_screen.dart';
 
 String? _topicName(AppLocalizations l, InformationGenre? genre) =>
@@ -103,6 +105,28 @@ class _InformationScreenState extends State<InformationScreen> {
         },
       ),
     ));
+  }
+
+  void _openXAccounts(List<String> accounts) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          children: [
+            ListTile(
+                title: Text(AppLocalizations.of(context).officialXAccounts)),
+            for (final handle in accounts)
+              ListTile(
+                title: Text('@$handle'),
+                trailing: const Icon(Icons.open_in_new_rounded),
+                onTap: () => launchUrl(Uri.https('x.com', '/$handle'),
+                    mode: LaunchMode.externalApplication),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -211,6 +235,14 @@ class _InformationScreenState extends State<InformationScreen> {
                         ),
                     ],
                   )),
+                  if (_category == BoardPostTag.info &&
+                      !_savedOnly &&
+                      app.officialXAccounts.isNotEmpty)
+                    IconButton(
+                      icon: const Icon(Icons.alternate_email_rounded),
+                      tooltip: l.officialXAccounts,
+                      onPressed: () => _openXAccounts(app.officialXAccounts),
+                    ),
                   PopupMenuButton<bool>(
                     tooltip: l.informationSort,
                     icon: const Icon(Icons.sort_rounded),
@@ -249,7 +281,9 @@ class _InformationScreenState extends State<InformationScreen> {
                     final post = posts[index];
                     final translation = app.cachedTranslationFor(
                         post.id, app.appLanguage.translationCode);
-                    final summary = translation?.summary ?? post.summary;
+                    final summary = post.xPostId == null
+                        ? translation?.summary ?? post.summary
+                        : l.officialXPost;
                     final tags = _tagsFor(post, l);
                     return Card(
                       elevation: 0,
@@ -465,7 +499,10 @@ class _InformationDetail extends StatelessWidget {
                   child: _PostPhoto(post: current)),
               const SizedBox(height: 16),
             ],
-            SelectableText(translation?.content ?? current.content),
+            if (current.xPostId != null)
+              _OfficialXContent(post: current)
+            else
+              SelectableText(translation?.content ?? current.content),
             if (tags.isNotEmpty) ...[
               const SizedBox(height: 16),
               _PostTags(tags: tags, onTag: onTag),
@@ -480,12 +517,87 @@ class _InformationDetail extends StatelessWidget {
                   onPressed: () =>
                       launchUrl(source, mode: LaunchMode.externalApplication),
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                  label: Text(l.informationSource),
+                  label: Text(current.xPostId == null
+                      ? l.informationSource
+                      : l.officialXOpenOriginal),
                 ),
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _OfficialXContent extends StatefulWidget {
+  const _OfficialXContent({required this.post});
+
+  final BoardPost post;
+
+  @override
+  State<_OfficialXContent> createState() => _OfficialXContentState();
+}
+
+class _OfficialXContentState extends State<_OfficialXContent> {
+  Future<String?>? _translation;
+  String? _translationKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final app = context.watch<AppState>();
+    if (!app.officialXContentAllowed) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.officialXPrivacy),
+          TextButton(
+            onPressed: () => launchUrl(
+                Uri.parse(
+                    'https://help.x.com/en/x-for-websites-ads-info-and-privacy'),
+                mode: LaunchMode.externalApplication),
+            child: Text(l.officialXPrivacyLink),
+          ),
+          FilledButton(
+            onPressed: app.allowOfficialXContent,
+            child: Text(l.officialXLoad),
+          ),
+        ],
+      );
+    }
+    final language = app.appLanguage.translationCode;
+    final id = widget.post.xPostId!;
+    final key = '$id:$language';
+    if (_translationKey != key) {
+      _translationKey = key;
+      _translation = translateOfficialXPost(widget.post, language);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FutureBuilder<String?>(
+          key: ValueKey(key),
+          future: _translation,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done)
+              return const LinearProgressIndicator();
+            if (snapshot.hasError)
+              return Text(l.officialXTranslationUnavailable);
+            if (!snapshot.hasData) return const SizedBox.shrink();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.officialXTranslation,
+                    style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 6),
+                SelectableText(snapshot.data!),
+                const SizedBox(height: 12),
+              ],
+            );
+          },
+        ),
+        officialXEmbed(id, language, l.officialXPost),
+      ],
     );
   }
 }

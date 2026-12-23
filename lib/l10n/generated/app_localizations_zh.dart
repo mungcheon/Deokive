@@ -9,6 +9,30 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get officialXAccounts => '官方 X 账号';
+
+  @override
+  String get officialXPost => '官方 X 帖子';
+
+  @override
+  String get officialXOpenOriginal => '在 X 查看原文';
+
+  @override
+  String get officialXPrivacy => '加载帖子和图片时，X 可能收集浏览和设备信息。翻译时会将公开帖子正文发送至翻译服务。';
+
+  @override
+  String get officialXPrivacyLink => 'X 隐私说明和设置';
+
+  @override
+  String get officialXLoad => '加载 X 原文及图片';
+
+  @override
+  String get officialXTranslation => '自动翻译';
+
+  @override
+  String get officialXTranslationUnavailable => '无法加载翻译。请查看下方原文。';
+
+  @override
   String get badgeEmptySlot => '空槽';
 
   @override
@@ -693,7 +717,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deviceBackupDescription =>
-      '通过备份文件迁移商品、文件夹、照片、个人日程和支出记录。在另一台设备打开此页面，选择收到的文件。请妥善保管备份文件。';
+      '无需登录即可迁移商品、文件夹、照片、个人日程和支出记录。在接收设备上以设备模式启动，再在此页面选择备份文件，即可同时恢复昵称和个人资料样式。请妥善保管备份文件。';
 
   @override
   String get deviceBackupSave => '保存备份文件';
@@ -705,7 +729,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceBackupRestore => '从备份恢复';
 
   @override
-  String get deviceBackupReplace => '此操作会替换当前设备上的记录。若要保留现有记录，请先保存一份备份。';
+  String get deviceBackupReplace =>
+      '此操作会替换当前设备上的记录及设备模式下可恢复的个人资料。若要保留现有数据，请先保存一份备份。';
 
   @override
   String get deviceBackupFileSaved => '已保存备份文件。';
@@ -1130,6 +1155,30 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get officialXAccounts => '官方 X 账号';
+
+  @override
+  String get officialXPost => '官方 X 帖子';
+
+  @override
+  String get officialXOpenOriginal => '在 X 查看原文';
+
+  @override
+  String get officialXPrivacy => '加载帖子和图片时，X 可能收集浏览和设备信息。翻译时会将公开帖子正文发送至翻译服务。';
+
+  @override
+  String get officialXPrivacyLink => 'X 隐私说明和设置';
+
+  @override
+  String get officialXLoad => '加载 X 原文及图片';
+
+  @override
+  String get officialXTranslation => '自动翻译';
+
+  @override
+  String get officialXTranslationUnavailable => '无法加载翻译。请查看下方原文。';
+
+  @override
   String get badgeEmptySlot => '空槽';
 
   @override
@@ -1814,7 +1863,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get deviceBackupDescription =>
-      '通过备份文件迁移商品、文件夹、照片、个人日程和支出记录。在另一台设备打开此页面，选择收到的文件。请妥善保管备份文件。';
+      '无需登录即可迁移商品、文件夹、照片、个人日程和支出记录。在接收设备上以设备模式启动，再在此页面选择备份文件，即可同时恢复昵称和个人资料样式。请妥善保管备份文件。';
 
   @override
   String get deviceBackupSave => '保存备份文件';
@@ -1826,7 +1875,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get deviceBackupRestore => '从备份恢复';
 
   @override
-  String get deviceBackupReplace => '此操作会替换当前设备上的记录。若要保留现有记录，请先保存一份备份。';
+  String get deviceBackupReplace =>
+      '此操作会替换当前设备上的记录及设备模式下可恢复的个人资料。若要保留现有数据，请先保存一份备份。';
 
   @override
   String get deviceBackupFileSaved => '已保存备份文件。';
@@ -2249,6 +2299,30 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get officialXAccounts => '官方 X 帳號';
+
+  @override
+  String get officialXPost => '官方 X 貼文';
+
+  @override
+  String get officialXOpenOriginal => '在 X 查看原文';
+
+  @override
+  String get officialXPrivacy => '載入貼文和圖片時，X 可能收集瀏覽及裝置資訊。翻譯時會將公開貼文正文傳送至翻譯服務。';
+
+  @override
+  String get officialXPrivacyLink => 'X 隱私資訊和設定';
+
+  @override
+  String get officialXLoad => '載入 X 原文及圖片';
+
+  @override
+  String get officialXTranslation => '自動翻譯';
+
+  @override
+  String get officialXTranslationUnavailable => '無法載入翻譯。請查看下方原文。';
 
   @override
   String get badgeEmptySlot => '空欄位';
@@ -2935,7 +3009,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get deviceBackupDescription =>
-      '透過備份檔案移轉商品、資料夾、照片、個人行程及支出紀錄。在另一部裝置開啟此畫面，選擇收到的檔案。請妥善保管備份檔案。';
+      '無需登入即可移轉商品、資料夾、照片、個人行程及支出紀錄。在接收裝置上以裝置模式開始，再於此畫面選取備份檔案，即可同時還原暱稱和個人資料樣式。請妥善保管備份檔案。';
 
   @override
   String get deviceBackupSave => '儲存備份檔案';
@@ -2947,7 +3021,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get deviceBackupRestore => '從備份還原';
 
   @override
-  String get deviceBackupReplace => '此操作會取代目前裝置上的紀錄。如要保留現有紀錄，請先儲存一份備份。';
+  String get deviceBackupReplace =>
+      '此操作會取代目前裝置上的紀錄及裝置模式下可還原的個人資料。如要保留現有資料，請先儲存一份備份。';
 
   @override
   String get deviceBackupFileSaved => '已儲存備份檔案。';

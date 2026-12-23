@@ -48,6 +48,7 @@ class BoardPost {
   final bool approved;
   final String? informationGenre;
   final List<String> hashtags;
+  final String? xPostId;
 
   const BoardPost({
     required this.id,
@@ -68,6 +69,7 @@ class BoardPost {
     this.approved = true,
     this.informationGenre,
     this.hashtags = const [],
+    this.xPostId,
   });
 
   BoardPost copyWith({
@@ -109,6 +111,7 @@ class BoardPost {
       approved: approved ?? this.approved,
       informationGenre: informationGenre,
       hashtags: hashtags ?? this.hashtags,
+      xPostId: xPostId,
     );
   }
 
@@ -130,6 +133,7 @@ class BoardPost {
         'approved': approved,
         if (informationGenre != null) 'informationGenre': informationGenre,
         if (hashtags.isNotEmpty) 'hashtags': hashtags,
+        if (xPostId != null) 'xPostId': xPostId,
         if (imageBytes != null) 'imageBytes': base64Encode(imageBytes!),
       };
 
@@ -163,6 +167,7 @@ class BoardPost {
       approved: json['approved'] as bool? ?? true,
       informationGenre: json['informationGenre'] as String?,
       hashtags: readBoardHashtags(json['hashtags']),
+      xPostId: json['xPostId'] as String?,
     );
   }
 }

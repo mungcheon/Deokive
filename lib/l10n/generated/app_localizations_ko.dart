@@ -9,6 +9,32 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get officialXAccounts => '공식 X 계정';
+
+  @override
+  String get officialXPost => '공식 X 게시물';
+
+  @override
+  String get officialXOpenOriginal => 'X에서 원문 보기';
+
+  @override
+  String get officialXPrivacy =>
+      '게시물과 사진을 불러오면 X가 방문 및 기기 정보를 수집할 수 있어요. 번역에는 공개 글의 본문을 번역 서비스에 전달해요.';
+
+  @override
+  String get officialXPrivacyLink => 'X 개인정보 안내 및 설정';
+
+  @override
+  String get officialXLoad => 'X 원문과 사진 불러오기';
+
+  @override
+  String get officialXTranslation => '자동 번역';
+
+  @override
+  String get officialXTranslationUnavailable =>
+      '번역을 불러오지 못했어요. 아래에서 원문을 확인할 수 있어요.';
+
+  @override
   String get badgeEmptySlot => '빈 슬롯';
 
   @override
@@ -695,7 +721,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deviceBackupDescription =>
-      '굿즈, 폴더, 사진, 개인 일정, 가계부를 백업 파일로 옮길 수 있어요. 다른 기기에서 이 화면을 열고 받은 파일을 불러오세요. 개인 기록이 들어 있으니 파일은 안전한 곳에 보관하세요.';
+      '로그인 없이 굿즈, 폴더, 사진, 개인 일정, 가계부를 옮길 수 있어요. 받는 기기를 기기 모드로 시작하면 닉네임과 프로필 꾸미기도 복원돼요. 이 화면에서 받은 백업 파일을 불러오고 파일은 안전한 곳에 보관하세요.';
 
   @override
   String get deviceBackupSave => '백업 파일 저장';
@@ -708,7 +734,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deviceBackupReplace =>
-      '이 기기의 현재 기록을 백업의 기록으로 교체해요. 지금 기록도 보관하려면 먼저 백업 파일을 저장하세요.';
+      '이 기기의 현재 기록과, 기기 모드에서 복원 가능한 프로필을 백업 내용으로 교체해요. 지금 데이터를 보관하려면 먼저 백업 파일을 저장하세요.';
 
   @override
   String get deviceBackupFileSaved => '백업 파일을 저장했어요.';

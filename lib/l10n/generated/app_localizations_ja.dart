@@ -9,6 +9,31 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get officialXAccounts => '公式Xアカウント';
+
+  @override
+  String get officialXPost => '公式X投稿';
+
+  @override
+  String get officialXOpenOriginal => 'Xで原文を見る';
+
+  @override
+  String get officialXPrivacy =>
+      '投稿と写真を読み込むと、Xが閲覧や端末の情報を収集する場合があります。翻訳時は公開投稿の本文を翻訳サービスに送信します。';
+
+  @override
+  String get officialXPrivacyLink => 'Xのプライバシー情報と設定';
+
+  @override
+  String get officialXLoad => 'Xの原文と写真を読み込む';
+
+  @override
+  String get officialXTranslation => '自動翻訳';
+
+  @override
+  String get officialXTranslationUnavailable => '翻訳を読み込めませんでした。下の原文をご確認ください。';
+
+  @override
   String get badgeEmptySlot => '空きスロット';
 
   @override
@@ -695,7 +720,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deviceBackupDescription =>
-      'グッズ、フォルダ、写真、個人の予定、支出記録をバックアップファイルで移行できます。移行先の端末でこの画面を開き、受け取ったファイルを選んでください。バックアップは安全な場所に保管してください。';
+      'ログインせずにグッズ、フォルダ、写真、個人の予定、支出記録を移行できます。ニックネームやプロフィールの設定も復元するには、端末モードで開始し、この画面でバックアップファイルを選んでください。ファイルは安全な場所に保管してください。';
 
   @override
   String get deviceBackupSave => 'バックアップファイルを保存';
@@ -708,7 +733,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deviceBackupReplace =>
-      'この端末の現在の記録をバックアップで置き換えます。現在の記録も残す場合は先にバックアップを保存してください。';
+      '現在の記録と、端末モードで復元できるプロフィール情報をバックアップで置き換えます。現在のデータを残す場合は先にバックアップを保存してください。';
 
   @override
   String get deviceBackupFileSaved => 'バックアップファイルを保存しました。';

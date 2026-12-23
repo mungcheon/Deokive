@@ -19,7 +19,7 @@ import 'widgets/mobile_ratio_frame.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
-  if (CloudArchiveConfig.signInEnabled) await CloudArchiveConfig.initialize();
+  await CloudArchiveConfig.initialize();
   await ExchangeRateService.instance.init();
   // Show the actual error + stack on screen instead of just a red rectangle
   // so we can diagnose runtime exceptions quickly during development.

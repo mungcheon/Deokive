@@ -134,7 +134,7 @@ void main() {
     expect(app.equipBadgeInSlot(2, 'count_01'), isTrue);
     app.togglePostBookmark('post-1');
     final file = jsonEncode(app.createDeviceBackup());
-    expect(file, isNot(contains('First')));
+    expect(file, contains('First'));
     expect(file, isNot(contains('cloud-a')));
 
     await app.connectCloudAccount(b, nickname: 'Second');
@@ -164,6 +164,66 @@ void main() {
     await secondDevice.connectCloudAccount(a, nickname: 'First');
     expect(secondDevice.goodsItems.single.imageBytes, orderedEquals([1, 2, 3]));
     expect(secondDevice.isPostBookmarked('post-1'), isTrue);
+  });
+
+  test('backup moves the profile and records to a new device without login',
+      () async {
+    final source = AppState(cloudOnly: true);
+    await source.connectCloudAccount(_Store('source-account-id', null),
+        nickname: 'Collector');
+    source.addGoods(_good('Transferred goods'));
+    source.setFavoriteGenre('Animation');
+    source.avatarHairStyle = 2;
+    source.avatarHasHat = true;
+    source.setShowcaseBgTier(1);
+    expect(
+      await source.setProfile(
+        name: 'Collector',
+        handle: source.tag,
+        imageBytes: Uint8List.fromList([4, 5, 6]),
+      ),
+      isTrue,
+    );
+    final file = jsonEncode(source.createDeviceBackup());
+    expect(file, isNot(contains('source-account-id')));
+    expect(file, isNot(contains(source.tag)));
+    source.disconnectCloudAccount();
+
+    await Hive.close();
+    final second = await Directory(
+            '${deviceDirectory.path}${Platform.pathSeparator}device-only')
+        .create();
+    Hive.init(second.path);
+    final destination = AppState(deviceOnly: true);
+    expect(await destination.startWithAutoNickname(), isTrue);
+    final destinationId = destination.accountId;
+    final archive = jsonDecode(file) as Map<String, dynamic>;
+    await destination.restoreDeviceBackup(archive);
+    expect(destination.authProvider, AuthProviderType.local);
+    expect(destination.accountId, destinationId);
+    expect(destination.displayName, 'Collector');
+    expect(destination.profileImageBytes, orderedEquals([4, 5, 6]));
+    expect(destination.avatarHairStyle, 2);
+    expect(destination.avatarHasHat, isTrue);
+    expect(destination.homeProfile.favoriteGenre, 'Animation');
+    expect(destination.selectedShowcaseBgTier, 1);
+    expect(destination.goodsItems.single.name, 'Transferred goods');
+
+    final versionOne = <String, dynamic>{
+      ...archive,
+      'homeProfile': {'slots': (archive['homeProfile'] as Map)['slots']},
+    }..remove('deviceProfile');
+    await destination.restoreDeviceBackup(versionOne);
+    await Hive.close();
+    Hive.init(second.path);
+    final reopened = AppState(deviceOnly: true);
+    expect(await reopened.startWithAutoNickname(), isTrue);
+    expect(reopened.displayName, 'Collector');
+    expect(reopened.profileImageBytes, orderedEquals([4, 5, 6]));
+    expect(reopened.avatarHairStyle, 2);
+    expect(reopened.homeProfile.favoriteGenre, 'Animation');
+    expect(reopened.selectedShowcaseBgTier, 1);
+    expect(reopened.goodsItems.single.name, 'Transferred goods');
   });
 
   test('a malformed backup leaves current device records intact', () async {

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 0,6,12,18 * * *'
   workflow_run:
     workflows: ['공개 굿즈 카탈로그 갱신']
     types: [completed]
@@ -18,7 +20,7 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'schedule' || vars.DEOKIVE_X_AUTO_SYNC == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,28 +30,48 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.4'
+      - name: Refresh official X references
+        if: vars.DEOKIVE_X_AUTO_SYNC == 'true'
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: python3 tools/refresh_official_x_feed.py --previous-url https://deokive.kro.kr/assets/assets/official_x_feed.json
       - run: flutter pub get --enforce-lockfile
       - name: Build with browser-public configuration
         env:
-          DEOKIVE_ACCOUNT_SIGN_IN: ${{ vars.DEOKIVE_ACCOUNT_SIGN_IN || 'true' }}
-          DEOKIVE_SUPABASE_URL: ${{ secrets.DEOKIVE_SUPABASE_URL }}
-          DEOKIVE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEOKIVE_SUPABASE_PUBLISHABLE_KEY }}
+          DEOKIVE_ACCOUNT_SIGN_IN: ${{ vars.DEOKIVE_ACCOUNT_SIGN_IN || 'false' }}
+          DEOKIVE_SUPABASE_URL: ${{ secrets.DEOKIVE_SUPABASE_URL || vars.DEOKIVE_SUPABASE_URL }}
+          DEOKIVE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEOKIVE_SUPABASE_PUBLISHABLE_KEY || vars.DEOKIVE_SUPABASE_PUBLISHABLE_KEY }}
           DEOKIVE_GOOGLE_MAPS_EMBED_KEY: ${{ vars.DEOKIVE_GOOGLE_MAPS_EMBED_KEY }}
         run: |
-          if [[ "$DEOKIVE_ACCOUNT_SIGN_IN" == true && ! "$DEOKIVE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]; then
-            echo '::error::Configure DEOKIVE_SUPABASE_URL with the HTTPS Supabase project URL.'
-            exit 1
-          fi
-          if [[ "$DEOKIVE_ACCOUNT_SIGN_IN" == true && ! "$DEOKIVE_SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
-            echo '::error::Configure DEOKIVE_SUPABASE_PUBLISHABLE_KEY with the Supabase publishable key.'
-            exit 1
+          trim() {
+            local value="$1"
+            value="${value#"${value%%[![:space:]]*}"}"
+            value="${value%"${value##*[![:space:]]}"}"
+            printf '%s' "$value"
+          }
+          requested="$(trim "$DEOKIVE_ACCOUNT_SIGN_IN")"
+          account_sign_in=false
+          project_url=''
+          publishable_key=''
+          if [[ "$requested" == true ]]; then
+            candidate_url="$(trim "$DEOKIVE_SUPABASE_URL")"
+            candidate_key="$(trim "$DEOKIVE_SUPABASE_PUBLISHABLE_KEY")"
+            if [[ ! "$candidate_url" =~ ^https://[a-z0-9]+\.supabase\.co/?$ ]]; then
+              echo '::warning::DEOKIVE_SUPABASE_URL is missing or invalid. Deploying in device-only mode.'
+            elif [[ ! "$candidate_key" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
+              echo '::warning::DEOKIVE_SUPABASE_PUBLISHABLE_KEY is missing or invalid. Deploying in device-only mode.'
+            else
+              account_sign_in=true
+              project_url="$candidate_url"
+              publishable_key="$candidate_key"
+            fi
           fi
           sed -i "s/flutter_bootstrap\.js?v=[a-zA-Z0-9-]*/flutter_bootstrap.js?v=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/" web/index.html
           flutter build web --no-pub --release --base-href / \
             --dart-define=DEOKIVE_STATIC_SITE=true \
-            --dart-define=DEOKIVE_ACCOUNT_SIGN_IN="$DEOKIVE_ACCOUNT_SIGN_IN" \
-            --dart-define=DEOKIVE_SUPABASE_URL="$DEOKIVE_SUPABASE_URL" \
-            --dart-define=DEOKIVE_SUPABASE_PUBLISHABLE_KEY="$DEOKIVE_SUPABASE_PUBLISHABLE_KEY" \
+            --dart-define=DEOKIVE_ACCOUNT_SIGN_IN="$account_sign_in" \
+            --dart-define=DEOKIVE_SUPABASE_URL="$project_url" \
+            --dart-define=DEOKIVE_SUPABASE_PUBLISHABLE_KEY="$publishable_key" \
             --dart-define=DEOKIVE_GOOGLE_MAPS_EMBED_KEY="$DEOKIVE_GOOGLE_MAPS_EMBED_KEY"
       - name: Include public catalog files
         run: |
