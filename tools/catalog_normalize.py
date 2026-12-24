@@ -273,6 +273,11 @@ def canonical_source_url_key(value: Any) -> str | None:
         match = re.search(r"(?:^|&)jan_code=(\d+)(?:&|$)", parsed.query)
         if match:
             query = f"jan_code={match.group(1)}"
+    if netloc == "kimetsu.com" and path in {"/anime/goods", "/anime/mugenjyohen_movie/goods"}:
+        match = re.search(r"(?:^|&)item_id=(\d+)(?:&|$)", parsed.query)
+        if match:
+            path = "/anime/goods"
+            query = f"item_id={match.group(1)}"
     if netloc == "chiikawamarket.jp" and path.startswith("/ko/products/"):
         path = path.removeprefix("/ko")
     return urlunsplit((scheme, netloc, path, query, "")).lower()

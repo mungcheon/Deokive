@@ -26,6 +26,15 @@ def _row(index: int, **overrides):
 
 
 class DedupeCatalogTests(unittest.TestCase):
+    def test_kimetsu_goods_keep_item_id_and_ignore_category(self) -> None:
+        def key(path: str):
+            return dedupe_catalog.canonical_key(_row(1, source_url="https://kimetsu.com/anime/" + path))
+
+        nezuko = key("goods/?category=&item_id=11731")
+        self.assertNotEqual(nezuko, key("goods/?item_id=11732&category="))
+        self.assertEqual(nezuko, key("goods/?item_id=11731&category=2"))
+        self.assertEqual(nezuko, key("mugenjyohen_movie/goods/?item_id=11731"))
+
     def test_process_json_accepts_public_catalog_shape_dry_run(self) -> None:
         payload = {
             "meta": {"row_count": 2, "total_items": 2, "fields": ["image_url"], "missing": {}},

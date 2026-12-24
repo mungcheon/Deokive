@@ -11,6 +11,19 @@ from tools.audit_catalog_character_names import audit, main
 
 
 class AuditCatalogCharacterNamesTest(unittest.TestCase):
+    def test_korean_ichiban_labels_still_require_four_parts_and_a_rank(self) -> None:
+        def entry(label):
+            return {"name_ko": label, "character_name": "치이카와"}
+
+        report = audit([
+            entry("이치방쿠지 치이카와 / A상 / 인형 / 치이카와"),
+            entry("이치방쿠지 치이카와 / 라스트원상 / 인형 / 치이카와"),
+            entry("이치방쿠지 치이카와 / 등급 미정 / 인형 / 치이카와"),
+            entry("이치방쿠지 치이카와 / A상 / 인형"),
+        ])
+        self.assertEqual(report["summary"]["ichiban_rows"], 4)
+        self.assertEqual(report["summary"]["ichiban_display_name_violations"], 2)
+
     def test_passes_for_valid_ichiban_and_frieren_character_names(self) -> None:
         rows = [
             {

@@ -108,10 +108,32 @@ def _optimize_image_bytes(
     target: Path,
     max_size: int,
     quality: int,
+    *,
+    fragment: str = "",
 ) -> tuple[bool, str | None]:
     try:
         with Image.open(BytesIO(image_bytes)) as image:
             image = ImageOps.exif_transpose(image)
+            # A product sheet may supply several distinct catalog thumbnails.
+            # Keep the media fragment in the cache key, and apply it before resizing.
+            if fragment.startswith("xywh="):
+                region = re.fullmatch(r"xywh=pixel:([0-9]+),([0-9]+),([0-9]+),([0-9]+)", fragment)
+                if not region:
+                    return False, "invalid_image_region"
+                x, y, width, height = map(int, region.groups())
+                if not width or not height or x + width > image.width or y + height > image.height:
+                    return False, "image_region_out_of_bounds"
+                image = image.crop((x, y, x + width, y + height))
+                # Browser previews use the source profile. Preserve their colors
+                # when a wide-gamut product sheet is cached as an sRGB WebP.
+                profile = image.info.get("icc_profile")
+                if profile and image.mode in ("RGB", "RGBA"):
+                    from PIL import ImageCms
+
+                    image = ImageCms.profileToProfile(
+                        image, ImageCms.ImageCmsProfile(BytesIO(profile)),
+                        ImageCms.createProfile("sRGB"), outputMode=image.mode,
+                    )
             if image.mode not in ("RGB", "RGBA"):
                 image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
             image.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
@@ -139,7 +161,7 @@ def _download_image(
         referer = REFERER_BY_HOST.get(host)
         if referer:
             headers["Referer"] = referer
-        request = urllib.request.Request(url, headers=headers)
+        request = urllib.request.Request(parsed._replace(fragment="").geturl(), headers=headers)
         try:
             response = urllib.request.urlopen(request, timeout=30)
         except Exception as error:
@@ -155,7 +177,7 @@ def _download_image(
             image_like_url = parsed.path.lower().endswith(IMAGE_SUFFIXES)
             if not content_type.startswith("image/") and not image_like_url:
                 return False, f"not_image:{content_type}"
-            return _optimize_image_bytes(response.read(), target, max_size, quality)
+            return _optimize_image_bytes(response.read(), target, max_size, quality, fragment=parsed.fragment)
     except Exception as error:
         return False, str(error)
 

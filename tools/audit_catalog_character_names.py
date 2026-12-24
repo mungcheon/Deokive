@@ -17,15 +17,18 @@ DEFAULT_CATALOG = ROOT / "data" / "catalog_public.json"
 DEFAULT_REPORT = ROOT / "server" / "catalog_character_name_policy_report.json"
 
 ICHIBAN_PREFIX = "\u4e00\u756a\u304f\u3058"
+ICHIBAN_PREFIX_KO = "이치방쿠지"
 LAST_ONE_LABEL = "\u30e9\u30b9\u30c8\u30ef\u30f3\u8cde"
 DOUBLE_CHANCE_LABELS = ("\u30c0\u30d6\u30eb\u30c1\u30e3\u30f3\u30b9", "W\u30c1\u30e3\u30f3\u30b9")
 ICHIBAN_PRIZE_LABEL_SUFFIXES = (
+    "상", "등", "캠페인", "더블찬스",
     "\u8cde",
     "\u7b49",
     "\u30ad\u30e3\u30f3\u30da\u30fc\u30f3",
     "\u95a2\u9023\u5546\u54c1",
 )
 ICHIBAN_PRIZE_LABEL_EXACT = {
+    "관련 상품", "인형", "점착 메모지", "초대형 쇼핑백",
     "\u30c0\u30d6\u30eb\u30c1\u30e3\u30f3\u30b9",
     "\u306c\u3044\u3050\u308b\u307f",
     "\u4ed8\u7b8b",
@@ -224,9 +227,9 @@ def load_catalog(path: Path) -> list[dict[str, Any]]:
 
 
 def is_ichiban_row(row: dict[str, Any]) -> bool:
-    return str(row.get("series_name") or "").startswith(ICHIBAN_PREFIX) or ICHIBAN_PREFIX in str(
-        row.get("name_ko") or ""
-    )
+    name = str(row.get("name_ko") or "")
+    return (str(row.get("series_name") or "").startswith(ICHIBAN_PREFIX)
+            or ICHIBAN_PREFIX in name or name.startswith(ICHIBAN_PREFIX_KO))
 
 
 def _compact_alias_sample(row: dict[str, Any], *, field: str, value: Any, expected: str) -> dict[str, Any]:
@@ -369,7 +372,8 @@ def audit(rows: list[dict[str, Any]]) -> dict[str, Any]:
         product_name = parts[2] if len(parts) > 2 else name_ko
         display_character_name = parts[3] if len(parts) > 3 else ""
         valid_prize_label = prize_label.endswith(ICHIBAN_PRIZE_LABEL_SUFFIXES) or prize_label in ICHIBAN_PRIZE_LABEL_EXACT
-        if len(parts) != 4 or ICHIBAN_PREFIX not in parts[0] or not valid_prize_label:
+        campaign_ok = ICHIBAN_PREFIX in parts[0] or parts[0].startswith(ICHIBAN_PREFIX_KO)
+        if len(parts) != 4 or not campaign_ok or not valid_prize_label:
             ichiban_display_name_violations.append(
                 {
                     "catalog_index": catalog_index,
@@ -549,6 +553,7 @@ def main() -> int:
 
     report = audit(load_catalog(args.catalog))
     if args.write:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["summary"], ensure_ascii=False, indent=2))
     if args.fail_on_findings and report["summary"]["status"] != "pass":

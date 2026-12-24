@@ -2,13 +2,38 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.cache_catalog_images import cache_images
+from PIL import Image
+
+from tools.cache_catalog_images import _cache_name, _optimize_image_bytes, cache_images
 
 
 class CacheCatalogImagesTest(unittest.TestCase):
+    def test_product_sheet_regions_keep_separate_cache_entries(self) -> None:
+        source = "https://example.com/lineup.png#xywh=pixel:"
+        left = _cache_name(source + "0,0,20,20")
+        right = _cache_name(source + "20,0,20,20")
+        self.assertNotEqual(left, right)
+        sheet = Image.new("RGB", (40, 20), "black")
+        sheet.paste("white", (20, 0, 40, 20))
+        stream = BytesIO()
+        sheet.save(stream, format="PNG")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / right
+            result = _optimize_image_bytes(stream.getvalue(), target, 12, 90, fragment="xywh=pixel:20,0,20,20")
+            self.assertEqual(result, (True, None))
+            with Image.open(target) as image:
+                self.assertEqual(image.size, (12, 12))
+                self.assertGreater(min(image.getpixel((0, 0))[:3]), 245)
+            for invalid in ("xywh=pixel:0,0,0,10", "xywh=pixel:0,0,41,20", "xywh=pixel:-1,0,10,20"):
+                other = Path(directory) / left
+                ok, _ = _optimize_image_bytes(stream.getvalue(), other, 12, 90, fragment=invalid)
+                self.assertFalse(ok)
+                self.assertFalse(other.exists())
+
     def test_row_indexes_limit_cache_assignment(self) -> None:
         with tempfile.TemporaryDirectory() as raw_tmp:
             cache_dir = Path(raw_tmp)
