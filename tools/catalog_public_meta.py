@@ -49,12 +49,24 @@ def coverage_percent(total: int, missing: int) -> float:
 def quality_summary(rows: list[dict[str, Any]], missing: dict[str, int]) -> dict[str, Any]:
     row_count = len(rows)
     images_missing = int(missing.get("image_url", 0))
+    # Match GoodsCatalogEntry.hasMainImage. A group photo can be shown
+    # in the catalog but cannot be imported as a product photo.
+    roles = Counter(
+        row.get("image_role")
+        for row in rows
+        if any(str(row.get(key) or "").strip() for key in ("local_image_path", "image_url"))
+    )
+    main_images = sum(roles.values()) - roles["reference"] - roles["unverified"]
     local_images_missing = int(missing.get("local_image_path", images_missing))
     source_urls_missing = int(missing.get("source_url", 0))
     summary = {
         "row_count": row_count,
         **duplicate_summary(rows),
         "missing_images": images_missing,
+        "missing_main_images": row_count - main_images,
+        "reference_only_images": roles["reference"],
+        "unverified_images_with_path": roles["unverified"],
+        "main_image_coverage_percent": coverage_percent(row_count, row_count - main_images),
         "missing_local_images": local_images_missing,
         "missing_source_urls": source_urls_missing,
         "missing_release_dates": int(missing.get("release_date", 0)),
